@@ -1,0 +1,37 @@
+{
+  "test_execute.py": {
+    "upstream_sha256": "15cb773a811426d7549aaa70b8aa9e201294bd612c417b9561488c5c330c6ee2",
+    "executed_sha256": "b4615dfb6f95fe84d54e836f5b43c721735ca561cae4aae38dd04b38d9f7ae0b",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_prepare.py": {
+    "upstream_sha256": "9f535a2ae0ceb11261633d86d6cb42f06a41d381eba1d6ed3ad1016cff4192e5",
+    "executed_sha256": "c4d0dc697ea9ff0614ab16adbabb347bce9b480c4b562221b1106452cddc749d",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_transaction.py": {
+    "upstream_sha256": "066b766a76108843207d8f9c36b6a4325d6f14e7781d883a98097ce10d2da39f",
+    "executed_sha256": "11ccad5b357f95180ecf4fb449332d65f39837b41165b9f5d4f0ba86b2d37530",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_record.py": {
+    "upstream_sha256": "467fa7d8ffd608e6099e773fc59924aa8ebc5509e85851f17fe9d2dabd15ef63",
+    "executed_sha256": "bbbcef28cc22e0cb5e96b63f79357dda25b425a40cb797ee6e2374d14b55fdc8",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_types.py": {
+    "upstream_sha256": "6fefb867e30e6b01003561d0df29f6f9c3da4c826044cb7afbe6c13d247c938d",
+    "executed_sha256": "2929988d4f2217b3ed94f58b9bdfba63e1239ca60dfa7924929c18c7469ef0da",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_utils.py": {
+    "upstream_sha256": "74d4d3adb3bbf55008dc330803e37e060440a9c1d93813c442979cdbd232eea1",
+    "executed_sha256": "074da0f86f73fd8698413a6ed97dd9616561ba6b81d519cd87340601cc2f42a9",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  },
+  "test_exceptions.py": {
+    "upstream_sha256": "af4f62fc3c1f450fc1c811f891f98201c854d6b73b79a3fa2b32fb108070a3f2",
+    "executed_sha256": "93bac5e4e89a36acd997ada73863b07787034286b2a0e72ac72bbd123560c819",
+    "changes": "Only Python import paths; SQL and assertions unchanged"
+  }
+}

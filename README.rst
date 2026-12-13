@@ -103,9 +103,9 @@ protocol Bind messages, never SQL interpolation.  For example::
 
 Values remain positional arguments, not dictionaries.  Oracle numeric
 markers retain their numbers; named markers use the first available number,
-reserving existing numeric markers.  Repeated Oracle names are
-case-insensitive; SQL Server names are case-sensitive.  Strings, quoted
-identifiers and comments are not rewritten.  MySQL ``?`` and ``$n`` markers
+reserving existing numeric markers.  Oracle and SQL Server names are
+case-sensitive; only identical names reuse a binding position.  Strings,
+quoted identifiers and comments are not rewritten.  MySQL ``?`` and ``$n`` markers
 cannot be mixed; use ``??`` for a literal question-mark operator in a
 parameterized MySQL query (``?|`` and ``?&`` are preserved).
 
@@ -127,6 +127,11 @@ The package registers one SQLAlchemy 2.x asynchronous dialect::
 After authentication, asynckb runs ``SHOW DATABASE_MODE`` and the unified
 dialect selects its MySQL, Oracle, or SQL Server implementation from the
 detected mode.  Applications do not put the compatibility mode in the URL.
+
+The optional integration lives in ``asynckb/dialects/sqlalchemy.py``.
+The ``asynckb.sa_dialect`` module remains a compatibility import.
+Install the ``sqlalchemy`` extra to use the dialect; importing the driver
+alone does not require SQLAlchemy.
 
 Standard asynckb connection options can be supplied in the URL.  For example,
 the following disables TLS negotiation, disables SQLAlchemy's prepared

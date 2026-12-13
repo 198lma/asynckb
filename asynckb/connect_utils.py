@@ -126,12 +126,17 @@ def _read_password_file(passfile: pathlib.Path) \
                 if not line or line.startswith('#'):
                     # Skip empty lines and comments.
                     continue
-                fields = next(csv.reader(
-                    [line], delimiter=':', escapechar='\\',
-                    quoting=csv.QUOTE_NONE,
-                ))
+                # Preserve upstream matching of escaped identity fields while
+                # decoding the password; its final field may contain colons.
+                protected = line.replace(R'\\', '\n')
+                fields = [p.replace('\n', R'\\') for p in
+                          re.split(r'(?<!\\):', protected, maxsplit=4)]
                 if len(fields) == 5:
-                    passtab.append(tuple(fields))
+                    password = next(csv.reader(
+                        [fields[4]], delimiter=':', escapechar='\\',
+                        quoting=csv.QUOTE_NONE,
+                    ))
+                    passtab.append((*fields[:4], ':'.join(password)))
     except IOError:
         pass
 

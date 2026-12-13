@@ -1,0 +1,12 @@
+Script started on 2026-12-10 16:57:33+08:00 [TERM="xterm-256color" TTY="/dev/pts/3" COLUMNS="125" LINES="37"]
+asynckb | MySQL / Oracle / SQL Server test execution | 2026-12-10
+Driver: 0.31.0.post12
+Imported from: /tmp/asynckb-evidence-venv-20261210/lib/python3.10/site-packages/asynckb/__init__.py
++ /tmp/asynckb-evidence-venv-20261210/bin/python -m pytest /home/rootdba/下载/asyncpg-0.31.0-kes/tests/kes --kes-mode all --kes-auth-configure-server --ignore=/home/rootdba/下载/asyncpg-0.31.0-kes/tests/kes/authentication/test_external_authentication.py --ignore=/home/rootdba/下载/asyncpg-0.31.0-kes/tests/kes/authentication/test_mac.py --ignore=/home/rootdba/下载/asyncpg-0.31.0-kes/tests/kes/authentication/test_mac_whitelist.py -q --assert=rewrite --tb=short -o junit_family=legacy --junitxml=/home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/desktop-evidence-20261210-165055/three-mode-results.xml
+.....................................................................................................................................................................................................................................................................................................................................................................................xxxxxx.......................................................................................................................................................................................................................................
+604 passed, 6 xfailed in 44.73s
++ set +x
+
+THREE-MODE SUITE COMPLETED
+
+Script done on 2026-12-10 16:58:18+08:00 [COMMAND_EXIT_CODE="0"]

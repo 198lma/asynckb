@@ -73,7 +73,7 @@ flowchart TD
 | 协议层 | `asynckb/protocol/protocol.pyx` | 异步 Wire Protocol 消息收发和解析 |
 | 类型层 | `asynckb/kes.py`、协议 Settings | 按 KES 类型 OID 注册 Python 编解码器 |
 | 资源层 | `prepared_stmt.py`、`cursor.py`、`transaction.py` | PreparedStatement、游标、事务和保存点生命周期 |
-| ORM/方言层 | `asynckb/sa_dialect.py` | SQLAlchemy 编译、执行上下文、类型和元数据反射 |
+| ORM/方言层 | `asynckb/dialects/sqlalchemy.py` | SQLAlchemy 编译、执行上下文、类型和元数据反射 |
 | 测试层 | `tests/kes` | 仓库内三模式单元、集成、异步工作流和框架回归验证 |
 
 ## 4. 连接初始化流程
@@ -625,9 +625,9 @@ Oracle SQLAlchemy 方言增加 `_kes_oracle_expression()`，将其清理为可�
 实现位置：
 
 ```text
-asynckb/sa_dialect.py:34
-asynckb/sa_dialect.py:245
-asynckb/sa_dialect.py:654
+asynckb/dialects/sqlalchemy.py:34
+asynckb/dialects/sqlalchemy.py:245
+asynckb/dialects/sqlalchemy.py:654
 ```
 
 ## 12. 典型使用场景
@@ -788,7 +788,7 @@ asynckb/prepared_stmt.py
 asynckb/introspection.py
     修复 KES 递归类型查询中的整数类型推导问题
 
-asynckb/sa_dialect.py
+asynckb/dialects/sqlalchemy.py
     添加 MySQL/Oracle/SQL Server SQLAlchemy 异步方言、编译器、执行上下文和目录反射
 
 tests/kes
@@ -804,7 +804,7 @@ tests/kes
 类型和 OID 差异    -> kes.py
 事务语法差异       -> transaction.py + kes.py
 Statement 生命周期 -> connection.py
-SQLAlchemy 方言差异 -> sa_dialect.py
+SQLAlchemy 方言差异 -> dialects/sqlalchemy.py
 协议通信           -> 继续复用 asynckb protocol.pyx
 ```
 

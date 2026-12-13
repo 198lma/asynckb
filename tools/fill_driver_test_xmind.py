@@ -10,11 +10,13 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DOWNLOADS = ROOT.parent
-TEMPLATE_XMIND = DOWNLOADS / "产出物文档_模板/测试/驱动测试方案.xmind"
+TEMPLATE_XMIND = DOWNLOADS / "rust-kingbase驱动测试方案(1).xmind"
 MANIFEST = ROOT / "tests/kes/case_manifest.json"
-EVIDENCE = ROOT / "docs/_static/kes-testing/regression-20261119"
+EVIDENCE = ROOT / "docs/_static/kes-testing/regression-20261213"
+PG_EVIDENCE = ROOT / "docs/_static/kes-testing/pg-upstream-20261210/native/comparison.json"
 OUTPUT = ROOT / "docs/kes-testing/asynckb驱动测试方案.xmind"
 WORD_PLAN = ROOT / "docs/kes-testing/asynckb驱动测试方案.docx"
+DESIGNS = ROOT / "docs/kes-testing/TEST_DESIGNS.json"
 
 MODULES = {
     "CONN": ("功能模块1 连接与兼容模式", "tests/kes/connection_initialization/"),
@@ -25,7 +27,7 @@ MODULES = {
     "SA": ("功能模块6 SQLAlchemy 异步方言", "tests/kes/sqlalchemy_dialect/"),
     "AUTH": ("功能模块7 用户认证与 MAC 信息上传", "tests/kes/authentication/"),
 }
-MODULE_TITLES = {code: title.replace(" ", "\n", 1)
+MODULE_TITLES = {code: title.split(" ", 1)[1]
                  for code, (title, _) in MODULES.items()}
 INTERFACES = {
     "CONN": ("asynckb", ["connect()、create_pool()、get_kes_mode()"]),
@@ -67,8 +69,17 @@ def load_results():
         if not case["results"]:
             raise ValueError(f"missing result nodes for {case['id']}")
         mapped.update(row["nodeid"] for row in case["results"])
-    if mapped != set(results):
-        raise ValueError(f"unmapped result nodes: {sorted(set(results) - mapped)}")
+    retired_path = ROOT / "docs/kes-testing/CASE_SCOPE_REDUCTION.json"
+    retired = (json.loads(retired_path.read_text(encoding="utf-8"))["removed"]
+               if retired_path.exists() else [])
+    retired_nodes = {
+        nodeid for nodeid in results
+        if any(nodeid == item["nodeid"]
+               or nodeid.startswith(item["nodeid"] + "[") for item in retired)
+    }
+    unknown = set(results) - mapped - retired_nodes
+    if unknown:
+        raise ValueError(f"unmapped result nodes: {sorted(unknown)}")
     if any(row["outcome"] not in {"passed", "xfailed", "skipped", "failed", "error"}
            for row in rows):
         raise ValueError("unknown result outcome")
@@ -102,13 +113,24 @@ def clone_topic(prototype, title, nested=None, notes=None):
     result = deepcopy(prototype)
     result["id"] = new_id()
     result["title"] = title
-    for field in ("children", "branch", "summaries", "notes", "position"):
+    for field in ("children", "branch", "summaries", "notes", "position", "markers"):
         result.pop(field, None)
     if nested:
         result["children"] = {"attached": nested}
     if notes:
         result["notes"] = {"plain": {"content": notes}}
     return result
+
+
+def remove_markers(value):
+    """Template flags describe examples, not requirement coverage."""
+    if isinstance(value, dict):
+        value.pop("markers", None)
+        for child in value.values():
+            remove_markers(child)
+    elif isinstance(value, list):
+        for child in value:
+            remove_markers(child)
 
 
 def set_legend(root, text):
@@ -134,6 +156,13 @@ def module_summary(cases, code):
 
 def load_designs(cases):
     """Reuse the reviewed Chinese inputs/expectations, not Python assertions."""
+    if DESIGNS.exists():
+        designs = json.loads(DESIGNS.read_text(encoding="utf-8"))
+        if set(designs) != {case["id"] for case in cases}:
+            raise ValueError("design catalog and active manifest differ")
+        for case in cases:
+            case.update(designs[case["id"]])
+        return
     from docx import Document
 
     designs = {}
@@ -161,6 +190,64 @@ def load_designs(cases):
 
 
 def case_node(case, prototype):
+    if case.get("scenarios"):
+        grouped_scenes = {}
+        for scene in case["scenarios"]:
+            key = (scene["name"], scene["input"], scene.get("action", ""),
+                   scene["expected"])
+            if key not in grouped_scenes:
+                grouped_scenes[key] = {"scene": scene, "modes": set()}
+            grouped_scenes[key]["modes"].add(scene.get("mode", "common"))
+
+        scenes_by_mode = defaultdict(list)
+        for grouped in grouped_scenes.values():
+            scene = dict(grouped["scene"])
+            modes = grouped["modes"]
+            if "common" in modes:
+                mode = "common"
+            elif len(modes) == 1:
+                mode = next(iter(modes))
+            else:
+                ordered = [m for m in ("mysql", "oracle", "sqlserver") if m in modes]
+                mode = "+".join(ordered)
+            if mode != "common" and "+" not in mode:
+                scenes_by_mode[mode].append(scene)
+            else:
+                if mode != "common":
+                    labels = {"mysql": "MySQL", "oracle": "Oracle", "sqlserver": "SQL Server"}
+                    applicability = "／".join(labels[m] for m in mode.split("+"))
+                    scene["input"] = f"适用模式：{applicability}；" + scene["input"]
+                scenes_by_mode["common"].append(scene)
+
+        def make_scenes(values):
+            nodes = []
+            for index, scene in enumerate(values, 1):
+                expected = scene["expected"]
+                if case["id"] == "KB-PROTO-001":
+                    expected = expected.replace(
+                        "；不代表数据库执行失败。实际执行另见 KB-PROTO-037。", ""
+                    )
+                nodes.append(clone_topic(prototype,
+                    f"测试场景{index:02d}\n{scene['name']}", nested=[
+                        clone_topic(prototype, "验证内容\n" + scene["input"] + "\n" + scene["action"]),
+                        clone_topic(prototype, "验证条件", nested=[
+                            clone_topic(prototype, expected)])]))
+            return nodes
+
+        scenes = make_scenes(scenes_by_mode["common"])
+        for mode, name in (("mysql", "MySQL 模式"), ("oracle", "Oracle 模式"),
+                           ("sqlserver", "SQL Server 模式")):
+            if scenes_by_mode[mode]:
+                scenes.append(clone_topic(prototype, name,
+                                          nested=make_scenes(scenes_by_mode[mode])))
+        title = case["title"]
+        if case["id"] == "KB-PROTO-001":
+            title = "识别单条直接 CALL／EXEC／SELECT 的绑定位置"
+            scenes.append(clone_topic(
+                prototype,
+                "说明\n本点只验证驱动内部签名提取；表达式和多语句的数据库执行见 KB-PROTO-037。",
+            ))
+        return clone_topic(prototype, f"功能测试点 {case['id']}\n{title}", nested=scenes)
     return clone_topic(prototype, f"功能测试点 {case['id']}\n{case['title']}", nested=[
         clone_topic(prototype, f"验证内容\n{case['input']}\n{case['action']}"),
         clone_topic(prototype, "验证条件", nested=[
@@ -183,31 +270,173 @@ def group_files(cases):
     return dict(sorted(groups.items()))
 
 
+def classification_label(kind):
+    return {
+        "适配修改项": "本次适配",
+        "修改路径回归": "修改路径回归",
+        "原有能力回归": "原有功能回归",
+        "场景限制验证": "场景及限制验证",
+    }.get(kind, kind)
+
+
+def mapping_scenarios(case, prototype):
+    """List scenario names under each mapped point, without execution detail."""
+    filename = Path(case["nodeid"].split("::", 1)[0]).name
+
+    def scenario_node(name):
+        return clone_topic(prototype, name, nested=[
+            clone_topic(prototype, filename),
+        ])
+
+    grouped = {}
+    for scene in case.get("scenarios", []):
+        key = (scene["name"], scene["input"], scene.get("action", ""),
+               scene["expected"])
+        if key not in grouped:
+            grouped[key] = {"name": scene["name"], "modes": set()}
+        grouped[key]["modes"].add(scene.get("mode", "common"))
+
+    by_mode = defaultdict(list)
+    for item in grouped.values():
+        modes = item["modes"]
+        if "common" in modes:
+            mode = "common"
+        else:
+            ordered = [m for m in ("mysql", "oracle", "sqlserver") if m in modes]
+            mode = "+".join(ordered)
+        by_mode[mode].append(item["name"])
+
+    nodes = [scenario_node(name) for name in by_mode["common"]]
+    labels = {"mysql": "MySQL", "oracle": "Oracle", "sqlserver": "SQL Server"}
+    for mode in ("mysql", "oracle", "sqlserver", "mysql+oracle",
+                 "mysql+sqlserver", "oracle+sqlserver",
+                 "mysql+oracle+sqlserver"):
+        names = by_mode[mode]
+        if names:
+            if "+" in mode:
+                label = "／".join(labels[item] for item in mode.split("+")) + " 模式"
+            else:
+                label = labels[mode] + " 模式"
+            nodes.append(clone_topic(prototype, label, nested=[
+                scenario_node(name) for name in names
+            ]))
+    return nodes
+
+
+def case_mode_scenarios(case):
+    """Use semantic differences, rather than execution modes, for grouping."""
+    return requirement_mode_scenarios(case)
+
+
+def requirement_mode_scenarios(case):
+    """Split requirement mapping only where the design names mode differences."""
+    scenes = case.get("scenarios", [])
+    by_mode = defaultdict(list)
+    for scene in scenes:
+        by_mode[scene.get("mode", "common")].append(scene)
+    if not scenes:
+        result_modes = {
+            mode
+            for row in case["results"]
+            for mode in ("mysql", "oracle", "sqlserver")
+            if f"[{mode}" in row["nodeid"]
+        }
+        if len(result_modes) == 1:
+            return {next(iter(result_modes)): scenes}
+        return {"common": scenes}
+    return dict(by_mode)
+
+
 def package_topics(cases, requirement, point, leaf):
     packages = []
     for index, (path, file_cases) in enumerate(group_files(cases).items(), 1):
-        categories = []
-        if file_cases[0]["module"] == "TYPE":
-            by_mode = defaultdict(list)
-            for case in file_cases:
-                modes = {mode for row in case["results"]
-                         for mode in ("mysql", "oracle", "sqlserver")
-                         if f"[{mode}" in row["nodeid"]}
-                mode = next(iter(modes)) if len(modes) == 1 else "common"
-                by_mode[mode].append(case)
-            for mode, name in (("oracle", "Oracle"), ("mysql", "MySQL"),
-                               ("sqlserver", "SQLServer"), ("common", "三模式共同类型")):
-                if by_mode[mode]:
-                    categories.append(clone_topic(leaf, name, nested=[
-                        clone_topic(leaf, category, nested=[case_node(case, point) for case in group])
-                        for category, group in group_cases(by_mode[mode]).items()]))
-        else:
-            categories = [clone_topic(leaf, category, nested=[case_node(case, point) for case in group])
-                          for category, group in group_cases(file_cases).items()]
+        branches = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+        for case in file_cases:
+            branches[case.get("test_group", "正常功能验证")][case["category"]][
+                case.get("kind", "功能验证")
+            ].append(case)
+        validations = []
+        for validation, by_category in branches.items():
+            categories = []
+            for category, by_kind in by_category.items():
+                kinds = list(by_kind)
+                # Keep single-purpose branches compact. Mixed branches get a
+                # short classification level so adapted and regression cases
+                # remain distinguishable without tagging every test point.
+                if len(kinds) == 1:
+                    kind = kinds[0]
+                    label = classification_label(kind)
+                    title = category
+                    if label == "本次适配" and file_cases[0]["module"] not in {"TYPE", "SA"}:
+                        title += "（本次适配）"
+                    elif label != "本次适配":
+                        title += f"（{label}）"
+                    nested = [case_node(item, point) for item in by_kind[kind]]
+                else:
+                    title = category
+                    nested = [clone_topic(
+                        leaf,
+                        classification_label(kind),
+                        nested=[case_node(item, point) for item in by_kind[kind]],
+                    ) for kind in kinds]
+                categories.append(clone_topic(leaf, title, nested=nested))
+            validations.append(clone_topic(leaf, validation, nested=categories))
+        # A test file can cover several demand items.  The accepted driver
+        # plan template places the test package directly under its module;
+        # a synthetic sequential demand number here implies a false 1:1 map.
         packages.append(clone_topic(requirement,
-            f"需求{index} - 用例包\n{Path(path).name}", nested=[
-                clone_topic(leaf, "正常功能验证", nested=categories)]))
+            f"用例包\n{Path(path).name}", nested=[
+                *validations]))
     return packages
+
+
+def add_kes_pg_connection_scenario(root, topic):
+    """Keep the dedicated KES PG connection cases in regenerated plans."""
+    filename = "用例包\ntest_kes_pg_mode.py"
+
+    def remove_previous(node):
+        children(node)[:] = [
+            child for child in children(node)
+            if child.get("title") not in {"KES PG 模式连接", filename}
+        ]
+        for child in children(node):
+            remove_previous(child)
+
+    functions = find_topic(find_topic(root, "功能测试"), "连接与兼容模式")
+    mapping = find_topic(
+        find_topic(root, "需求列表与用例对应"), "连接与兼容模式",
+    )
+    remove_previous(functions)
+    remove_previous(mapping)
+    children(functions).append(topic(filename, [
+        topic("正常功能验证", [
+            topic("KES PG 模式连接", [
+                topic("功能测试点 PG-CONN-001\n自动识别与基础查询", [
+                    topic("验证\n自动识别 KES PG 模式，绑定参数查询并关闭连接"),
+                    topic("验证条件", [
+                        topic("连接 KES PostgreSQL 兼容模式实例，不显式指定兼容模式；核对服务端模式、绑定参数查询结果并关闭连接"),
+                        topic("预期结果：服务端报告 PostgreSQL 兼容模式，驱动模式属性为空；输入 2 和 5 返回 7，连接正常关闭"),
+                    ]),
+                ]),
+            ]),
+        ]),
+        topic("错误及边界验证", [
+            topic("KES PG 模式连接", [
+                topic("功能测试点 PG-CONN-002\n显式模式不匹配", [
+                    topic("验证\n模式不匹配时拒绝连接并清理会话"),
+                    topic("验证条件", [
+                        topic("向 KES PG 实例分别显式指定 MySQL、Oracle、SQL Server 模式"),
+                        topic("预期结果：报告模式不匹配；失败连接不遗留服务端会话，已有观察连接仍可查询"),
+                    ]),
+                ]),
+            ]),
+        ]),
+    ]))
+    category = find_topic(mapping, "模式识别与参数优先级")
+    children(category).append(topic("KES PG 模式连接", [
+        topic("PG-CONN-001 自动识别与基础查询", [topic(filename)]),
+        topic("PG-CONN-002 显式模式不匹配", [topic(filename)]),
+    ]))
 
 
 def build(cases):
@@ -216,68 +445,126 @@ def build(cases):
         entries = [(info, archive.read(info.filename)) for info in archive.infolist()]
         sheets = json.loads(archive.read("content.json"))
     sheet = sheets[0]
+    remove_markers(sheets)
     root = sheet["rootTopic"]
     root["title"] = "asynckb 驱动测试方案"
-    module = find_topic(root, "功能模块1\n连接与兼容模式")
-    requirement = find_topic(root, "需求1\n驱动及数据库模式选择")
-    point = find_topic(root, "功能测试点1\n连接指定数据库模式")
+    module = find_topic(root, "KingbaseES连接支持")
+    requirement = find_topic(root, "连接地址与配置")
+    point = find_topic(root, "kingbase:// 地址连接")
     leaf = find_topic(root, "验证条件")
-    scenario = find_topic(root, "测试场景1")
-    package = find_topic(root, "用例包1")
-    assert all((module, requirement, point, leaf, scenario, package))
+    package = find_topic(root, "用例包\nkingbase_{mode}_connection_test.rs")
+    assert all((module, requirement, point, leaf, package))
 
     def topic(title, nested=None, prototype=leaf):
         return clone_topic(prototype, title, nested=nested)
 
-    requirements, mappings, focuses, designs = [], [], [], []
+    requirements, mappings, designs = [], [], []
     for code in MODULES:
         module_cases = [case for case in cases if case["module"] == code]
         grouped = group_cases(module_cases)
-        requirements.append(topic(MODULE_TITLES[code], [
-            topic(f"需求{index}\n{category}", prototype=requirement)
-            for index, category in enumerate(grouped, 1)], module))
-        mappings.append(topic(MODULE_TITLES[code], [
-            topic(f"需求{index}\n{category}", [
-                topic("测试场景\n" + category, [
-                    topic("用例包\n" + Path(path).name, prototype=package)
-                    for path in group_files(group)
-                ], scenario)
-            ], requirement) for index, (category, group) in enumerate(grouped.items(), 1)
-        ], module))
-        classname, methods = INTERFACES[code]
-        focuses.append(topic(MODULE_TITLES[code], [
-            topic(classname, [topic(method) for method in methods])
-        ], module))
+        # The accepted Rust plan labels demand/function branches, not every ID.
+        module_title = MODULE_TITLES[code] + (
+            "（本次适配）" if code in {"TYPE", "SA"} else ""
+        )
+        demand_topics = []
+        for category, group in grouped.items():
+            kinds = list(dict.fromkeys(case.get("kind", "功能验证")
+                                      for case in group))
+            adapted = kinds == ["适配修改项"] and code not in {"TYPE", "SA"}
+            title = category + ("（本次适配）" if adapted else "")
+            details = [topic("本次适配" if kind == "适配修改项" else kind)
+                       for kind in kinds] if len(kinds) > 1 else []
+            if kinds == ["修改路径回归"]:
+                details = [topic("修改路径回归")]
+            elif kinds == ["原有能力回归"]:
+                details = [topic("原有功能回归")]
+            elif kinds == ["场景限制验证"]:
+                details = [topic("场景及限制验证")]
+            demand_topics.append(topic(title, details, requirement))
+        requirements.append(topic(module_title, demand_topics, module))
+        by_category = []
+        for category, group in grouped.items():
+            point_topics = []
+            for case in group:
+                point_topics.append(topic(
+                    f"{case['id']} {case['title']}",
+                    mapping_scenarios(case, requirement),
+                    requirement,
+                ))
+            if point_topics:
+                by_category.append(topic(category, point_topics, requirement))
+        mappings.append(topic(MODULE_TITLES[code], by_category, module))
         groups = package_topics(module_cases, requirement, point, leaf)
-        designs.append(topic(MODULE_TITLES[code], groups, module))
+        designs.append(topic(module_title, groups, module))
 
     replace_children(find_topic(root, "需求分解表"), requirements)
-    replace_children(find_topic(root, "需求列表和用例对应"), mappings)
+    replace_children(find_topic(root, "需求列表与用例对应"), mappings)
     replace_children(find_topic(root, "功能测试"), designs)
+    add_kes_pg_connection_scenario(root, topic)
     focus = find_topic(root, "测试重点分析")
-    replace_children(focus, [topic("通过 asynckb 驱动接口完成以上场景", [
-        topic("测试接口", focuses)
-    ])])
-    replace_children(find_topic(root, "原始需求"), [topic(
-        "一套代码兼容 KES Oracle、MySQL、SQLServer，提供异步驱动及 SQLAlchemy 方言。")])
-    replace_children(find_topic(root, "关联功能分析"), [topic(
-        "查询执行、事务和方言共用类型及协议适配；过程和多结果集场景归入查询执行模块。")])
+    replace_children(focus, [
+        topic("核对连接身份、兼容模式和参数优先级，覆盖错误参数及连接恢复"),
+        topic("占位符按模式验证 CALL／EXEC、表达式、具名复用、大小写、注释保护及多语句边界"),
+        topic("类型读写核对实际 OID、返回值、Python 类型、精度、NULL 和越界错误"),
+        topic("查询、事务、连接池及方言核对数据、状态与资源恢复；COPY 按原有能力回归"),
+        topic("认证核对实际挑战、拒绝与恢复；MAC 按信息上传和服务端规则验证"),
+        topic("上游用例保留原 SQL 和断言，逐项记录通过、失败及修改影响"),
+    ])
+    replace_children(find_topic(root, "原始需求"), [
+        topic("适配目标", [topic("提供独立发行的 asynckb 异步驱动，支持 Python 3.9 及以上版本")]),
+        topic("适配范围", [topic("一套代码兼容 KES Oracle、MySQL、SQL Server，覆盖六个适配模块和用户认证")]),
+        topic("复用与范围边界", [topic("复用 asyncpg 查询、事务和异步接口；过程及多结果集按模式验证并说明限制")]),
+    ])
+    replace_children(find_topic(root, "关联功能分析"), [
+        topic("连接识别的模式决定占位符、类型 OID、Codec 和事务语法"),
+        topic("预编译、批量查询、连接池和 SQLAlchemy 方言共用协议及类型适配"),
+        topic("过程、函数和 DML 输出绑定共用参数方向机制；多结果集场景归入查询执行"),
+    ])
     replace_children(find_topic(root, "驱动限制"), [
         topic("Python >=3.9；独立包名及导入名为 asynckb"),
         topic("不提供 nextset()；OUT 与多组查询同时返回为已知限制"),
         topic("PAM、BSD 及国密不列为本轮已验证能力"),
     ])
-    replace_children(find_topic(root, "其他限制"), [topic(
-        "不外推至未测试平台、补丁版本、主备切换及生产容量；短时压力不替代长期稳定性测试。")])
     replace_children(find_topic(root, "功能测试环境"), [
-        topic("Linux", [topic("x86_64", [topic("CPython 3.10.12；asynckb 0.31.0.post12"),
+        topic("Linux", [topic("x86_64；CPython 3.10.12；asynckb 0.31.0.post12")]),
+        topic("数据库环境", [
             topic("MySQL：V009R003C018；127.0.0.1:54321；test"),
             topic("Oracle：V009R002C016；127.0.0.1:54322；test"),
-            topic("SQLServer：V009R004C019；127.0.0.1:54323；test")])])
+            topic("SQL Server：V009R004C019；127.0.0.1:54323；test")]),
+        topic("Windows", [
+            topic("x64；CPython 3.9 及当前支持版本；MSVC 编译独立 asynckb 包"),
+            topic("默认 Proactor 事件循环；远程连接三套 KES 实例"),
+            topic("执行七模块的可移植用例；peer/ident/隔离 HBA 等 Linux 专项不外推"),
+            topic("Windows 安装、执行命令及环境配置见 WINDOWS_TESTING.md")])
     ])
-    replace_children(find_topic(root, "非功能测试环境"), [
+    children(find_topic(root, "测试环境")).append(topic("非功能测试环境", [
         topic("同功能测试环境；本机 TCP、无 TLS；池上限 8，最多 32 个任务")
+    ]))
+    children(find_topic(root, "测试环境")).append(topic("原生功能回归环境", [
+        topic("原生 PostgreSQL 14.25；127.0.0.1:55432；Linux x86_64；CPython 3.10.12"),
+        topic("原版 asyncpg 0.31.0 wheel 与工作区 asynckb 0.31.0.post12；同一临时集群，依次运行")
+    ]))
+    pg = json.loads(PG_EVIDENCE.read_text(encoding="utf-8"))
+    pg_result = pg["results"]
+    pg_summary = (
+        "2026-12-10：原版 asyncpg 和 asynckb 均执行上游运行时用例；"
+        f"asyncpg {pg_result['asyncpg']['pytest_summary']}；"
+        f"asynckb {pg_result['asynckb']['pytest_summary']}；"
+        f"逐项差异 {len(pg['differences'])}。"
+    )
+    upstream = topic("上游原生用例（原有功能回归）", [
+        topic("验证\n保留上游用例覆盖的原生 PostgreSQL 行为"),
+        topic("验证条件", [
+            topic("在同一原生 PostgreSQL 14.25 实例和相同 Python 环境，分别用 asyncpg 0.31.0 与 asynckb 运行相同的 22 个上游运行时测试文件；仅改导入名和明确包含包名的对象名称断言，SQL、数据及功能断言不变"),
+            topic("比较逐项通过、失败和忽略状态，核对连接、协议、类型和 Codec、查询、事务、COPY、连接池、超时及取消等原有行为"),
+        ]),
+        topic("实测记录", [
+            topic(pg_summary),
+            topic("修改影响：上游对照结果一致；没有新增失败，原生运行时用例失败项为 0。3 个 Kerberos 用例缺少 k5test、1 个 SSPI 用例为 Windows 专用，两边均按相同条件忽略"),
+            topic("运行日志和逐项结果见 NATIVE_POSTGRESQL_REGRESSION.md；原始证据见 pg-upstream-20261210/native/")
+        ]),
     ])
+    children(find_topic(root, "功能测试")).append(topic("非需求模块", [upstream]))
     perf = []
     for index, (name, inputs, expected) in enumerate((
         ("单连接查询，关闭缓存", "statement_cache_size=0，持续 10 秒。", "查询返回值正确，执行错误为 0；记录吞吐和分位时延。"),
@@ -297,11 +584,18 @@ def build(cases):
         topic("性能与短时压力", [topic("用例包\nrun_kes_performance.py", [
             topic("正常功能验证", perf)])])
     ]))
+    replace_children(root, [
+        design_branch,
+        find_topic(root, "测试环境"),
+        find_topic(root, "需求分析"),
+    ])
     sheet["title"] = root["title"]
     sheet["revisionId"] = new_id()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(OUTPUT, "w") as output:
         for info, data in entries:
+            if info.filename.startswith("Thumbnails/"):
+                continue
             if info.filename == "content.json":
                 data = json.dumps(sheets, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             output.writestr(info, data)

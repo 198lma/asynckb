@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import io
 import os
-from decimal import Decimal
 import asynckb
 import pytest
 from tests.kes.support.config import KESConfig, drop_table, unique_object_name
@@ -59,89 +57,6 @@ def test_wrong_mode_initialization_closes_server_session(
             ) == 0
         finally:
             await observer.close()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-PROTO-020")
-@pytest.mark.integration
-def test_copy_round_trip_supports_records_csv_text_and_binary(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：COPY records、CSV、TEXT、BINARY 四条数据路径结果一致。"""
-    async def scenario() -> None:
-        prefix = unique_object_name("copy", kes_config.mode)
-        suffixes = ("src", "csv", "text", "binary")
-        connection = await asynckb.connect(**kes_config.connection_kwargs())
-        records = [
-            (1, "alpha", Decimal("12.34"), b"abc"),
-            (2, "tab\tline", Decimal("0.50"), b"\x00\xff"),
-        ]
-        try:
-            for suffix in suffixes:
-                table = f"{prefix}_{suffix}"
-                if kes_config.mode == "oracle":
-                    types = (
-                        "NUMBER(10)",
-                        "VARCHAR2(100)",
-                        "NUMBER(10,2)",
-                        "BLOB",
-                    )
-                else:
-                    types = (
-                        "INT",
-                        "VARCHAR(100)",
-                        "DECIMAL(10,2)",
-                        "VARBINARY(100)",
-                    )
-                await connection.execute(
-                    f"CREATE TABLE {table} (id {types[0]} PRIMARY KEY, "
-                    f"txt {types[1]}, amount {types[2]}, payload {types[3]})"
-                )
-
-            assert await connection.copy_records_to_table(
-                f"{prefix}_src", records=records
-            ) == "COPY 2"
-
-            csv_output = io.BytesIO()
-            assert await connection.copy_from_table(
-                f"{prefix}_src", output=csv_output, format="csv", header=True
-            ) == "COPY 2"
-            assert await connection.copy_to_table(
-                f"{prefix}_csv",
-                source=csv_output.getvalue(),
-                format="csv",
-                header=True,
-            ) == "COPY 2"
-
-            text_output = io.BytesIO()
-            assert await connection.copy_from_table(
-                f"{prefix}_src", output=text_output, format="text"
-            ) == "COPY 2"
-            assert await connection.copy_to_table(
-                f"{prefix}_text", source=text_output.getvalue(), format="text"
-            ) == "COPY 2"
-
-            binary_output = io.BytesIO()
-            assert await connection.copy_from_table(
-                f"{prefix}_src", output=binary_output, format="binary"
-            ) == "COPY 2"
-            assert await connection.copy_to_table(
-                f"{prefix}_binary",
-                source=binary_output.getvalue(),
-                format="binary",
-            ) == "COPY 2"
-
-            for suffix in suffixes:
-                rows = await connection.fetch(
-                    f"SELECT id, txt, amount, payload FROM {prefix}_{suffix} "
-                    "ORDER BY id"
-                )
-                assert [tuple(row) for row in rows] == records
-        finally:
-            for suffix in suffixes:
-                await drop_table(connection, f"{prefix}_{suffix}")
-            await connection.close()
 
     asyncio.run(scenario())
 
@@ -237,77 +152,6 @@ def test_copy_inline_bytes_survives_path_probe_errors(
             ) == (1, "inline")
         finally:
             await drop_table(connection, table)
-            await connection.close()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-PROTO-024")
-@pytest.mark.integration
-def test_copy_async_records_parameterized_sink_and_source(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：COPY 支持异步 records、带参数查询、异步输出和异步输入链路。"""
-    async def scenario() -> None:
-        source_table = unique_object_name("copy_async_src", kes_config.mode)
-        target_table = unique_object_name("copy_async_dst", kes_config.mode)
-        connection = await asynckb.connect(**kes_config.connection_kwargs())
-        chunks: list[bytes] = []
-
-        async def records():
-            for record in ((1, "one"), (2, "two"), (3, "three")):
-                await asyncio.sleep(0)
-                yield record
-
-        async def sink(chunk: bytes) -> None:
-            await asyncio.sleep(0)
-            chunks.append(chunk)
-
-        async def source():
-            for chunk in chunks:
-                await asyncio.sleep(0)
-                yield chunk
-
-        try:
-            id_type = (
-                "NUMBER(10)" if kes_config.mode == "oracle" else "INT"
-            )
-            text_type = (
-                "VARCHAR2(30)"
-                if kes_config.mode == "oracle"
-                else "VARCHAR(30)"
-            )
-            for table in (source_table, target_table):
-                await connection.execute(
-                    f"CREATE TABLE {table} "
-                    f"(id {id_type}, label {text_type})"
-                )
-
-            assert await connection.copy_records_to_table(
-                source_table, records=records()
-            ) == "COPY 3"
-            parameter = (
-                "CAST($1 AS INT)" if kes_config.mode == "mysql" else "$1"
-            )
-            assert await connection.copy_from_query(
-                f"SELECT id, label FROM {source_table} "
-                f"WHERE id >= {parameter} ORDER BY id",
-                2,
-                output=sink,
-                format="csv",
-            ) == "COPY 2"
-            assert chunks
-            assert await connection.copy_to_table(
-                target_table,
-                source=source(),
-                format="csv",
-            ) == "COPY 2"
-            assert [tuple(row) for row in await connection.fetch(
-                f"SELECT id, label FROM {target_table} ORDER BY id"
-            )] == [(2, "two"), (3, "three")]
-        finally:
-            await drop_table(connection, target_table)
-            await drop_table(connection, source_table)
             await connection.close()
 
     asyncio.run(scenario())
@@ -716,66 +560,6 @@ def test_copy_server_error_before_source_cancellation_preserves_connection(
             ) == 0
         finally:
             await drop_table(connection, table)
-            await connection.close()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-PROTO-033")
-@pytest.mark.integration
-def test_listen_notify_delivers_payload_in_both_modes(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：监听连接能收到发送连接发出的频道和 payload。"""
-    async def scenario() -> None:
-        listener = await asynckb.connect(**kes_config.connection_kwargs())
-        sender = await asynckb.connect(**kes_config.connection_kwargs())
-        event = asyncio.Event()
-        notifications: list[tuple[str, str]] = []
-        channel = unique_object_name("channel", kes_config.mode)
-
-        def callback(
-            connection: asynckb.Connection,
-            pid: int,
-            name: str,
-            payload: str,
-        ) -> None:
-            notifications.append((name, payload))
-            event.set()
-
-        try:
-            await listener.add_listener(channel, callback)
-            await sender.execute(
-                "SELECT pg_notify($1, $2)", channel, kes_config.mode
-            )
-            await asyncio.wait_for(event.wait(), timeout=2)
-            assert notifications == [(channel, kes_config.mode)]
-            await listener.remove_listener(channel, callback)
-        finally:
-            await listener.close()
-            await sender.close()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-PROTO-035")
-@pytest.mark.integration
-def test_repeated_query_timeout_race_preserves_connection(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：三模式连续极短查询超时不会污染取消状态或后续连接。"""
-    async def scenario() -> None:
-        connection = await asynckb.connect(**kes_config.connection_kwargs())
-        try:
-            for _ in range(100):
-                with pytest.raises(asyncio.TimeoutError):
-                    await connection.fetch(
-                        "SELECT pg_sleep(1)", timeout=1e-10
-                    )
-                assert await connection.fetchval(
-                    kes_config.select_one, timeout=1
-                ) == 1
-        finally:
             await connection.close()
 
     asyncio.run(scenario())

@@ -95,11 +95,6 @@
     "nodeid": "tests/kes/connection_initialization/test_connection_initialization.py::test_dsn_parser_extracts_encoded_kes_mode_and_preserves_other_settings"
   },
   {
-    "id": "KB-CONN-007",
-    "title": "建连总超时会中止已建立 TCP 但不响应的协议握手",
-    "nodeid": "tests/kes/connection_initialization/test_connection_initialization.py::test_connect_timeout_aborts_stalled_protocol_handshake"
-  },
-  {
     "id": "KB-EXEC-004",
     "title": "预编译单值/单行和 Cursor 异步迭代、事务及预取边界正常",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_prepared_single_result_and_cursor_iteration_contracts"
@@ -156,7 +151,7 @@
   },
   {
     "id": "KB-EXEC-018",
-    "title": "三模式带参数 execute 拒绝多命令且不执行前置 DDL",
+    "title": "参数化 CREATE TABLE 加 INSERT 批次按模式拒绝且不执行前置 DDL",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_parameterized_execute_rejects_multiple_commands_before_execution"
   },
   {
@@ -235,11 +230,6 @@
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_oracle_prepared_statement_cursor_and_returning_support"
   },
   {
-    "id": "KB-EXEC-039",
-    "title": "异步单连接完整执行新增、查询、更新和删除并返回正确状态",
-    "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_async_connection_crud_round_trip"
-  },
-  {
     "id": "KB-EXEC-042",
     "title": "异步事务中的业务异常自动回滚且同一连接可继续提交",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_async_transaction_exception_rolls_back_and_recovers"
@@ -295,16 +285,6 @@
     "nodeid": "tests/kes/pool/test_pool.py::test_pool_query_and_idle_recycling_reload_kes_codecs"
   },
   {
-    "id": "KB-POOL-016",
-    "title": "Pool 批处理代理、容量统计、获取超时、并发排队和关闭状态正常",
-    "nodeid": "tests/kes/pool/test_pool.py::test_pool_batch_capacity_timeout_and_shutdown_contracts"
-  },
-  {
-    "id": "KB-POOL-017",
-    "title": "等待连接的任务被取消后不占用 holder，连接池容量可立即恢复",
-    "nodeid": "tests/kes/pool/test_pool.py::test_cancelled_pool_waiter_does_not_consume_capacity"
-  },
-  {
     "id": "KB-POOL-019",
     "title": "release 调用被取消时，受保护的 reset 仍完成并归还连接",
     "nodeid": "tests/kes/pool/test_pool.py::test_cancelled_pool_release_still_returns_connection"
@@ -313,21 +293,6 @@
     "id": "KB-POOL-020",
     "title": "Pool 归还刚取消查询的连接时等待协议清理，随后可正常复用",
     "nodeid": "tests/kes/pool/test_pool.py::test_pool_release_waits_for_query_cancellation_and_connection_recovers"
-  },
-  {
-    "id": "KB-POOL-021",
-    "title": "Pool.close 等待借出连接归还，关闭期间拒绝新的 acquire",
-    "nodeid": "tests/kes/pool/test_pool.py::test_pool_close_waits_for_checked_out_connection"
-  },
-  {
-    "id": "KB-POOL-023",
-    "title": "空闲物理连接被服务端终止后，原生 Pool 自动建立新连接",
-    "nodeid": "tests/kes/pool/test_pool.py::test_idle_pool_connection_terminated_by_server_is_replaced"
-  },
-  {
-    "id": "KB-POOL-025",
-    "title": "Pool 容量、生命周期及扩展类型非法边界在建连前失败",
-    "nodeid": "tests/kes/pool/test_pool.py::test_pool_configuration_boundaries_fail_before_connecting"
   },
   {
     "id": "KB-EXEC-049",
@@ -341,7 +306,7 @@
   },
   {
     "id": "KB-EXEC-051",
-    "title": "NOCOUNT 的 KES 可用写法下，多 INSERT/UPDATE 的真实表数据和连接恢复",
+    "title": "ZIP 原始 SET NOCOUNT ON/OFF 下，多 INSERT/UPDATE 的真实表数据和连接恢复",
     "nodeid": "tests/kes/procedures_and_results/test_multiple_results.py::test_zip_dml_with_supported_nocount_setting"
   },
   {
@@ -376,7 +341,7 @@
   },
   {
     "id": "KB-PROTO-001",
-    "title": "只识别单条简单例程调用及绑定位置；表达式、多语句和非法编号不误识别",
+    "title": "内部签名识别仅提取单条直接 CALL/EXEC/SELECT 的绑定位置，不代表表达式或多语句执行能力",
     "nodeid": "tests/kes/protocol_and_async/test_placeholders.py::test_routine_bindings_only_identify_single_simple_invocations"
   },
   {
@@ -445,11 +410,6 @@
     "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_wrong_mode_initialization_closes_server_session"
   },
   {
-    "id": "KB-PROTO-020",
-    "title": "COPY records、CSV、TEXT、BINARY 四条数据路径结果一致",
-    "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_round_trip_supports_records_csv_text_and_binary"
-  },
-  {
     "id": "KB-PROTO-021",
     "title": "COPY source 同时支持内存 bytes 和原 asynckb 的 bytes 文件路径",
     "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_source_accepts_inline_bytes_and_bytes_file_path"
@@ -458,11 +418,6 @@
     "id": "KB-PROTO-022",
     "title": "bytes 源的文件路径探测失败时仍按内存 COPY 数据处理",
     "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_inline_bytes_survives_path_probe_errors"
-  },
-  {
-    "id": "KB-PROTO-024",
-    "title": "COPY 支持异步 records、带参数查询、异步输出和异步输入链路",
-    "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_async_records_parameterized_sink_and_source"
   },
   {
     "id": "KB-PROTO-025",
@@ -503,16 +458,6 @@
     "id": "KB-PROTO-032",
     "title": "COPY 服务端先报错后取消 source 任务不会阻塞连接复用",
     "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_server_error_before_source_cancellation_preserves_connection"
-  },
-  {
-    "id": "KB-PROTO-033",
-    "title": "监听连接能收到发送连接发出的频道和 payload",
-    "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_listen_notify_delivers_payload_in_both_modes"
-  },
-  {
-    "id": "KB-PROTO-035",
-    "title": "三模式连续极短查询超时不会污染取消状态或后续连接",
-    "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_repeated_query_timeout_race_preserves_connection"
   },
   {
     "id": "KB-SA-001",
@@ -655,11 +600,6 @@
     "nodeid": "tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_sql_variant_uses_text_representation"
   },
   {
-    "id": "KB-TYPE-006",
-    "title": "原 asynckb 标量、UUID、二进制、数组、JSONB 和网络 codec 正常",
-    "nodeid": "tests/kes/types_and_codecs/test_types_and_codecs.py::test_standard_asynckb_scalar_array_and_network_codecs"
-  },
-  {
     "id": "KB-TYPE-007",
     "title": "Oracle 隐式外层事务按会话 SERIALIZABLE 校验嵌套隔离级别",
     "nodeid": "tests/kes/types_and_codecs/test_types_and_codecs.py::test_oracle_nested_transaction_uses_session_default_isolation"
@@ -798,5 +738,20 @@
     "id": "KB-TYPE-042",
     "title": "新版 SQL Server 原生类型往返、真实类型元信息和重置 Codec 后的默认行为",
     "nodeid": "tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_native_scalar_types_round_trip_and_reset"
+  },
+  {
+    "id": "KB-CONN-011",
+    "title": "公开 connect 接口在网络连接前拒绝 PG、all、空串及非字符串模式参数",
+    "nodeid": "tests/kes/connection_initialization/test_connection_initialization.py::test_public_connect_rejects_unsupported_mode_before_network"
+  },
+  {
+    "id": "KB-PROTO-036",
+    "title": "占位符有效编号上限、前导零、参数名大小写及注释中非法编号保护",
+    "nodeid": "tests/kes/protocol_and_async/test_placeholders.py::test_placeholder_valid_boundaries_and_name_case"
+  },
+  {
+    "id": "KB-PROTO-037",
+    "title": "三模式执行表达式绑定；区分 SQL Server 参数化多语句与 MySQL/Oracle 的拒绝行为",
+    "nodeid": "tests/kes/protocol_and_async/test_placeholders.py::test_expression_and_multistatement_bind_execution"
   }
 ]

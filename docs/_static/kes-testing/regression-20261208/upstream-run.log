@@ -1,0 +1,3 @@
+mysql: pytest exit 1; /home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/regression-20261208/upstream/mysql.log
+oracle: pytest exit 1; /home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/regression-20261208/upstream/oracle.log
+sqlserver: pytest exit 1; /home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/regression-20261208/upstream/sqlserver.log

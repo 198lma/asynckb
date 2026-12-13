@@ -30,7 +30,11 @@ __pycache__/
 docs/_build
 *,cover
 .coverage
-/.pytest_cache/
+.pytest_cache/
+/test-results/
+/*-results.xml
+~$*.docx
+*.docx.tmp
 /.eggs
 /.vscode
 /.zed

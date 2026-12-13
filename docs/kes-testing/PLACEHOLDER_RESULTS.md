@@ -9,7 +9,7 @@
 | 连接模式 | 支持形式 | 编号规则 |
 | --- | --- | --- |
 | MySQL | `?` | 按出现顺序对应位置参数；不可与 `$n` 绑定标记混用 |
-| Oracle | `:n`、`:name` | 数字保留编号；名称不区分大小写，重复名称复用编号 |
+| Oracle | `:n`、`:name` | 数字保留编号；名称区分大小写，仅完全同名时复用编号 |
 | SQL Server | `@name` | 按首次出现顺序编号，完全同名时复用，区分大小写 |
 | 所有模式 | `$n` | 保留原有编号和绑定方式 |
 
@@ -43,14 +43,14 @@ print(tuple(row))
 ```
 
 ```python
-# Oracle：:x 与 :X 复用第一个输入，:2 使用第二个输入。
+# Oracle：:x 与 :X 分别绑定；:2 使用保留的第二个输入。
 row = await con.fetchrow(
-    "SELECT CAST(:x AS INT), CAST(:X AS INT), CAST(:2 AS INT)", 10, 20)
+    "SELECT CAST(:x AS INT), CAST(:X AS INT), CAST(:2 AS INT)", 10, 20, 30)
 print(tuple(row))
 ```
 
 ```text
-(10, 10, 20)
+(10, 30, 20)
 ```
 
 ```python
@@ -64,8 +64,7 @@ print(tuple(row))
 (10, 10, 20)
 ```
 
-上述输出于 2026-11-03 在本地 KES V009R001C010 三模式实例实际取得，
-不是仅根据转换规则推算的输出。
+Oracle 大小写行为于 2026-12-13 修正：`:ID`、`:id` 分别绑定；当前实测和完整回归见 `REVIEW_RESPONSE.md`。以下为当前复现方法与结果。
 
 ## 测试与复现
 
@@ -82,27 +81,10 @@ PYTHONPATH=. pytest -q tests/kes/protocol_and_async/test_placeholders.py \
 可通过 `ASYNCKB_KES_HOST`、`ASYNCKB_KES_USER`、`ASYNCKB_KES_DATABASE`
 及 `ASYNCKB_KES_<MODE>_PORT` 覆盖。
 
-专项实测：**52 passed**，其中 36 项单元测试、16 项实库测试。
-实库测试覆盖缓存大小 0 / 100、参数数量错误、类型错误与后续恢复、NULL、
-特殊字符输入、重复名称、保留编号、批量执行、预编译及游标缓存生命周期。
-限制断言通过表示成功复现限制，不表示对应 SQL 已兼容。
-
-全量回归命令与结果：
-
-```bash
-PYTHONPATH=. pytest -q tests/kes --kes-mode all --tb=short
-```
-
-```text
-修改前：524 passed, 12 failed（共 536 项）
-修改后：576 passed, 12 failed（共 588 项）
-占位符专项：52 passed
-```
-
-通过 JUnit XML 按用例名称比较，新增失败 0 项，原有 12 个失败用例未变化：
-SQL Server 绑定多语句的批量回滚 3 项、函数 CALL 3 项、
-三模式 OUT 与多组查询结果混合返回 6 项。
-未将这些失败改成跳过或 xfail，也未将其列为已完成能力。
+本轮（2026-12-13）已执行完整三模式功能和认证回归，合计 654 passed、6 xfailed，
+0 skipped、0 非预期失败。占位符大小写、保留编号、相同名称重用、注释保护、
+缓存、预编译、批量和查询恢复均随本轮执行。原始结果见
+`docs/_static/kes-testing/regression-20261213/`，逐项结果通过 case_id 对应测试点。
 
 ## 已确认的限制
 
@@ -122,5 +104,5 @@ SQL Server 绑定多语句的批量回滚 3 项、函数 CALL 3 项、
    `CAST(? AS INT)`。这不属于占位符编号问题。
    本次 MySQL 实例的 `sql_mode` 为 `ONLY_FULL_GROUP_BY,ANSI_QUOTES`；
    未宣称验证了其他 SQL 模式配置。
-6. 占位符转换不解决既有的 OUT 混合多结果集、函数 CALL 及 SQL Server
-   批量多语句回滚问题；详见 `tests/kes/procedures_and_results/README.md`。
+6. 占位符转换不扩展函数 CALL 或多结果集接口；OUT 混合多结果集仍为已知限制。
+   SQL Server 批量异常的保存点清理缺陷已单独修复并通过 KB-EXEC-034 回归；详见 `tests/kes/procedures_and_results/README.md`。

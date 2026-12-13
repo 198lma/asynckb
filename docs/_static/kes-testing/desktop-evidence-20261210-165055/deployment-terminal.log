@@ -1,0 +1,32 @@
+Script started on 2026-12-10 16:56:40+08:00 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="125" LINES="37"]
+asynckb | Build and deployment | 2026-12-10
+
++ python3 --version
+Python 3.10.12
++ python3 -m pip wheel --no-deps --no-build-isolation --wheel-dir /home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/desktop-evidence-20261210-165055/wheel .
+Processing /home/rootdba/下载/asyncpg-0.31.0-kes
+  Preparing metadata (pyproject.toml) ... [?25l- done
+[?25hBuilding wheels for collected packages: asynckb
+  Building wheel for asynckb (pyproject.toml) ... [?25l- \ | / - \ | done
+[?25h  Created wheel for asynckb: filename=asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl size=8636194 sha256=31b70b4bf81bb82b551e8eb9f5190d44442d5c0c9f81d510d052fc48b1572808
+  Stored in directory: /home/rootdba/.cache/pip/wheels/0b/f6/e4/2a3577998c57ff5b0fa5ac658dd772fd91290e415c5601667d
+Successfully built asynckb
++ python3 -m venv --without-pip --system-site-packages /tmp/asynckb-evidence-venv-20261210
++ /tmp/asynckb-evidence-venv-20261210/bin/python -m pip install --no-deps --force-reinstall /home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/desktop-evidence-20261210-165055/wheel/asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+Processing ./docs/_static/kes-testing/desktop-evidence-20261210-165055/wheel/asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+Installing collected packages: asynckb
+  Attempting uninstall: asynckb
+    Found existing installation: asynckb 0.31.0.post12
+    Not uninstalling asynckb at /home/rootdba/.local/lib/python3.10/site-packages, outside environment /tmp/asynckb-evidence-venv-20261210
+    Can't uninstall 'asynckb'. No files were found to uninstall.
+Successfully installed asynckb-0.31.0.post12
++ cd /tmp
++ /tmp/asynckb-evidence-venv-20261210/bin/python -c 'import asynckb; print("Package:", asynckb.__name__); print("Version:", asynckb.__version__); print("Installed path:", asynckb.__file__)'
+Package: asynckb
+Version: 0.31.0.post12
+Installed path: /tmp/asynckb-evidence-venv-20261210/lib/python3.10/site-packages/asynckb/__init__.py
++ set +x
+
+DEPLOYMENT PASSED - wheel built, installed and imported.
+
+Script done on 2026-12-10 16:56:44+08:00 [COMMAND_EXIT_CODE="0"]

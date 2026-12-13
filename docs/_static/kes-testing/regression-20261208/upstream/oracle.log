@@ -1,0 +1,103 @@
+.F.F..FF................F...........F...................................F........FF..FFF....                                              [100%]
+=================================== FAILURES ===================================
+______________________ TestExceptions.test_exceptions_str ______________________
+/tmp/asynckb-native-6shgt5ev/test_exceptions.py:38: in test_exceptions_str
+    await self.con.execute('''
+asynckb/connection.py:411: in execute
+    result = await self._protocol.query(query, timeout)
+asynckb/protocol/protocol.pyx:413: in query
+    self._coreproto_error()
+E   asynckb.exceptions.InvalidFunctionDefinitionError: 函数返回类型和声明类型 boolean 不匹配
+E   DETAIL:  函数的最后语句必须是 SELECT 或 INSERT/UPDATE/DELETE RETURNING.
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_exceptions.py:53: in test_exceptions_str
+    self.assertEqual(e.detail, detail)
+E   AssertionError: '函数的最后语句必须是 SELECT 或 INSERT/UPDATE/DELETE RETURNING.' != "Function's final statement must be SELECT or INSERT/UPDATE/DELETE RETURNING."
+E   - 函数的最后语句必须是 SELECT 或 INSERT/UPDATE/DELETE RETURNING.
+E   + Function's final statement must be SELECT or INSERT/UPDATE/DELETE RETURNING.
+_________________ TestExecuteScript.test_execute_exceptions_1 __________________
+asynckb.exceptions.UndefinedTableError: 关系 "__dne__" 不存在
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_execute.py:67: in test_execute_exceptions_1
+    with self.assertRaisesRegex(asyncpg.PostgresError,
+E   AssertionError: "relation "__dne__" does not exist" does not match "关系 "__dne__" 不存在"
+___________________ TestExecuteScript.test_execute_script_3 ____________________
+asynckb.exceptions.PostgresSyntaxError: 无法插入多条命令到一个准备好的语句中
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_execute.py:44: in test_execute_script_3
+    with self.assertRaisesRegex(asyncpg.PostgresSyntaxError,
+E   AssertionError: "cannot insert multiple commands" does not match "无法插入多条命令到一个准备好的语句中"
+_________ TestExecuteScript.test_execute_script_check_transactionality _________
+asynckb.exceptions.UndefinedTableError: 关系 "mytab" 不存在
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_execute.py:59: in test_execute_script_check_transactionality
+    with self.assertRaisesRegex(asyncpg.PostgresError,
+E   AssertionError: ""mytab" does not exist" does not match "关系 "mytab" 不存在"
+_________________________ TestPrepare.test_prepare_02 __________________________
+asynckb.exceptions.UndefinedColumnError: 字段 "a" 不存在
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_prepare.py:34: in test_prepare_02
+    with self.assertRaisesRegex(Exception, 'column "a" does not exist'):
+E   AssertionError: "column "a" does not exist" does not match "字段 "a" 不存在"
+_____________________ TestPrepare.test_prepare_14_explain ______________________
+/tmp/asynckb-native-6shgt5ev/test_prepare.py:258: in test_prepare_14_explain
+    self.assertEqual(plan[0]['Plan']['Relation Name'], 'pg_type')
+E   AssertionError: '_typ' != 'pg_type'
+E   - _typ
+E   + pg_type
+E   ? ++    +
+________________________ TestRecord.test_record_no_new _________________________
+TypeError: cannot create 'asynckb.protocol.record.Record' instances
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_record.py:348: in test_record_no_new
+    with self.assertRaisesRegex(
+E   AssertionError: "cannot create 'asyncpg.protocol.record.Record' instances" does not match "cannot create 'asynckb.protocol.record.Record' instances"
+______________________ TestRecord.test_record_subclass_06 ______________________
+asynckb.exceptions._base.InterfaceError: record_class is expected to be a subclass of asynckb.Record, got <class 'test_record.TestRecord.test_record_subclass_06.<locals>.MyRecordBad'>
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_record.py:567: in test_record_subclass_06
+    with self.assertRaisesRegex(
+E   AssertionError: "record_class is expected to be a subclass of asyncpg.Record" does not match "record_class is expected to be a subclass of asynckb.Record, got <class 'test_record.TestRecord.test_record_subclass_06.<locals>.MyRecordBad'>"
+________________________ TestRecord.test_record_values _________________________
+/tmp/asynckb-native-6shgt5ev/test_record.py:154: in test_record_values
+    self.assertTrue(
+E   AssertionError: False is not true
+______________ TestTransaction.test_transaction_interface_errors _______________
+/tmp/asynckb-native-6shgt5ev/test_transaction.py:123: in test_transaction_interface_errors
+    self.assertTrue(repr(tr).startswith(
+E   AssertionError: False is not true
+___________________ TestTransaction.test_transaction_nested ____________________
+asynckb.exceptions.UndefinedTableError: 关系 "mytab" 不存在
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_transaction.py:107: in test_transaction_nested
+    with self.assertRaisesRegex(asyncpg.PostgresError,
+E   AssertionError: ""mytab" does not exist" does not match "关系 "mytab" 不存在"
+___________________ TestTransaction.test_transaction_regular ___________________
+asynckb.exceptions.UndefinedTableError: 关系 "mytab" 不存在
+
+During handling of the above exception, another exception occurred:
+/tmp/asynckb-native-6shgt5ev/test_transaction.py:41: in test_transaction_regular
+    with self.assertRaisesRegex(asyncpg.PostgresError,
+E   AssertionError: ""mytab" does not exist" does not match "关系 "mytab" 不存在"
+=========================== short test summary info ============================
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_exceptions.py::TestExceptions::test_exceptions_str
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_execute.py::TestExecuteScript::test_execute_exceptions_1
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_execute.py::TestExecuteScript::test_execute_script_3
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_execute.py::TestExecuteScript::test_execute_script_check_transactionality
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_prepare.py::TestPrepare::test_prepare_02
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_prepare.py::TestPrepare::test_prepare_14_explain
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_record.py::TestRecord::test_record_no_new
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_record.py::TestRecord::test_record_subclass_06
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_record.py::TestRecord::test_record_values
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_transaction.py::TestTransaction::test_transaction_interface_errors
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_transaction.py::TestTransaction::test_transaction_nested
+FAILED ../../../../tmp/asynckb-native-6shgt5ev/test_transaction.py::TestTransaction::test_transaction_regular
+12 failed, 80 passed, 79 subtests passed in 10.27s

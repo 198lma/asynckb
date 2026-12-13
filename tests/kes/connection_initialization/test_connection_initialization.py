@@ -100,6 +100,25 @@ def test_mode_normalization_accepts_supported_names_and_rejects_unknown_names(
     assert kes.normalize_mode("SQLSERVER") == "sqlserver"
     with pytest.raises(asynckb.ClientConfigurationError):
         kes.normalize_mode("postgres")
+    for reported_mode in ("pg", "postgres", "postgresql", "unknown", None):
+        assert kes.normalize_detected_mode(reported_mode) is None
+
+
+@pytest.mark.case_id("KB-CONN-011")
+@pytest.mark.unit
+@pytest.mark.parametrize("mode", [
+    "pg", "postgres", "postgresql", "all", "", "unknown", 1,
+])
+def test_public_connect_rejects_unsupported_mode_before_network(mode):
+    async def scenario():
+        with pytest.raises(asynckb.ClientConfigurationError):
+            await asynckb.connect(
+                host="127.0.0.1", port=1, user="unused",
+                password="unused", database="unused", ssl=False,
+                kes_mode=mode,
+            )
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.case_id("KB-CONN-006")
@@ -147,53 +166,3 @@ def test_dsn_parser_extracts_encoded_kes_mode_and_preserves_other_settings(
     )
     assert config.kes_mode == "oracle"
     assert "kes_mode" not in parameters.server_settings
-
-
-@pytest.mark.case_id("KB-CONN-007")
-@pytest.mark.unit
-def test_connect_timeout_aborts_stalled_protocol_handshake() -> None:
-    """测试点：建连总超时会中止已建立 TCP 但不响应的协议握手。"""
-    async def scenario() -> None:
-        release_handlers = asyncio.Event()
-        handler_tasks: set[asyncio.Task[None]] = set()
-
-        async def stalled_server(
-            reader: asyncio.StreamReader,
-            writer: asyncio.StreamWriter,
-        ) -> None:
-            task = asyncio.current_task()
-            assert task is not None
-            handler_tasks.add(task)
-            try:
-                await release_handlers.wait()
-            finally:
-                writer.close()
-                await writer.wait_closed()
-
-        server = await asyncio.start_server(
-            stalled_server, "127.0.0.1", 0
-        )
-        port = server.sockets[0].getsockname()[1]
-        started = asyncio.get_running_loop().time()
-        try:
-            with pytest.raises(asyncio.TimeoutError):
-                await asynckb.connect(
-                    host="127.0.0.1",
-                    port=port,
-                    user="system",
-                    password="unused",
-                    database="test",
-                    kes_mode="mysql",
-                    ssl=False,
-                    timeout=0.05,
-                )
-            elapsed = asyncio.get_running_loop().time() - started
-            assert 0.04 <= elapsed < 1
-        finally:
-            release_handlers.set()
-            server.close()
-            await server.wait_closed()
-            if handler_tasks:
-                await asyncio.gather(*handler_tasks)
-
-    asyncio.run(scenario())

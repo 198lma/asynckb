@@ -1501,7 +1501,7 @@ def test_sqlalchemy_connection_url_rejects_incomplete_or_conflicting_options(
 ) -> None:
     """测试点：SQLAlchemy URL 拒绝缺 host/port 和 SSL 参数冲突。"""
     pytest.importorskip("sqlalchemy")
-    from asynckb.sa_dialect import KESDialect_asynckb
+    from asynckb.dialects.sqlalchemy import KESDialect_asynckb
     from sqlalchemy import exc
     from sqlalchemy.engine import make_url
 
@@ -1545,7 +1545,7 @@ def test_sqlalchemy_connection_url_rejects_incomplete_or_conflicting_options(
 def test_sqlalchemy_adapter_named_deallocate_updates_both_caches() -> None:
     """测试点：SQLAlchemy 执行 named DEALLOCATE 同步关闭两层语句缓存。"""
     pytest.importorskip("sqlalchemy")
-    from asynckb.sa_dialect import _KESAsyncAdaptConnection
+    from asynckb.dialects.sqlalchemy import _KESAsyncAdaptConnection
 
     class Statement:
         closed = False

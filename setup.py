@@ -301,7 +301,7 @@ _ = setuptools.setup(
     entry_points={
         'sqlalchemy.dialects': [
             'kingbase.asynckb = '
-            'asynckb.sa_dialect:KESDialect_asynckb',
+            'asynckb.dialects.sqlalchemy:KESDialect_asynckb',
         ],
     },
     ext_modules=[

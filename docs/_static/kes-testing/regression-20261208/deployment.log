@@ -1,0 +1,15 @@
+Processing /home/rootdba/下载/asyncpg-0.31.0-kes
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: asynckb
+  Building wheel for asynckb (pyproject.toml): started
+  Building wheel for asynckb (pyproject.toml): finished with status 'done'
+  Created wheel for asynckb: filename=asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl size=8636864 sha256=b6759cf27f69fc96c606f43b514ab9db81c5c29f9c9a4a4e5ebe6e3c9567a637
+  Stored in directory: /home/rootdba/.cache/pip/wheels/0b/f6/e4/2a3577998c57ff5b0fa5ac658dd772fd91290e415c5601667d
+Successfully built asynckb
+Processing /tmp/asynckb-review-wheel/asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+Installing collected packages: asynckb
+Successfully installed asynckb-0.31.0.post12
+Isolated wheel install import check:
+version: 0.31.0.post12
+module: /tmp/asynckb-review-install-jwFn2a/asynckb/__init__.py

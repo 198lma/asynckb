@@ -1,0 +1,12 @@
+Script started on 2026-12-10 17:03:36+08:00 [TERM="xterm-256color" TTY="/dev/pts/5" COLUMNS="125" LINES="22"]
+asynckb | Isolated authentication and MAC tests | 2026-12-10
+Driver: 0.31.0.post12
+Imported from: /tmp/asynckb-evidence-venv-20261210/lib/python3.10/site-packages/asynckb/__init__.py
++ /tmp/asynckb-evidence-venv-20261210/bin/python /tmp/asynckb-isolated-runner.py --junitxml=/home/rootdba/下载/asyncpg-0.31.0-kes/docs/_static/kes-testing/desktop-evidence-20261210-165055/isolated-results.xml -o junit_family=legacy
+................................................
+48 passed in 42.04s
++ set +x
+
+ISOLATED AUTHENTICATION SUITE COMPLETED
+
+Script done on 2026-12-10 17:04:19+08:00 [COMMAND_EXIT_CODE="0"]

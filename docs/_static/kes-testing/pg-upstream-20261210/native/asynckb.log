@@ -1,0 +1,26 @@
+...............uuuuuuuuu......uuuuuuuuuu..........uuuuuuuuuuuuuuuu...uuuuuuuuuuuu..........uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuu...uuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu....................ssss.uuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.u.u.u.u.u.uuuuuuuuu..u...................................................uuuuuuuuuuuuuuuuuuuuuuuu....uu................................................uuuuu.uuuuuu...uuuuuu...............uuuuu.uu........................uuuuuu...uuuuu.................uuu..................uuuu.........................uuuuuuuuuuu.........uuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.......uu.
+=============================== warnings summary ===============================
+tests/test_pool.py::TestHotStandby::test_standby_cursors
+  /usr/lib/python3.10/asyncio/base_events.py:429: ResourceWarning: unclosed <socket.socket fd=9, family=AddressFamily.AF_UNIX, type=SocketKind.SOCK_STREAM, proto=0, raddr=/tmp/.s.PGSQL.56409>
+    return futures.Future(loop=self)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_pool.py::TestHotStandby::test_standby_cursors
+  /usr/lib/python3.10/asyncio/selector_events.py:710: ResourceWarning: unclosed transport <_SelectorSocketTransport fd=9>
+    _warn(f"unclosed transport {self!r}", ResourceWarning, source=self)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_pool.py::TestHotStandby::test_standby_cursors
+  /home/rootdba/下载/asyncpg-0.31.0-kes/asynckb/connection.py:188: ResourceWarning: unclosed connection <asynckb.connection.Connection object at 0x75abe1e07670>; run in asyncio debug mode to show the traceback of connection origin
+    warnings.warn(msg, ResourceWarning)
+
+tests/test_pool.py::TestHotStandby::test_standby_cursors
+  /usr/lib/python3.10/asyncio/base_events.py:429: RuntimeWarning: coroutine 'Connection.close' was never awaited
+    return futures.Future(loop=self)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+308 passed, 4 skipped, 4 warnings, 643 subtests passed in 98.48s (0:01:38)

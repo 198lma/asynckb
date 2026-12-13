@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-13",
+  "points": 151,
+  "nodes": 660,
+  "design_scenes": 444,
+  "outcomes": {
+    "passed": 654,
+    "xfailed": 6
+  },
+  "source_sha256": "3fc39302dbb10394a6d99a317d9e3f02ad56ce47a4a62b807738c813592f49e3",
+  "scope_date": "2026-12-13",
+  "evidence": "docs/_static/kes-testing/regression-20261213",
+  "note": "2026-12-13 修正 Oracle 参数名大小写并迁移方言目录后，实际重跑三模式功能、现有实例认证及隔离认证。",
+  "hash_scope": "sorted tests/kes/**/*.py: relative path + NUL + file bytes",
+  "modules": {
+    "CONN": {
+      "points": 8,
+      "nodes": 18,
+      "outcomes": {
+        "passed": 18
+      }
+    },
+    "PROTO": {
+      "points": 26,
+      "nodes": 104,
+      "outcomes": {
+        "passed": 104
+      }
+    },
+    "TYPE": {
+      "points": 33,
+      "nodes": 84,
+      "outcomes": {
+        "passed": 84
+      }
+    },
+    "EXEC": {
+      "points": 41,
+      "nodes": 203,
+      "outcomes": {
+        "passed": 197,
+        "xfailed": 6
+      }
+    },
+    "POOL": {
+      "points": 8,
+      "nodes": 24,
+      "outcomes": {
+        "passed": 24
+      }
+    },
+    "SA": {
+      "points": 20,
+      "nodes": 40,
+      "outcomes": {
+        "passed": 40
+      }
+    },
+    "AUTH": {
+      "points": 15,
+      "nodes": 187,
+      "outcomes": {
+        "passed": 187
+      }
+    }
+  }
+}

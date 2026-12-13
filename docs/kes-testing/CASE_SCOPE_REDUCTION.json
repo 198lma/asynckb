@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-10",
+  "before": 163,
+  "after": 151,
+  "removed": [
+    {
+      "id": "KB-CONN-007",
+      "title": "建连总超时会中止已建立 TCP 但不响应的协议握手",
+      "nodeid": "tests/kes/connection_initialization/test_connection_initialization.py::test_connect_timeout_aborts_stalled_protocol_handshake",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_connect.py",
+        "test_timeout.py"
+      ]
+    },
+    {
+      "id": "KB-EXEC-039",
+      "title": "异步单连接完整执行新增、查询、更新和删除并返回正确状态",
+      "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_async_connection_crud_round_trip",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_execute.py",
+        "test_prepare.py"
+      ]
+    },
+    {
+      "id": "KB-POOL-016",
+      "title": "Pool 批处理代理、容量统计、获取超时、并发排队和关闭状态正常",
+      "nodeid": "tests/kes/pool/test_pool.py::test_pool_batch_capacity_timeout_and_shutdown_contracts",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_pool.py"
+      ]
+    },
+    {
+      "id": "KB-POOL-017",
+      "title": "等待连接的任务被取消后不占用 holder，连接池容量可立即恢复",
+      "nodeid": "tests/kes/pool/test_pool.py::test_cancelled_pool_waiter_does_not_consume_capacity",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_pool.py"
+      ]
+    },
+    {
+      "id": "KB-POOL-021",
+      "title": "Pool.close 等待借出连接归还，关闭期间拒绝新的 acquire",
+      "nodeid": "tests/kes/pool/test_pool.py::test_pool_close_waits_for_checked_out_connection",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_pool.py"
+      ]
+    },
+    {
+      "id": "KB-POOL-023",
+      "title": "空闲物理连接被服务端终止后，原生 Pool 自动建立新连接",
+      "nodeid": "tests/kes/pool/test_pool.py::test_idle_pool_connection_terminated_by_server_is_replaced",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_pool.py"
+      ]
+    },
+    {
+      "id": "KB-POOL-025",
+      "title": "Pool 容量、生命周期及扩展类型非法边界在建连前失败",
+      "nodeid": "tests/kes/pool/test_pool.py::test_pool_configuration_boundaries_fail_before_connecting",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_pool.py"
+      ]
+    },
+    {
+      "id": "KB-PROTO-020",
+      "title": "COPY records、CSV、TEXT、BINARY 四条数据路径结果一致",
+      "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_round_trip_supports_records_csv_text_and_binary",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_copy.py"
+      ]
+    },
+    {
+      "id": "KB-PROTO-024",
+      "title": "COPY 支持异步 records、带参数查询、异步输出和异步输入链路",
+      "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_copy_async_records_parameterized_sink_and_source",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_copy.py"
+      ]
+    },
+    {
+      "id": "KB-PROTO-033",
+      "title": "监听连接能收到发送连接发出的频道和 payload",
+      "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_listen_notify_delivers_payload_in_both_modes",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_listeners.py"
+      ]
+    },
+    {
+      "id": "KB-PROTO-035",
+      "title": "三模式连续极短查询超时不会污染取消状态或后续连接",
+      "nodeid": "tests/kes/protocol_and_async/test_protocol_and_async.py::test_repeated_query_timeout_race_preserves_connection",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_timeout.py",
+        "test_cancellation.py"
+      ]
+    },
+    {
+      "id": "KB-TYPE-006",
+      "title": "原 asynckb 标量、UUID、二进制、数组、JSONB 和网络 codec 正常",
+      "nodeid": "tests/kes/types_and_codecs/test_types_and_codecs.py::test_standard_asynckb_scalar_array_and_network_codecs",
+      "reason": "通用原有功能与上游原生回归重复，退出 KES 专项；相关 KES 修改路径和模式差异用例保留。",
+      "upstream_files": [
+        "test_types.py",
+        "test_codecs.py"
+      ]
+    }
+  ],
+  "historical_evidence": "docs/_static/kes-testing/regression-20261208/",
+  "note": "原始执行记录保留不变；现行方案按活动清单筛选历史记录，不视为重新执行。"
+}

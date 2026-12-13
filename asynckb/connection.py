@@ -146,8 +146,8 @@ class Connection(metaclass=ConnectionMeta):
                 return
             self._intro_query = kes.adapt_introspection_query(
                 self._intro_query, self._kes_mode)
-        rows = await self.fetch(
-            kes.TYPE_LOOKUP_QUERY, timeout=protocol.NO_TIMEOUT)
+        rows = await Connection.fetch(
+            self, kes.TYPE_LOOKUP_QUERY, timeout=protocol.NO_TIMEOUT)
         # 目录响应同时提供模式标记和连接本地 OID，因此校验与编解码器注册使用同一份一致视图。
         (
             self._kes_codec_aliases,
@@ -162,8 +162,8 @@ class Connection(metaclass=ConnectionMeta):
     async def _detect_kes_mode(self):
         # KES 通过服务器属性公开兼容模式。仅在调用方未显式提供模式时进行探测。
         try:
-            server_mode = await self.fetchval(
-                'SHOW DATABASE_MODE', timeout=protocol.NO_TIMEOUT)
+            server_mode = await Connection.fetchval(
+                self, 'SHOW DATABASE_MODE', timeout=protocol.NO_TIMEOUT)
         except (
             exceptions.PostgresSyntaxError,
             exceptions.UndefinedObjectError,

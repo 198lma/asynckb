@@ -522,7 +522,7 @@ def rewrite_query(query, mode, *, standard_conforming_strings=True):
             if value[1:].isdigit():
                 value = '$' + str(int(value[1:]))
             elif value not in {'::', ':='}:
-                name = value.casefold()
+                name = value
         elif (mode == 'sqlserver' and kind == 'at'
               and index not in preserved and not value.startswith('@@')):
             name = value

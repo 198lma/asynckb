@@ -1,0 +1,18 @@
+<!doctype html><html><meta charset="utf-8"><style>body{margin:42px;font:20px sans-serif;color:#182522;background:#fff}h1{font-size:28px;border-bottom:2px solid #344c41;padding-bottom:20px}h2{font-size:20px;margin-top:30px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.6 monospace;border-left:4px solid #46695a;padding:18px;background:#f3f6f4}footer{font-size:16px;color:#555}</style><body><h1>asynckb / Linux wheel build</h1><h2>Commands</h2><pre>python3 -m pip wheel . --no-deps --no-build-isolation --wheel-dir /tmp/asynckb-review-wheel
+python3 -m pip install --no-deps --target &lt;isolated-directory&gt; &lt;wheel&gt;
+PYTHONPATH=&lt;isolated-directory&gt; python3 -c &quot;import asynckb; print(asynckb.__version__, asynckb.__file__)&quot;</pre><h2>Actual deployment.log</h2><pre>Processing /home/rootdba/下载/asyncpg-0.31.0-kes
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status &#x27;done&#x27;
+Building wheels for collected packages: asynckb
+  Building wheel for asynckb (pyproject.toml): started
+  Building wheel for asynckb (pyproject.toml): finished with status &#x27;done&#x27;
+  Created wheel for asynckb: filename=asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl size=8636864 sha256=b6759cf27f69fc96c606f43b514ab9db81c5c29f9c9a4a4e5ebe6e3c9567a637
+  Stored in directory: /home/rootdba/.cache/pip/wheels/0b/f6/e4/2a3577998c57ff5b0fa5ac658dd772fd91290e415c5601667d
+Successfully built asynckb
+Processing /tmp/asynckb-review-wheel/asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+Installing collected packages: asynckb
+Successfully installed asynckb-0.31.0.post12
+Isolated wheel install import check:
+version: 0.31.0.post12
+module: /tmp/asynckb-review-install-jwFn2a/asynckb/__init__.py
+</pre><footer>Read-only view of captured command logs. Raw logs and JUnit are retained with this image.</footer></body></html>

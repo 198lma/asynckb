@@ -25,10 +25,18 @@ from tests.kes.support.config import drop_table, unique_object_name
     ("sqlserver", "CALL demo($1); SELECT 1", None),
     ("mysql", "SELECT 'CALL demo($1)'", None),
     ("oracle", "CALL demo($0)", None),
+    ("mysql", "CALL demo(?, ?) # 返回写入 $9\n",
+     ("CALL", None, "demo", (1, 2))),
+    ("mysql", "CALL demo($2, $1)", ("CALL", None, "demo", (2, 1))),
+    ("oracle", "CALL demo(:second, :first)",
+     ("CALL", None, "demo", (1, 2))),
+    ("sqlserver", "EXEC demo @second, @first",
+     ("EXEC", None, "demo", (1, 2))),
 ])
 def test_routine_bindings_only_identify_single_simple_invocations(
         mode, query, expected):
-    assert kes.routine_bindings(query, mode) == expected
+    rewritten = kes.rewrite_query(query, mode)
+    assert kes.routine_bindings(rewritten, mode) == expected
 
 
 @pytest.mark.case_id("KB-PROTO-002")
@@ -36,10 +44,10 @@ def test_routine_bindings_only_identify_single_simple_invocations(
 @pytest.mark.parametrize("mode,query,expected", [
     ("mysql", "SELECT ?, ?", "SELECT $1, $2"),
     ("oracle", "SELECT :2, :1, :2", "SELECT $2, $1, $2"),
-    ("oracle", "SELECT :label, :LABEL, :other", "SELECT $1, $1, $2"),
+    ("oracle", "SELECT :label, :LABEL, :other", "SELECT $1, $2, $3"),
     (
         "oracle", "SELECT :name, :1, $2, :NAME, :next",
-        "SELECT $3, $1, $2, $3, $4",
+        "SELECT $3, $1, $2, $4, $5",
     ),
     ("sqlserver", "SELECT @name, @name, @Name", "SELECT $1, $1, $2"),
     ("sqlserver", "SELECT @value, $1, @other", "SELECT $2, $1, $3"),
@@ -49,7 +57,7 @@ def test_routine_bindings_only_identify_single_simple_invocations(
         "mysql", "SELECT data ?? 'key', data ?| array['a'], ?",
         "SELECT data ? 'key', data ?| array['a'], $1",
     ),
-    ("oracle", "SELECT foo$1, :name, :2, :NAME", "SELECT foo$1, $1, $2, $1"),
+    ("oracle", "SELECT foo$1, :name, :2, :NAME", "SELECT foo$1, $1, $2, $3"),
     (
         "sqlserver", "DECLARE @x INT=@input; SELECT @X, @input",
         "DECLARE @x INT=$1; SELECT @X, $1",
@@ -84,6 +92,9 @@ def test_literals_identifiers_and_comments_are_not_parameters(mode, marker):
 @pytest.mark.unit
 def test_mode_specific_quoted_regions_and_escape_strings():
     assert kes.rewrite_query(
+        "CALL demo(?, ?) # 返回写入 $9\n", "mysql"
+    ) == "CALL demo($1, $2) # 返回写入 $9\n"
+    assert kes.rewrite_query(
         "SELECT `?``?`, ? # ?\n, ?",
         "mysql") == "SELECT `?``?`, $1 # ?\n, $2"
     assert kes.rewrite_query(
@@ -102,6 +113,26 @@ def test_mode_specific_quoted_regions_and_escape_strings():
         r"SELECT 'it\'s ?', ?",
         "mysql",
         standard_conforming_strings=False) == r"SELECT 'it\'s ?', $1"
+
+
+@pytest.mark.case_id("KB-PROTO-036")
+@pytest.mark.unit
+@pytest.mark.parametrize("mode,query,expected", [
+    ("oracle", "SELECT :1, :32767", "SELECT $1, $32767"),
+    ("oracle", "SELECT :0001, :1", "SELECT $1, $1"),
+    ("oracle", "SELECT :Name, :name", "SELECT $1, $2"),
+    ("oracle", "a = :ID AND b = :id", "a = $1 AND b = $2"),
+    ("oracle", "SELECT :ID, :ID, :id", "SELECT $1, $1, $2"),
+    ("sqlserver", "SELECT @Name, @name", "SELECT $1, $2"),
+    ("sqlserver", "SELECT $32767, @name", "SELECT $32767, $1"),
+    ("mysql", "SELECT ? -- ? $32768\n", "SELECT $1 -- ? $32768\n"),
+    ("oracle", "SELECT :x /* :32768 $0 */", "SELECT $1 /* :32768 $0 */"),
+])
+def test_placeholder_valid_boundaries_and_name_case(mode, query, expected):
+    assert kes.rewrite_query(query, mode) == expected
+    assert kes.sqlserver_parameter_count("SELECT $32767") == 32767
+    with pytest.raises(asynckb.InterfaceError):
+        kes.sqlserver_parameter_count("SELECT $32768")
 
 
 @pytest.mark.case_id("KB-PROTO-006")
@@ -158,6 +189,35 @@ def marker(mode, number=1):
         "mysql": "?",
         "oracle": f":{number}",
         "sqlserver": f"@p{number}"}[mode]
+
+
+@pytest.mark.case_id("KB-PROTO-037")
+@pytest.mark.integration
+def test_expression_and_multistatement_bind_execution(kes_config):
+    async def scenario():
+        con = await asynckb.connect(**kes_config.connection_kwargs())
+        p1, p2 = marker(kes_config.mode), marker(kes_config.mode, 2)
+        try:
+            assert await con.fetchval(
+                f"SELECT CAST({p1} AS INT) + 1", 41
+            ) == 42
+            query = (
+                f"SELECT CAST({p1} AS INT) AS first_value; "
+                f"SELECT CAST({p2} AS INT) AS second_value"
+            )
+            if kes_config.mode == "sqlserver":
+                assert [tuple(row) for row in await con.fetch(
+                    query, 7, 9
+                )] == [(7,), (9,)]
+            else:
+                with pytest.raises(asynckb.PostgresSyntaxError) as error:
+                    await con.fetch(query, 7, 9)
+                assert error.value.sqlstate == "42601"
+            assert await con.fetchval("SELECT 987") == 987
+        finally:
+            await con.close()
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.case_id("KB-PROTO-010")
@@ -307,12 +367,22 @@ def test_named_placeholders_reuse_and_reserved_numbers(kes_config):
         con = await asynckb.connect(**kes_config.connection_kwargs())
         try:
             if kes_config.mode == "oracle":
+                assert await con.fetchval(
+                    "SELECT CAST(:Name AS INT)+CAST(:name AS INT)", 7, 9
+                ) == 16
+                assert tuple(await con.fetchrow(
+                    "SELECT CAST(:ID AS INT), CAST(:id AS INT), "
+                    "CAST(:ID AS INT)", 7, 9
+                )) == (7, 9, 7)
                 query = (
-                    "SELECT CAST(:name AS INT)+CAST(:NAME AS INT)+"
+                    "SELECT CAST(:name AS INT)+CAST(:name AS INT)+"
                     "CAST(:1 AS INT)+CAST($2 AS INT)"
                 )
                 assert await con.fetchval(query, 1, 2, 10) == 23
             elif kes_config.mode == "sqlserver":
+                assert await con.fetchval(
+                    "SELECT CAST(@Name AS INT)+CAST(@name AS INT)", 7, 9
+                ) == 16
                 query = (
                     "SELECT CAST(@x AS INT)+CAST(@x AS INT)+"
                     "CAST(@X AS INT)+CAST($1 AS INT)"

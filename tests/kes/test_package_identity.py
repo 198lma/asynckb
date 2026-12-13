@@ -23,7 +23,12 @@ def test_sqlalchemy_uses_the_asynckb_driver_entry_point():
 
     dialect = registry.load("kingbase.asynckb")
 
-    assert dialect.__module__ == "asynckb.sa_dialect"
+    assert dialect.__module__ == "asynckb.dialects.sqlalchemy"
+    from asynckb.dialects.sqlalchemy import KESDialect_asynckb
+    from asynckb.sa_dialect import KESDialect_asynckb as legacy_dialect
+
+    assert dialect is KESDialect_asynckb
+    assert legacy_dialect is dialect
 
 
 @pytest.mark.case_id("KB-CONN-010")
@@ -31,7 +36,7 @@ def test_sqlalchemy_uses_the_asynckb_driver_entry_point():
 def test_sqlalchemy_error_translation_uses_asynckb_exceptions():
     pytest.importorskip("sqlalchemy")
     from asynckb import exceptions
-    from asynckb.sa_dialect import KESDialect_asynckb
+    from asynckb.dialects.sqlalchemy import KESDialect_asynckb
 
     dbapi = KESDialect_asynckb.import_dbapi()
 

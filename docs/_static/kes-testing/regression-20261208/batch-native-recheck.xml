@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.146" timestamp="2026-12-08T17:13:45.215512+08:00" hostname="rootdba"><testcase classname="test_execute.TestExecuteMany" name="test_executemany_client_failure_in_transaction" file="test_execute.py" line="303" time="0.077"><failure message="AssertionError: Lists differ: [] != [11, 10, 9, 8, 7, 6, 5, 4]&#10;&#10;Second list contains 8 additional elements.&#10;First extra element 0:&#10;11&#10;&#10;- []&#10;+ [11, 10, 9, 8, 7, 6, 5, 4]">/tmp/asynckb-batch-recheck-st9auwgx/test_execute.py:313: in test_executemany_client_failure_in_transaction
+    self.assertEqual(
+E   AssertionError: Lists differ: [] != [11, 10, 9, 8, 7, 6, 5, 4]
+E   
+E   Second list contains 8 additional elements.
+E   First extra element 0:
+E   11
+E   
+E   - []
+E   + [11, 10, 9, 8, 7, 6, 5, 4]</failure></testcase></testsuite></testsuites>

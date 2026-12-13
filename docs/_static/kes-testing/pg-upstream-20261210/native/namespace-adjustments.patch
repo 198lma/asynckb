@@ -1,0 +1,402 @@
+--- upstream/test__environment.py
++++ asynckb/test__environment.py
+@@ -8,10 +8,11 @@
+ import os
+ import unittest
+ 
+-import asyncpg
+-import asyncpg.serverversion
++import asynckb as asyncpg
++import asynckb.serverversion
++import asynckb as asyncpg
+ 
+-from asyncpg import _testbase as tb
++from asynckb import _testbase as tb
+ 
+ 
+ class TestEnvironment(tb.ConnectedTestCase):
+--- upstream/test_adversity.py
++++ asynckb/test_adversity.py
+@@ -11,7 +11,7 @@
+ import platform
+ import unittest
+ 
+-from asyncpg import _testbase as tb
++from asynckb import _testbase as tb
+ 
+ 
+ @unittest.skipIf(os.environ.get('PGHOST'), 'using remote cluster for testing')
+--- upstream/test_cache_invalidation.py
++++ asynckb/test_cache_invalidation.py
+@@ -5,8 +5,8 @@
+ # the Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0
+ 
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
++import asynckb as asyncpg
++from asynckb import _testbase as tb
+ 
+ ERRNUM = 'unexpected number of attributes of composite type'
+ ERRTYP = 'unexpected data type of composite type'
+--- upstream/test_cancellation.py
++++ asynckb/test_cancellation.py
+@@ -6,9 +6,9 @@
+ 
+ 
+ import asyncio
+-import asyncpg
++import asynckb as asyncpg
+ 
+-from asyncpg import _testbase as tb
++from asynckb import _testbase as tb
+ 
+ 
+ class TestCancellation(tb.ConnectedTestCase):
+--- upstream/test_codecs.py
++++ asynckb/test_codecs.py
+@@ -15,9 +15,9 @@
+ import unittest
+ import uuid
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
+-from asyncpg import cluster as pg_cluster
++import asynckb as asyncpg
++from asynckb import _testbase as tb
++from asynckb import cluster as pg_cluster
+ 
+ 
+ def _timezone(offset):
+@@ -544,7 +544,7 @@
+             self.assertEqual(at[0].type.name, intname)
+ 
+     async def test_all_builtin_types_handled(self):
+-        from asyncpg.protocol.protocol import BUILTIN_TYPE_OID_MAP
++        from asynckb.protocol.protocol import BUILTIN_TYPE_OID_MAP
+ 
+         for oid, typename in BUILTIN_TYPE_OID_MAP.items():
+             codec = self.con.get_settings().get_data_codec(oid)
+--- upstream/test_connect.py
++++ asynckb/test_connect.py
+@@ -26,14 +26,14 @@
+ 
+ import distro
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
+-from asyncpg import connection as pg_connection
+-from asyncpg import connect_utils
+-from asyncpg import cluster as pg_cluster
+-from asyncpg import exceptions
+-from asyncpg.connect_utils import SSLMode
+-from asyncpg.serverversion import split_server_version_string
++import asynckb as asyncpg
++from asynckb import _testbase as tb
++from asynckb import connection as pg_connection
++from asynckb import connect_utils
++from asynckb import cluster as pg_cluster
++from asynckb import exceptions
++from asynckb.connect_utils import SSLMode
++from asynckb.serverversion import split_server_version_string
+ 
+ _system = platform.uname().system
+ 
+--- upstream/test_copy.py
++++ asynckb/test_copy.py
+@@ -12,8 +12,8 @@
+ import tempfile
+ import unittest
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
++import asynckb as asyncpg
++from asynckb import _testbase as tb
+ 
+ 
+ class TestCopyFrom(tb.ConnectedTestCase):
+--- upstream/test_cursor.py
++++ asynckb/test_cursor.py
+@@ -5,10 +5,10 @@
+ # the Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0
+ 
+ 
+-import asyncpg
++import asynckb as asyncpg
+ import inspect
+ 
+-from asyncpg import _testbase as tb
++from asynckb import _testbase as tb
+ 
+ 
+ class TestIterableCursor(tb.ConnectedTestCase):
+@@ -126,7 +126,7 @@
+             self.assertEqual(rec, (2,))
+ 
+             r = repr(cur)
+-            self.assertTrue(r.startswith('<asyncpg.Cursor '))
++            self.assertTrue(r.startswith('<asynckb.Cursor '))
+             self.assertNotIn(' exhausted ', r)
+             self.assertIn('"SELECT generate', r)
+ 
+@@ -143,7 +143,7 @@
+             self.assertEqual(await cur.fetch(5), [])
+ 
+             r = repr(cur)
+-            self.assertTrue(r.startswith('<asyncpg.Cursor '))
++            self.assertTrue(r.startswith('<asynckb.Cursor '))
+             self.assertIn(' exhausted ', r)
+             self.assertIn('"SELECT generate', r)
+ 
+--- upstream/test_exceptions.py
++++ asynckb/test_exceptions.py
+@@ -5,8 +5,8 @@
+ # the Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0
+ 
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
++import asynckb as asyncpg
++from asynckb import _testbase as tb
+ 
+ 
+ class TestExceptions(tb.ConnectedTestCase):
+--- upstream/test_execute.py
++++ asynckb/test_execute.py
+@@ -6,10 +6,10 @@
+ 
+ 
+ import asyncio
+-import asyncpg
+-
+-from asyncpg import _testbase as tb
+-from asyncpg import exceptions
++import asynckb as asyncpg
++
++from asynckb import _testbase as tb
++from asynckb import exceptions
+ 
+ 
+ class TestExecuteScript(tb.ConnectedTestCase):
+--- upstream/test_introspection.py
++++ asynckb/test_introspection.py
+@@ -8,8 +8,8 @@
+ import asyncio
+ import json
+ 
+-from asyncpg import _testbase as tb
+-from asyncpg import connection as apg_con
++from asynckb import _testbase as tb
++from asynckb import connection as apg_con
+ 
+ 
+ MAX_RUNTIME = 0.25
+--- upstream/test_listeners.py
++++ asynckb/test_listeners.py
+@@ -10,8 +10,8 @@
+ import platform
+ import unittest
+ 
+-from asyncpg import _testbase as tb
+-from asyncpg import exceptions
++from asynckb import _testbase as tb
++from asynckb import exceptions
+ 
+ 
+ class TestListeners(tb.ClusterTestCase):
+--- upstream/test_logging.py
++++ asynckb/test_logging.py
+@@ -1,7 +1,7 @@
+ import asyncio
+ 
+-from asyncpg import _testbase as tb
+-from asyncpg import exceptions
++from asynckb import _testbase as tb
++from asynckb import exceptions
+ 
+ 
+ class LogCollector:
+--- upstream/test_pool.py
++++ asynckb/test_pool.py
+@@ -15,11 +15,11 @@
+ import time
+ import unittest
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
+-from asyncpg import connection as pg_connection
+-from asyncpg import pool as pg_pool
+-from asyncpg import cluster as pg_cluster
++import asynckb as asyncpg
++from asynckb import _testbase as tb
++from asynckb import connection as pg_connection
++from asynckb import pool as pg_pool
++from asynckb import cluster as pg_cluster
+ 
+ _system = platform.uname().system
+ 
+@@ -190,7 +190,7 @@
+         with self.assertRaisesRegex(
+             asyncpg.InterfaceError,
+             "expected pool connect callback to return an instance of "
+-            "'asyncpg\\.connection\\.Connection', got 'int'"
++            "'asynckb\\.connection\\.Connection', got 'int'"
+         ):
+             await self.create_pool(database='postgres', connect=bad_connect)
+ 
+--- upstream/test_prepare.py
++++ asynckb/test_prepare.py
+@@ -6,12 +6,12 @@
+ 
+ 
+ import asyncio
+-import asyncpg
++import asynckb as asyncpg
+ import gc
+ import unittest
+ 
+-from asyncpg import _testbase as tb
+-from asyncpg import exceptions
++from asynckb import _testbase as tb
++from asynckb import exceptions
+ 
+ 
+ class TestPrepare(tb.ConnectedTestCase):
+--- upstream/test_record.py
++++ asynckb/test_record.py
+@@ -11,9 +11,9 @@
+ import pickle
+ import sys
+ 
+-import asyncpg
+-from asyncpg import _testbase as tb
+-from asyncpg.protocol.protocol import _create_record as Record
++import asynckb as asyncpg
++from asynckb import _testbase as tb
++from asynckb.protocol.protocol import _create_record as Record
+ 
+ 
+ R_A = collections.OrderedDict([('a', 0)])
+@@ -152,7 +152,7 @@
+         vv = r.values()
+         self.assertEqual(tuple(vv), (42, 43))
+         self.assertTrue(
+-            repr(vv).startswith('<asyncpg.protocol.record.RecordIterator '))
++            repr(vv).startswith('<asynckb.protocol.record.RecordIterator '))
+ 
+     def test_record_keys(self):
+         r = Record(R_AB, (42, 43))
+@@ -347,7 +347,7 @@
+         """Instances of Record cannot be directly created."""
+         with self.assertRaisesRegex(
+             TypeError,
+-            "cannot create 'asyncpg.protocol.record.Record' instances",
++            "cannot create 'asynckb.protocol.record.Record' instances",
+         ):
+             asyncpg.Record()
+ 
+@@ -566,7 +566,7 @@
+ 
+         with self.assertRaisesRegex(
+             asyncpg.InterfaceError,
+-            'record_class is expected to be a subclass of asyncpg.Record',
++            'record_class is expected to be a subclass of asynckb.Record',
+         ):
+             await self.con.fetchrow(
+                 "SELECT 1 as a, '2' as b",
+@@ -575,6 +575,6 @@
+ 
+         with self.assertRaisesRegex(
+             asyncpg.InterfaceError,
+-            'record_class is expected to be a subclass of asyncpg.Record',
++            'record_class is expected to be a subclass of asynckb.Record',
+         ):
+             await self.connect(record_class=MyRecordBad)
+--- upstream/test_subinterpreters.py
++++ asynckb/test_subinterpreters.py
+@@ -33,7 +33,8 @@
+             thread.join()
+ 
+         def test_record_module_state_isolation(self) -> None:
+-            import asyncpg.protocol.record
++            import asynckb.protocol.record
++            import asynckb as asyncpg
+ 
+             main_record_id = id(asyncpg.protocol.record.Record)
+ 
+--- upstream/test_test.py
++++ asynckb/test_test.py
+@@ -10,7 +10,7 @@
+ import unittest
+ 
+ 
+-from asyncpg import _testbase as tb
++from asynckb import _testbase as tb
+ 
+ 
+ class BaseSimpleTestCase:
+--- upstream/test_timeout.py
++++ asynckb/test_timeout.py
+@@ -7,9 +7,9 @@
+ 
+ import asyncio
+ 
+-import asyncpg
+-from asyncpg import connection as pg_connection
+-from asyncpg import _testbase as tb
++import asynckb as asyncpg
++from asynckb import connection as pg_connection
++from asynckb import _testbase as tb
+ 
+ 
+ MAX_RUNTIME = 0.5
+--- upstream/test_transaction.py
++++ asynckb/test_transaction.py
+@@ -5,9 +5,9 @@
+ # the Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0
+ 
+ 
+-import asyncpg
+-
+-from asyncpg import _testbase as tb
++import asynckb as asyncpg
++
++from asynckb import _testbase as tb
+ 
+ 
+ class TestTransaction(tb.ConnectedTestCase):
+@@ -121,7 +121,7 @@
+                 await tr.start()
+ 
+         self.assertTrue(repr(tr).startswith(
+-            '<asyncpg.Transaction state:rolledback serializable readonly'))
++            '<asynckb.Transaction state:rolledback serializable readonly'))
+ 
+         self.assertIsNone(self.con._top_xact)
+         self.assertFalse(self.con.is_in_transaction())
+--- upstream/test_types.py
++++ asynckb/test_types.py
+@@ -6,8 +6,8 @@
+ 
+ from itertools import product
+ 
+-from asyncpg.types import Range
+-from asyncpg import _testbase as tb
++from asynckb.types import Range
++from asynckb import _testbase as tb
+ 
+ 
+ class TestTypes(tb.TestCase):
+--- upstream/test_utils.py
++++ asynckb/test_utils.py
+@@ -7,8 +7,8 @@
+ 
+ import datetime
+ 
+-from asyncpg import utils
+-from asyncpg import _testbase as tb
++from asynckb import utils
++from asynckb import _testbase as tb
+ 
+ 
+ class TestUtils(tb.ConnectedTestCase):

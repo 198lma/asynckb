@@ -36,7 +36,7 @@ the contract under test.
 
 ### Test-plan IDs
 
-All 160 active test points retain the IDs in the test plan and XMind. Each test
+All 151 active test points retain the IDs in the test plan and XMind. Each test
 function has a `@pytest.mark.case_id("KB-EXEC-049")` marker. Parameterized
 mode/cache/input combinations share their test-point ID; their pytest
 parameter suffix distinguishes individual executions. The seven logical

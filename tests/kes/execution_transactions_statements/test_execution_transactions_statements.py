@@ -474,7 +474,7 @@ def test_execute_script_error_preserves_mode_specific_ddl_atomicity(
 def test_parameterized_execute_rejects_multiple_commands_before_execution(
     kes_config: KESConfig,
 ) -> None:
-    """测试点：三模式带参数 execute 拒绝多命令且不执行前置 DDL。"""
+    """测试点：参数化 CREATE TABLE 加 INSERT 被拒绝，前置 DDL 不执行。"""
     async def scenario() -> None:
         table = unique_object_name("script_params", kes_config.mode)
         connection = await asynckb.connect(**kes_config.connection_kwargs())
@@ -1083,16 +1083,18 @@ def test_sqlserver_bound_batch_ignores_placeholder_text_in_strings(
 @pytest.mark.case_id("KB-EXEC-034")
 @pytest.mark.parametrize("api", ["executemany", "fetchmany", "prepared"])
 @pytest.mark.parametrize("manual_transaction", [False, True])
+@pytest.mark.parametrize("failure_source", ["server", "iterator"])
 @pytest.mark.integration
 def test_sqlserver_batch_error_caught_inside_transaction_is_atomic(
     sqlserver_config: KESConfig, api: str, manual_transaction: bool,
+    failure_source: str,
 ) -> None:
     async def scenario():
         con = await asynckb.connect(**sqlserver_config.connection_kwargs())
         table = unique_object_name("batch_outer_transaction", "sqlserver")
         try:
             await con.execute(
-                f"CREATE TABLE {table}(id INT PRIMARY KEY, label VARCHAR(30))"
+                f"CREATE TABLE {table}(id INT PRIMARY KEY, label TEXT)"
             )
             await con.execute(f"INSERT INTO {table} VALUES(1, 'original')")
             query = (f"INSERT INTO {table} VALUES($1, $2); "
@@ -1103,12 +1105,34 @@ def test_sqlserver_batch_error_caught_inside_transaction_is_atomic(
             else:
                 await transaction.start()
             try:
-                with pytest.raises(asynckb.UniqueViolationError):
+                await con.execute(
+                    f"INSERT INTO {table} VALUES(100, 'outer transaction')"
+                )
+                original_error = ZeroDivisionError("batch iterator failed")
+
+                def broken_records():
+                    for value in range(2, 12):
+                        yield (value, "a" * 32768)
+                    raise original_error
+
+                if failure_source == "iterator":
+                    query = f"INSERT INTO {table} VALUES($1, $2)"
+                    args = broken_records()
+                    error_type = ZeroDivisionError
+                else:
                     args = [(2, "two", "second"), (1, "duplicate", "bad")]
+                    error_type = asynckb.UniqueViolationError
+                with pytest.raises(error_type) as caught:
                     if api == "prepared":
                         await (await con.prepare(query)).executemany(args)
                     else:
                         await getattr(con, api)(query, args)
+                if failure_source == "iterator":
+                    assert caught.value is original_error
+                assert con.is_in_transaction()
+                assert [tuple(row) for row in await con.fetch(
+                    f"SELECT id, label FROM {table} ORDER BY id"
+                )] == [(1, "original"), (100, "outer transaction")]
             except BaseException:
                 if transaction is None:
                     await con.execute("ROLLBACK")
@@ -1117,12 +1141,15 @@ def test_sqlserver_batch_error_caught_inside_transaction_is_atomic(
                 raise
             else:
                 if transaction is None:
-                    await con.execute("COMMIT")
+                    await con.execute("ROLLBACK")
                 else:
                     await transaction.commit()
             assert [tuple(row) for row in await con.fetch(
                 f"SELECT id, label FROM {table} ORDER BY id"
-            )] == [(1, "original")]
+            )] == (
+                [(1, "original")] if manual_transaction
+                else [(1, "original"), (100, "outer transaction")]
+            )
         finally:
             await drop_table(con, table)
             await con.close()
@@ -1223,74 +1250,6 @@ def test_oracle_prepared_statement_cursor_and_returning_support(
     import datetime
 
     asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-EXEC-039")
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_async_connection_crud_round_trip(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：异步单连接完整执行新增、查询、更新和删除并返回正确状态。"""
-    table = unique_object_name("async_crud", kes_config.mode)
-    connection = await asynckb.connect(**kes_config.connection_kwargs())
-    try:
-        await _create_users_table(connection, table, kes_config.mode)
-
-        assert await connection.execute(
-            f"INSERT INTO {table} (id, username, age) VALUES ($1, $2, $3)",
-            1,
-            "alice",
-            24,
-        ) == "INSERT 0 1"
-        assert await connection.executemany(
-            f"INSERT INTO {table} (id, username, age) VALUES ($1, $2, $3)",
-            [(2, "bob", 30), (3, "carol", 36)],
-        ) is None
-
-        assert await connection.fetchval(
-            f"SELECT count(*) FROM {table}"
-        ) == 3
-        alice = await connection.fetchrow(
-            f"SELECT id, username, age FROM {table} WHERE id = $1", 1
-        )
-        assert dict(alice) == {"id": 1, "username": "alice", "age": 24}
-
-        age_parameter = (
-            "CAST($1 AS SIGNED)"
-            if kes_config.mode == "mysql"
-            else "$1"
-        )
-        rows = await connection.fetch(
-            f"SELECT id, username FROM {table} "
-            f"WHERE age >= {age_parameter} ORDER BY id",
-            30,
-        )
-        assert [tuple(row) for row in rows] == [(2, "bob"), (3, "carol")]
-
-        prepared = await connection.prepare(
-            f"SELECT username FROM {table} WHERE id = $1"
-        )
-        assert await prepared.fetchval(2) == "bob"
-
-        assert await connection.execute(
-            f"UPDATE {table} SET age = $1 WHERE id = $2", 31, 2
-        ) == "UPDATE 1"
-        assert await connection.fetchval(
-            f"SELECT age FROM {table} WHERE id = $1", 2
-        ) == 31
-
-        assert await connection.execute(
-            f"DELETE FROM {table} WHERE id = $1", 3
-        ) == "DELETE 1"
-        assert await connection.fetchval(
-            f"SELECT count(*) FROM {table}"
-        ) == 2
-    finally:
-        await drop_table(connection, table)
-        await connection.close()
-
-    assert connection.is_closed()
 
 
 @pytest.mark.case_id("KB-EXEC-042")

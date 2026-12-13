@@ -1,92 +1,64 @@
-# 存储过程、输出参数与多结果集专项测试
+# 查询执行：过程、函数与多结果场景
 
-## 新版本结果
+以下为 2026-12-08 当前三套实例的结果，属于查询执行模块。
+不新增完整存储过程子系统、`callproc()` 或 `nextset()`。
+数据库负责定义和执行例程，驱动保留现有绑定、方向声明及查询接口。
 
-本文下面的 2026-11-03 结果仅为旧版本历史记录，不能用来判断新实例。
-2026-11-09 新版本的修复、测试结果和限制见
-[新版本回归报告](../../../docs/kes-testing/NEW_VERSION_RESULTS.md)。
-新实例的 SQL Server 原生类型名称为 `sys.int` 等，不能继续期待 `int4`；
-原始 `SET NOCOUNT ON/OFF` 已能执行。SQL Server 函数通过 `SELECT` 取得标量值，
-`CALL` 即使用字面量也不返回函数结果。
-OUT 与多结果集混合的 6 项用例保留成功预期，但只对已确认的 `ProtocolError`
-标记严格预期失败，不计入已完成能力；发生其他错误或意外通过都将导致测试失败。
+## 按模式验证
 
-## 范围与执行
+| 模式 | 场景 | 本轮结果与边界 |
+| --- | --- | --- |
+| MySQL | IN/INOUT/OUT CALL、纯 OUT、NULL、重复和批量 | 通过；基础 CALL 为 `(7,'done')`，纯 OUT 为 `(42,None)`，缓存 0/100 均验证 |
+| MySQL | SELECT/CALL 标量函数，默认与显式 IN | 输入 41、7、NULL 分别返回 42、8、None |
+| MySQL | 嵌套过程内多条 SELECT、异构行、中间空查询 | 返回外层/内层/外层行，列名和值正确；不保留空查询的结果集边界 |
+| Oracle | 自动方向和显式方向 CALL、纯 OUT、异常恢复 | 基础返回 `(7,'done')`、`(42,None)`，NULL、重复、批量通过 |
+| Oracle | SELECT/CALL 标量函数 | 默认与显式 IN 返回预期标量 |
+| Oracle | 匿名块 INSERT/UPDATE/DELETE RETURNING INTO | 3 项通过，同时核对输出值、操作后和回滚后表数据 |
+| Oracle | 独立 INSERT RETURNING INTO | 当前实例报 42601，且未插入数据；普通 RETURNING 可执行，不能将匿名块通过写成独立 SQL 通过 |
+| Oracle | DBMS_SQL.RETURN_RESULT 多查询、SYS_REFCURSOR | 查询行可读；REF CURSOR 在事务内通过返回的 portal 执行 FETCH；不提供通用 nextset |
+| SQL Server | CALL/EXEC 输入输出参数、纯 OUT | 通过；返回额外 `_retval_`，基础为 `(0,7,'done')`，纯 OUT 为 `(0,42,None)` |
+| SQL Server | SELECT/CALL 标量函数 | SELECT 返回标量；CALL 的默认/显式 IN 和字面量均不返回函数行，应使用 SELECT |
+| SQL Server | 嵌套 CALL/EXEC 中多条 SELECT | 读取顺序正确；输入 7、9、NULL，直接/预编译、缓存 0/100 均验证，不保留分组 |
+| 三模式 | 同次返回 OUT/INOUT 和两组查询行 | 6 项严格预期失败，仅接受 ProtocolError；MySQL/Oracle 实际 2 列、SQL Server 3 列，当前描述 1 列；首次失败后的 NULL/重复分支未执行，不计已验证 |
 
-这是六个需求模块之外的补充场景目录，不代表新增存储过程适配模块。
-本次只补测试、记录限制，并移除多结果集专用的 `Connection.fetchsets()`
-及其内部 `return_sets` 分支；保留现有 OUT 参数方向绑定。
-测试针对当前已修改的 asynckb 源码，不等同于上游原版 asynckb 的能力。
-未继续增加多结果集解析适配，也没有回退已有的动态行解析实现。
+基础 CALL、Oracle 多查询/REF CURSOR 和 SQL Server 嵌套过程也在
+`execution_transactions_statements/test_execution_transactions_statements.py`，
+编号 KB-EXEC-020、023～030。此目录包含 KB-EXEC-049～057。
+Word、XMind 对应点下分别列各模式输入、操作和预期，不按理论推测替代实测。
 
-| 文件 | 内容 |
-| --- | --- |
-| `test_procedures.py` | 三模式纯 OUT；函数 SELECT/CALL 对照；OUT 和多个查询结果同时返回；MySQL 嵌套过程；Oracle DML RETURNING INTO 与实际表数据、回滚 |
-| `test_multiple_results.py` | SQL Server ZIP 原始两个 SELECT 写法；NOCOUNT 原语法和 KES 写法；字面量及绑定参数多 INSERT/UPDATE；空结果集边界限制 |
-| `results.xml` | 本目录的真实执行结果和 ZIP 场景的返回值、表数据（JUnit XML） |
-| `full_results.xml` | 包含原六模块和本目录的全量回归结果（JUnit XML） |
+## SQL Server ZIP 原样测试
+
+来源：`test_sqlserver_mul_sql.zip` 内 `test_sqlserver.md`；包内是说明和截图，
+没有可直接执行的 Python 程序。归档 SHA256：
+`5cf4796ceeb52f09da74a9d10d193c402b2a1c188cc5398e7e43338c79cadfce`。
+
+| 编号 | 原始场景 | 结果 |
+| --- | --- | --- |
+| KB-EXEC-049 | `select 1; select 2;` 和 `select 1 select 2`；execute/fetch/prepare | 6 项通过。execute 返回 `SELECT 1`；fetch/prepare 返回 `[(1,),(2,)]`，不保留分组 |
+| KB-EXEC-050 | 原始 `SET NOCOUNT ON/OFF` | 2 项通过，命令状态 `SET`，后续查询正常 |
+| KB-EXEC-051 | 原始 `SET NOCOUNT ON/OFF` 下多 INSERT/UPDATE；分号/空格、字面量/绑定、三接口 | 24 项通过；最终表为 `[(1,'updated'),(2,'yy')]`，后续查询正常 |
+| KB-EXEC-052 | 非空/空/非空三个查询 | 缓存 0/100 两项通过，只返回两行，空结果集边界不暴露 |
+
+共 34 个执行节点。原包截图对应旧环境，不能据其报错认定本次实例必然失败。
+execute 的命令状态不是查询行，也不是每条语句受影响行数列表。
+
+## 执行与证据
 
 ```bash
-ASYNCKB_KES_PASSWORD='<测试密码>' PYTHONPATH=. pytest -q \
-  tests/kes/procedures_and_results --kes-mode all --tb=short \
-  --junitxml=tests/kes/procedures_and_results/results.xml -o junit_family=legacy
-
-ASYNCKB_KES_PASSWORD='<测试密码>' PYTHONPATH=. pytest -q tests/kes \
-  --kes-mode all --tb=short \
-  --junitxml=tests/kes/procedures_and_results/full_results.xml -o junit_family=legacy
+ASYNCKB_KES_PASSWORD='<测试密码>' python3 -m pytest \
+  tests/kes/procedures_and_results \
+  tests/kes/execution_transactions_statements \
+  --kes-mode all -q --assert=rewrite --tb=short \
+  -o junit_family=legacy --junitxml=procedure-results.xml
 ```
 
-2026-11-03 在本地 KES V009R001C010 三模式实例、`test` 数据库实测：
+历史完整七模块记录为 690 通过、6 严格预期失败；现行清单精简后对应 652 通过、6 严格预期失败，无跳过。原始证据在
+`docs/_static/kes-testing/regression-20261208/`。
+另行原样对照上游七个测试文件仍有文案、更名及数据库语义差异。
+SQL Server 大批量迭代器异常被保存点错误覆盖的问题已修复，KB-EXEC-034 的
+12 项回归通过；该批次整体回滚，与原生用例保留部分写入的断言不同。
+初次失败及修复后复测分别保留，详见 `docs/kes-testing/UPSTREAM_REGRESSION.md`。
+不能据七模块专项结果声称所有原生用例或任意复杂过程已兼容。
 
-- 本目录：**51 passed, 9 failed**，没有跳过或 xfail。
-- 全量：**524 passed, 12 failed**，没有宣称全部兼容。
-- 失败用例保留成功返回的预期断言，便于复现差异；它们不是已完成能力。
-
-## ZIP 场景实际结果
-
-来源：`/home/rootdba/下载/test_sqlserver_mul_sql.zip` 中的 `test_sqlserver.md`。
-归档 SHA256：`5cf4796ceeb52f09da74a9d10d193c402b2a1c188cc5398e7e43338c79cadfce`。
-ZIP 包含说明及截图，不含可直接执行的测试程序。
-
-| 原始场景及执行方式 | 实测结果 | 能力边界 |
-| --- | --- | --- |
-| `select 1; select 2;`、`select 1 select 2`，无参数 `execute()` | 均返回命令状态 `SELECT 1`，随后查询正常 | execute 不返回查询行，不能据此宣称读取到了两个结果集 |
-| 同上，`fetch()`、`prepare().fetch()`，无参数 PBE | 均返回行 `[(1,), (2,)]` | 合并返回行，不提供结果集分组或 nextset |
-| 原文 `SET NOCOUNT ON`、`SET NOCOUNT OFF` | 当前服务器返回语法错误，SQLSTATE `42601` | 这是明确的原语法限制；两项限制测试通过不等于原语法兼容 |
-| `SET nocount = on/off` 后执行多 INSERT/UPDATE，分号或空格分隔，字面量或绑定参数，三种接口 | 24 个组合均通过；最终表数据均为 `[(1, 'updated'), (2, 'yy')]`，随后查询正常 | 替代写法单独测试，不冒充 ZIP 原语法；仅检查状态/数据，不证明抓包中的计数消息序列完全一致 |
-| 中间为空结果集，前后非空 | fetch 返回前后两行的 Record | 空集合不占返回列表位置，集合边界丢失 |
-
-本文件实际收集 **34 项**，
-即原始 SELECT 6 项、原语法限制 2 项、DML 24 项、空集合 2 项，均通过。
-DML 的组合数为 `2 分隔方式 × 2 NOCOUNT × 3 接口 × 2 参数形式 = 24`。
-
-## 存储过程与函数实际结果
-
-| 场景 | 实测结果 |
-| --- | --- |
-| 三模式纯 OUT，显式声明方向；缓存 0/100；NULL、重复和批量执行 | 6 项通过。MySQL/Oracle 为 `(42, None)`，SQL Server 为 `(0, 42, None)`，首列为 `_retval_` |
-| Oracle 匿名块中的 INSERT/UPDATE/DELETE RETURNING INTO | 3 项通过；返回 id/label，操作后表数据及回滚后数据均符合预期 |
-| 三模式 `SELECT 函数($1)` | 3 项通过；输入 41 返回 42，输入 7 返回 8，输入 NULL 返回 NULL |
-| Oracle `CALL 函数($1)`，默认及显式 IN | 2 项通过，均取得标量返回值 |
-| MySQL `CALL 函数($1)` | 默认处理报 `INVALID MODE 变量绑定到 IN 位置`；显式 `parameter_modes=('in',)` 后通过 |
-| SQL Server `CALL 函数($1)`，默认及显式 IN | 2 项失败，首个输入 41 时 fetchval 返回 None，而非函数值 42；不能将 CALL 和 SELECT 取值等同 |
-| MySQL 内外层过程返回不同列结构，并包含空查询结果；缓存 0/100 | 2 项通过；返回前置行、内层 id/label、后置行；不保留空结果集边界 |
-| 三模式同一次调用返回 INOUT/OUT 和两组查询结果；缓存 0/100 | 6 项失败，均为 ProtocolError：MySQL/Oracle 实际输出 2 列而当前描述为 1 列；SQL Server 实际输出 3 列而描述为 1 列。当前不支持该组合，不据此判定数据库不支持 |
-
-混合场景失败发生在首次调用，后续 NULL、重复调用断言未执行，不算已验证。
-基础混合 `CALL(IN, INOUT, OUT)` **不同时返回查询结果集**的用例仍在原模块：
-`test_kes_explicit_parameter_directions`，三模式缓存 0/100 共 6 项均通过。
-原模块也保留 Oracle IN/纯 OUT/INOUT、异常恢复、REF CURSOR、多个结果查询行，
-以及 SQL Server CALL/EXEC 嵌套过程查询行测试；本次全量运行均通过这些节点。
-
-Oracle 独立 SQL `INSERT ... RETURNING ... INTO` 仍被当前服务器拒绝，
-需要匿名块或改用不带 INTO 的 `RETURNING`；零行和多行错误测试仍在原模块。
-本目录没有将匿名块通过写成独立 SQL 通过。
-
-## 剩余问题
-
-新增 9 项失败为 3 项函数 CALL 差异和 6 项 OUT/多结果集组合失败。
-另有原模块的 SQL Server 带参数多语句批处理回滚 3 项失败
-（executemany/fetchmany/prepared）：未显式开启事务时批处理错误后仍残留更改。
-这些问题没有因本次删除接口而被修复，也没有隐藏。
-完整存储过程语法、所有输出类型和所有 KES 版本不在本次已验证结论内。
+旧实例 V009R001C010 的 2026-11-03 记录属于历史，
+本轮结论不沿用旧版本 MySQL 函数 CALL 失败或 NOCOUNT 语法拒绝的结果。

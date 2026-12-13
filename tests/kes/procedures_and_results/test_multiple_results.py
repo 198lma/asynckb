@@ -65,7 +65,7 @@ def test_zip_original_nocount_syntax(
 def test_zip_dml_with_supported_nocount_setting(
     sqlserver_config, separator, nocount, api, bound, record_property,
 ):
-    """测试点：NOCOUNT 的 KES 可用写法下，多 INSERT/UPDATE 的真实表数据和连接恢复。"""
+    """测试点：ZIP 原始 NOCOUNT 写法下，多 INSERT/UPDATE 的表数据和连接恢复。"""
     async def scenario():
         con = await asynckb.connect(**sqlserver_config.connection_kwargs())
         table = unique_object_name("zip_dml", "sqlserver")
@@ -73,7 +73,7 @@ def test_zip_dml_with_supported_nocount_setting(
             await con.execute(
                 f"CREATE TABLE {table}(id INT PRIMARY KEY, label VARCHAR(30))"
             )
-            await con.execute(f"SET nocount = {nocount}")
+            await con.execute(f"SET NOCOUNT {nocount}")
             assert (await con.fetchval("SHOW nocount")).lower() == nocount
             if bound:
                 parts = [f"INSERT INTO {table} VALUES ($1, $2)",

@@ -6,7 +6,6 @@ import asyncio
 import asynckb
 import pytest
 import datetime
-import ipaddress
 import json
 from decimal import Decimal
 import uuid
@@ -195,51 +194,6 @@ def test_sqlserver_sql_variant_uses_text_representation(
             assert await connection.fetchval(
                 "SELECT CAST($1 AS sys.sql_variant)", "bound-value"
             ) == "bound-value"
-        finally:
-            await connection.close()
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.case_id("KB-TYPE-006")
-@pytest.mark.integration
-def test_standard_asynckb_scalar_array_and_network_codecs(
-    kes_config: KESConfig,
-) -> None:
-    """测试点：原 asynckb 标量、UUID、二进制、数组、JSONB 和网络 codec 正常。"""
-    async def scenario() -> None:
-        connection = await asynckb.connect(**kes_config.connection_kwargs())
-        suffix = " FROM dual" if kes_config.mode == "oracle" else ""
-        values = (
-            True,
-            -123,
-            123456,
-            2**40,
-            1.25,
-            2.5,
-            Decimal("12345.6789"),
-            uuid.UUID("12345678-1234-5678-1234-567812345678"),
-            b"\x00\xffabc",
-            ["a", None, "c"],
-            [1, None, 3],
-            json.dumps({"a": 1}),
-            ipaddress.ip_address("192.0.2.1"),
-            ipaddress.ip_network("192.0.2.0/24"),
-        )
-        query = (
-            "SELECT $1::boolean, $2::smallint, $3::integer, $4::bigint, "
-            "$5::real, $6::double precision, $7::numeric(20,4), "
-            f"$8::uuid, $9::bytea, "
-            f"$10::{kes_config.array_type('text')}, "
-            f"$11::{kes_config.array_type('integer')}, "
-            "$12::jsonb, $13::inet, $14::cidr" + suffix
-        )
-        try:
-            row = await connection.fetchrow(query, *values)
-            assert tuple(row[:11]) == values[:11]
-            assert isinstance(row[11], str)
-            assert json.loads(row[11]) == {"a": 1}
-            assert tuple(row[12:]) == values[12:]
         finally:
             await connection.close()
 

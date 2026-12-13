@@ -243,8 +243,8 @@ cdef class BaseProtocol(CoreProtocol):
                 state, args, portal_name,
                 timer.get_remaining_budget(), return_rows)
         except BaseException:
+            # KES SQL Server removes the target savepoint on rollback.
             await con.execute('ROLLBACK TO ' + savepoint)
-            await con.execute('RELEASE SAVEPOINT ' + savepoint)
             raise
         await con.execute('RELEASE SAVEPOINT ' + savepoint)
         return result

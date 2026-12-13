@@ -7,6 +7,6 @@ def register_kes_dialects() -> None:
 
     registry.register(
         "kingbase.asynckb",
-        "asynckb.sa_dialect",
+        "asynckb.dialects.sqlalchemy",
         "KESDialect_asynckb",
     )

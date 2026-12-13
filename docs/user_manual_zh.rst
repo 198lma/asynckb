@@ -498,8 +498,8 @@ asynckb 使用 ``$1``、``$2`` 形式的位置参数。参数绑定只用于数�
 用于表名、列名或 SQL 关键字。
 
 参数化接口还支持按连接模式转换占位符：MySQL 的 ``?`` 按出现顺序编号；
-Oracle 的 ``:n`` 保留编号，``:name`` 不区分大小写并复用同名参数；SQL Server
-的 ``@name`` 按首次出现顺序编号，完全同名时复用。命名占位符仍使用位置参数
+Oracle 的 ``:n`` 保留编号，``:name`` 区分大小写，仅完全同名时复用参数位置；SQL Server
+的 ``@name`` 同样区分大小写，按首次出现顺序编号，完全同名时复用。命名占位符仍使用位置参数
 传值，不接收参数字典。命名参数分配时避开已有 ``$n`` 和 Oracle 数字参数的编号。
 
 .. code-block:: python
@@ -1614,7 +1614,9 @@ asynckb 游标依赖服务端 portal，必须放在 ``async with connection.tran
    asynckb-0.31.0-kes/
    |-- asynckb/                 驱动运行时代码
    |   |-- kes.py               三模式 codec、事务和模式适配
-   |   `-- sa_dialect.py        SQLAlchemy 三模式方言
+   |   |-- dialects/           可选上层方言适配
+   |   |   `-- sqlalchemy.py   SQLAlchemy 三模式方言
+   |   `-- sa_dialect.py        原方言模块的兼容导入入口
    |-- docs/                    Sphinx 文档和本用户手册源文件
    |-- tests/kes/               KES 单元、集成和框架测试
    |-- run_kes_tests.sh         测试入口

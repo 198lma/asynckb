@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ TestExecuteMany.test_executemany_client_failure_in_transaction ________
+/tmp/asynckb-batch-recheck-st9auwgx/test_execute.py:313: in test_executemany_client_failure_in_transaction
+    self.assertEqual(
+E   AssertionError: Lists differ: [] != [11, 10, 9, 8, 7, 6, 5, 4]
+E   
+E   Second list contains 8 additional elements.
+E   First extra element 0:
+E   11
+E   
+E   - []
+E   + [11, 10, 9, 8, 7, 6, 5, 4]
+=========================== short test summary info ============================
+FAILED ../../../../tmp/asynckb-batch-recheck-st9auwgx/test_execute.py::TestExecuteMany::test_executemany_client_failure_in_transaction
+1 failed in 0.14s

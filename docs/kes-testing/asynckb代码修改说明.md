@@ -24,7 +24,7 @@ KES MySQL、Oracle 和 SQL Server 模式仍使用 PostgreSQL Wire Protocol。驱
 | 连接与语句生命周期 | 初始化模式检测和类型注册；同步 DEALLOCATE 与本地命名语句状态；支持参数方向元数据 | `connect_utils.py`、`connection.py`、`prepared_stmt.py` |
 | 协议和执行边界 | 保留协议主流程，补充 KES 初始化计数、超时、参数描述和多返回结果错误处理 | `protocol/`、`protocol/codecs/`、`exceptions/` |
 | 事务 | 按模式生成开始事务、隔离级别和保存点 SQL | `transaction.py`、`kes.py` |
-| SQLAlchemy 方言 | 增加统一入口和 MySQL、Oracle、SQL Server 三种具体方言 | `asynckb/sa_dialect.py`、`setup.py` |
+| SQLAlchemy 方言 | 增加统一入口和 MySQL、Oracle、SQL Server 三种具体方言 | `asynckb/dialects/sqlalchemy.py`、`setup.py` |
 | 许可与交付 | 保留上游声明，加入独立发行说明、依赖许可文本、CI 和发布配置 | `LICENSE`、`NOTICE`、`LICENSES/`、`.github/` |
 
 包目录由 `asyncpg/` 更名为 `asynckb/`，因此逐文件差异统计会把命名空间和上游修改标记计入大量文件。功能改造量应以本说明列出的行为差异为准，不应将所有重命名行数解释为新增驱动逻辑。
@@ -55,7 +55,7 @@ async def _initialize_kes(self):
 
 ### 4.1 占位符和参数绑定
 
-业务代码仍可使用 asyncpg 的 `$1`、`$2` 参数位置。KES 模式在 Parse 前将占位符转换为对应模式的绑定形式：MySQL `?`、Oracle `:1`、SQL Server `@p1`。词法扫描会忽略字符串、标识符、注释和 dollar-quoted 内容，避免把其中的 `$1` 当作绑定参数；SQL Server 已声明局部变量也不会被当作客户端参数改写。参数值仍通过原有 Bind 流程传递，不拼接进 SQL 文本。
+业务代码仍可使用 `$1`、`$2` 参数位置。驱动在 Parse 前将 MySQL `?`、Oracle `:1`／`:name`、SQL Server `@name` 转换为协议绑定使用的 `$n`。Oracle 和 SQL Server 具名占位符均区分大小写，仅完全同名时复用位置；例如 `:ID`、`:id` 分别转换为 `$1`、`$2`。词法扫描保留字符串、标识符、注释和 dollar-quoted 内容；SQL Server 已声明局部变量也不会被当作客户端参数改写。参数值仍通过 Bind 流程传递，不拼接进 SQL 文本。
 
 ```python
 async def fetch_by_id(con, row_id):
@@ -117,7 +117,7 @@ KES 模式维护命名语句与当前 Python 语句对象之间的映射。成�
 
 ## 7. SQLAlchemy 异步方言
 
-源 asyncpg 没有 KES 三模式 SQLAlchemy 方言。本项目新增 `asynckb/sa_dialect.py`：统一入口在连接后读取驱动识别的模式，再使用 MySQL、Oracle 或 SQL Server 对应编译器、执行上下文、类型映射和目录反射逻辑。异步 DBAPI 适配器仍调用 `asynckb` Connection，不另建数据库连接实现。
+源 asyncpg 没有 KES 三模式 SQLAlchemy 方言。本项目的可选方言实现放在 `asynckb/dialects/sqlalchemy.py`，与驱动同仓库发行；`asynckb/sa_dialect.py` 保留兼容导入，SQLAlchemy 为可选依赖，统一连接串仍为 `kingbase+asynckb://`。统一入口在连接后读取驱动识别的模式，再使用 MySQL、Oracle 或 SQL Server 对应编译器、执行上下文、类型映射和目录反射逻辑。异步 DBAPI 适配器仍调用 `asynckb` Connection，不另建数据库连接实现。
 
 ```text
 kingbase+asynckb://user:password@host:port/database
@@ -135,7 +135,7 @@ kingbase+asynckb://user:password@host:port/database
 
 当前测试代码按七个驱动模块组织：连接初始化、协议与异步调度、类型与 Codec、查询/事务/语句资源、连接池、SQLAlchemy 方言、认证。测试编号与源码用例一一对应，详见 `tests/kes/case_manifest.json` 和 `docs/kes-testing/TEST_CASE_INDEX.md`。
 
-存储过程和多结果集测试用于确认明确场景及限制，不表示驱动实现了完整的过程语言或多结果集迭代 API。当前接口不提供 `nextset()`，OUT/IN OUT 与多结果集组合保留为已知限制测试。认证适配复用既有 PostgreSQL Wire Protocol 认证机制；仅对当前测试环境实际执行的认证方式得出通过结论，不从机制复用推断 LDAP、PAM、BSD 等所有服务端认证配置均可用。
+存储过程和多结果集测试用于确认明确场景及限制，不表示驱动实现了完整的过程语言或多结果集迭代 API。协议层已增加执行阶段多次 RowDescription 的处理：按当前列描述重建解码器，分别接收各组结果行，向调用方合并返回。MySQL 多查询过程和 SQL Server 多语句／嵌套过程的已验证场景可以读取查询行；当前接口不提供 `nextset()`，不保留结果集分组和空结果集边界，OUT/IN OUT 与多结果集组合保留为已知限制测试。认证适配复用既有 PostgreSQL Wire Protocol 认证机制；仅对当前测试环境实际执行的认证方式得出通过结论，不从机制复用推断 LDAP、PAM、BSD 等所有服务端认证配置均可用。
 
 完整三模式回归报告见 `docs/kes-testing/asynckb驱动兼容性测试报告.docx`。测试结论仅适用于报告记录的 KES 版本、Python 版本、操作系统和测试环境。
 
@@ -149,5 +149,5 @@ kingbase+asynckb://user:password@host:port/database
 | `asynckb/transaction.py` | 原事务对象对模式化事务 SQL 的分派 |
 | `asynckb/prepared_stmt.py` | 预编译查询结果行数保护和 PreparedStatement API |
 | `asynckb/protocol/protocol.pyx` | 异步协议、超时、取消、COPY 和查询计数边界 |
-| `asynckb/sa_dialect.py` | SQLAlchemy DBAPI 适配、统一入口和三模式方言 |
+| `asynckb/dialects/sqlalchemy.py` | SQLAlchemy DBAPI 适配、统一入口和三模式方言 |
 | `setup.py`、`pyproject.toml` | 发行名、包发现、扩展模块、方言入口和构建配置 |
