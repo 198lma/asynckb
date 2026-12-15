@@ -47,7 +47,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install -U pip setuptools wheel
-          python -m pip install pytest 'pytest-asyncio>=0.23' 'SQLAlchemy>=2.0'
+          python -m pip install pytest 'pytest-asyncio>=0.23' 'SQLAlchemy>=2.0' 'alembic>=1.13'
           python -m pip install -e .
 
       - name: Run KES unit tests
