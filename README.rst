@@ -24,6 +24,12 @@ registration, mode transaction syntax, small protocol-behavior corrections,
 and SQLAlchemy MySQL/Oracle/SQL Server dialects.  The current implementation
 uses the inherited COPY and LISTEN/NOTIFY protocol implementations.
 
+The single-result query interfaces reject multiple result sets with
+``UnsupportedClientFeatureError`` rather than flattening unrelated rows.
+SQLAlchemy Engines keep one detected compatibility mode and reject physical
+connections in a different mode. See
+`the code-review fixes and regression results <docs/kes-testing/CODE_REVIEW_20261214.md>`_.
+
 Installation
 ------------
 

@@ -206,9 +206,9 @@ def test_expression_and_multistatement_bind_execution(kes_config):
                 f"SELECT CAST({p2} AS INT) AS second_value"
             )
             if kes_config.mode == "sqlserver":
-                assert [tuple(row) for row in await con.fetch(
-                    query, 7, 9
-                )] == [(7,), (9,)]
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await con.fetch(query, 7, 9)
             else:
                 with pytest.raises(asynckb.PostgresSyntaxError) as error:
                     await con.fetch(query, 7, 9)
@@ -238,6 +238,19 @@ def test_mode_placeholders_query_prepare_batch_cursor_and_recovery(
             insert = f"INSERT INTO {table} VALUES ({p1}, {p2})"
             await con.execute(insert, 1, "one")
             await con.executemany(insert, [(2, "two"), (3, "three")])
+            with pytest.raises(asynckb.InterfaceError):
+                await con.execute(insert, 4)
+            with pytest.raises(asynckb.InterfaceError):
+                await con.execute(insert, 4, "four", "extra")
+            insert_stmt = await con.prepare(insert)
+            with pytest.raises(asynckb.InterfaceError):
+                await insert_stmt.fetch(4)
+            with pytest.raises(asynckb.InterfaceError):
+                await insert_stmt.fetch(4, "four", "extra")
+            with pytest.raises(asynckb.InterfaceError):
+                await insert_stmt.fetch()
+            assert await con.fetchval(
+                f"SELECT count(*) FROM {table}") == 3
             query = f"SELECT label FROM {table} WHERE id={p1}"
             assert await con.fetchval(query, 1) == "one"
             assert tuple(await con.fetchrow(query, 2)) == ("two",)
@@ -260,6 +273,7 @@ def test_mode_placeholders_query_prepare_batch_cursor_and_recovery(
             with pytest.raises(asynckb.InterfaceError):
                 await con.fetchval(query)
             assert await stmt.fetchval(3) == "three"
+            assert await con.fetchval("SELECT 987") == 987
             async with con.transaction():
                 cursor = con.cursor(
                     f"SELECT id FROM {table} WHERE id>=CAST({p1} AS INT) "

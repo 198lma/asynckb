@@ -243,7 +243,11 @@ cdef class CoreProtocol:
             self.result_row_desc = self.buffer.consume_message()
             self._result_set = []
             self.result_sets.append(self._result_set)
-            self._on_row_description(self.result_row_desc)
+            if len(self.result_sets) > 1:
+                self._multiple_result_sets = True
+                self._discard_data = True
+            else:
+                self._on_row_description(self.result_row_desc)
 
         elif mtype == b'D':
             # DataRow
@@ -285,7 +289,12 @@ cdef class CoreProtocol:
         if mtype == b'T':
             # KES batches can describe a new result shape during execution.
             self.result_row_desc = self.buffer.consume_message()
-            self._on_row_description(self.result_row_desc)
+            self.result_sets.append(None)
+            if len(self.result_sets) > 1 and not self._discard_data:
+                self._multiple_result_sets = True
+                self._discard_data = True
+            elif not self._discard_data:
+                self._on_row_description(self.result_row_desc)
 
         elif mtype == b'D':
             # DataRow
@@ -309,6 +318,7 @@ cdef class CoreProtocol:
 
         elif mtype == b'2':
             # BindComplete
+            self.result_sets = []
             self.buffer.discard_message()
 
         elif mtype == b'Z':
@@ -844,6 +854,7 @@ cdef class CoreProtocol:
         self.result = None
         self.result_sets = []
         self._result_set = None
+        self._multiple_result_sets = False
         self.result_param_desc = None
         self.result_row_desc = None
         self.result_status_msg = None

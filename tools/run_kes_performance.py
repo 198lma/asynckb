@@ -221,11 +221,14 @@ async def benchmark_mode(mode, options, application):
             )
             created = True
             expected_commits = 0
-            payload = "x" * 256
+            expected_rows = {}
 
             async def transaction(worker, sequence):
                 nonlocal expected_commits
                 key = sequence * 32 + worker
+                label = f"worker={worker};sequence={sequence};"
+                payload = label + "x" * (256 - len(label))
+                amount = Decimal("123.45") + Decimal(key) / 100
                 async with pool.acquire(timeout=5) as con:
                     tx = con.transaction()
                     await tx.start()
@@ -233,13 +236,13 @@ async def benchmark_mode(mode, options, application):
                         await con.execute(
                             f"INSERT INTO {table} (id, label, amount) "
                             "VALUES ($1, $2, $3)",
-                            key, payload, Decimal("123.45"),
+                            key, payload, amount,
                         )
                         row = await con.fetchrow(
                             f"SELECT id, label, amount FROM {table} "
                             "WHERE id = $1", key,
                         )
-                        if tuple(row) != (key, payload, Decimal("123.45")):
+                        if tuple(row) != (key, payload, amount):
                             raise AssertionError(
                                 f"incorrect transaction row: {row!r}"
                             )
@@ -251,6 +254,8 @@ async def benchmark_mode(mode, options, application):
                     else:
                         await tx.commit()
                         expected_commits += 1
+                        expected_rows[key] = (
+                            key, payload, amount)
 
             print(
                 f"{mode}: starting transaction_mix ({options.seconds}s)",
@@ -272,6 +277,17 @@ async def benchmark_mode(mode, options, application):
                 raise AssertionError(
                     f"row count mismatch: {actual_rows} != {expected_commits}"
                 )
+            persisted_rows = await observer.fetch(
+                f"SELECT id, label, amount FROM {table} ORDER BY id"
+            )
+            actual_values = {row[0]: tuple(row) for row in persisted_rows}
+            if actual_values != expected_rows:
+                raise AssertionError(
+                    "committed transaction content mismatch: "
+                    f"expected {len(expected_rows)} exact rows, "
+                    f"got {len(actual_values)}"
+                )
+            record["checks"]["committed_contents_verified"] = True
             if pool.get_idle_size() != 8:
                 raise AssertionError(
                     "pool did not recover all idle connections"

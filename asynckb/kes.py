@@ -81,10 +81,6 @@ _TIMESTAMP_NEG_INFINITY = -(2**63)
 _MYSQL_TIME_RE = re.compile(
     r'(?P<sign>-?)(?P<hours>\d{1,3}):(?P<minutes>\d{2}):'
     r'(?P<seconds>\d{2})(?:\.(?P<fraction>\d{1,6}))?\Z')
-_DEALLOCATE_RE = re.compile(
-    r'\A\s*DEALLOCATE(?:\s+PREPARE)?\s+'
-    r'(?P<name>ALL|"(?:[^"]|"")+"|[A-Za-z_][A-Za-z0-9_$]*)\s*;?\s*\Z',
-    re.IGNORECASE)
 _CALL_RE = re.compile(r'\A\s*CALL\b', re.IGNORECASE)
 _SQLSERVER_TOKEN_RE = re.compile(r'''
     --[^\r\n]*
@@ -183,18 +179,33 @@ def adapt_introspection_query(query, mode):
     return query
 
 
-def deallocated_statement(query):
-    # 规范化 KES DEALLOCATE 语法，使 Connection 能够使匹配的 asynckb 命名语句失效，
-    # 而无需修改应用程序 SQL。
-    match = _DEALLOCATE_RE.fullmatch(query)
-    if match is None:
+def deallocated_statement(query, mode=None):
+    tokens = [(kind, value) for kind, value in _placeholder_tokens(
+        query, mode, True) if kind not in {'space', 'line'}
+        and not value.startswith('/*')]
+    # DEALLOCATE can be followed by another simple-protocol statement.  Its
+    # successful execution still invalidates the local statement cache, so
+    # inspect the first statement only.  Semicolons inside strings and quoted
+    # identifiers are emitted as protected tokens and do not split it.
+    for index, token in enumerate(tokens):
+        if token == ('other', ';'):
+            tokens = tokens[:index]
+            break
+    if not tokens or tokens[0][0] != 'word' or (
+            tokens.pop(0)[1].upper() != 'DEALLOCATE'):
         return None
-    name = match.group('name')
-    if name.upper() == 'ALL':
+    if tokens and tokens[0][0] == 'word' and tokens[0][1].upper() == 'PREPARE':
+        tokens.pop(0)
+    if len(tokens) != 1:
+        return None
+    kind, name = tokens[0]
+    if kind == 'word' and name.upper() == 'ALL':
         return True
-    if name.startswith('"'):
+    if kind == 'protected' and name.startswith('"') and name.endswith('"'):
         return name[1:-1].replace('""', '"')
-    return name
+    if kind == 'word':
+        return name.lower()
+    return None
 
 
 def is_oracle_call(mode, query):
@@ -270,15 +281,29 @@ def sqlserver_parameter_count(query, *, standard_conforming_strings=True):
     return count
 
 
-def bind_parameter_oids(query, modes, *, standard_conforming_strings=True):
+def parameter_count(query, mode, *, standard_conforming_strings=True):
+    count = 0
+    for kind, value in _placeholder_tokens(
+            query, mode, standard_conforming_strings):
+        if kind == 'parameter':
+            slot = int(value[1:])
+            if not 1 <= slot <= 32767:
+                raise exceptions.InterfaceError(
+                    'query argument numbers must be between 1 and 32767')
+            count = max(count, slot)
+    return count
+
+
+def bind_parameter_oids(query, modes, *, mode=None,
+                        standard_conforming_strings=True):
     ("""Declare KES bind directions while leaving type inference to """
      """the server.""")
     flags = {'in': 0x20000000, 'out': 0x40000000, 'inout': 0x60000000}
     if not isinstance(modes, (list, tuple)):
         raise exceptions.InterfaceError(
             'parameter_modes must be a list or tuple of in, out or inout')
-    count = sqlserver_parameter_count(
-        query, standard_conforming_strings=standard_conforming_strings)
+    count = parameter_count(
+        query, mode, standard_conforming_strings=standard_conforming_strings)
     if len(modes) != count:
         raise exceptions.InterfaceError(
             f'expected {count} parameter modes, got {len(modes)}')

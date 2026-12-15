@@ -1557,7 +1557,7 @@ def test_sqlserver_execution_row_descriptions_preserve_python_types(
         con = await asynckb.connect(**sqlserver_config.connection_kwargs())
         try:
             statement = await con.prepare(
-                f"SELECT CAST($1 AS {sql_type}) AS value; "
+                f"SELECT CAST($1 AS {sql_type}) AS value UNION ALL "
                 f"SELECT CAST($1 AS {sql_type}) AS value")
             for argument in (value, None, value):
                 rows = await statement.fetch(argument)
@@ -1604,9 +1604,26 @@ def test_sqlserver_native_scalar_types_round_trip_and_reset(
             assert type(actual) is type(value)
             assert await statement.fetchval(None) is None
             if parameter.schema == "sys":
+                type_info = await connection._introspect_type(
+                    parameter.name, parameter.schema)
+                if type_info['kind'] == b'b':
+                    await connection.set_type_codec(
+                        parameter.name,
+                        schema=parameter.schema,
+                        encoder=str,
+                        decoder=lambda item: ("custom", item),
+                        format="text",
+                    )
+                    custom_value = await connection.fetchval(query, value)
+                    assert type(custom_value) is tuple
+                    assert custom_value[0] == "custom"
+                    assert type(custom_value[1]) is str
+
                 await connection.reset_type_codec(
                     parameter.name, schema=parameter.schema)
-                assert await connection.fetchval(query, value) == value
+                reset_value = await connection.fetchval(query, value)
+                assert reset_value == value
+                assert type(reset_value) is type(value)
         finally:
             await connection.close()
 

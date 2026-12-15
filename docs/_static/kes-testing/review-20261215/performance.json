@@ -1,0 +1,4339 @@
+{
+  "started_utc": "2026-12-15T13:36:54.747047+00:00",
+  "driver_version": "0.31.0.post12",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "cpu_count": 12,
+  "application_name": "asynckb_perf_367776e0c8f7",
+  "configuration": {
+    "phase_seconds": 10,
+    "stress_seconds": 120,
+    "pool_size": 8,
+    "max_workers": 32,
+    "ssl": false,
+    "latency_includes_pool_acquire_and_release": true,
+    "warmup_operations_per_query_path": 100,
+    "percentile_method": "nearest-rank over all successful operations",
+    "notes": "Short closed-loop local test, not a 24-hour soak or certified capacity benchmark."
+  },
+  "modes": [
+    {
+      "mode": "mysql",
+      "phases": [
+        {
+          "completed": 18838,
+          "elapsed_seconds": 10.0004,
+          "operations_per_second": 1883.72,
+          "latency_ms": {
+            "p50": 0.4822,
+            "p95": 0.7974,
+            "p99": 1.1474,
+            "max": 3.0408
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.8039,
+          "resource_samples": [
+            {
+              "rss_mib": 32.852,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 33.074,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 1954
+            },
+            {
+              "rss_mib": 33.223,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 3839
+            },
+            {
+              "rss_mib": 33.383,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 5691
+            },
+            {
+              "rss_mib": 33.105,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 7572
+            },
+            {
+              "rss_mib": 33.215,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.003,
+              "completed": 9425
+            },
+            {
+              "rss_mib": 33.387,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.004,
+              "completed": 11263
+            },
+            {
+              "rss_mib": 33.441,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.005,
+              "completed": 13202
+            },
+            {
+              "rss_mib": 33.559,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.005,
+              "completed": 15128
+            },
+            {
+              "rss_mib": 33.559,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.006,
+              "completed": 16980
+            }
+          ],
+          "name": "single_cache_0",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 44509,
+          "elapsed_seconds": 10.0002,
+          "operations_per_second": 4450.8,
+          "latency_ms": {
+            "p50": 0.2012,
+            "p95": 0.3469,
+            "p99": 0.5766,
+            "max": 4.8507
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.8479,
+          "resource_samples": [
+            {
+              "rss_mib": 33.578,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 33.773,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 4539
+            },
+            {
+              "rss_mib": 34.066,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.001,
+              "completed": 8908
+            },
+            {
+              "rss_mib": 33.801,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 12824
+            },
+            {
+              "rss_mib": 34.07,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 16996
+            },
+            {
+              "rss_mib": 33.973,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.003,
+              "completed": 21497
+            },
+            {
+              "rss_mib": 34.145,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.004,
+              "completed": 25953
+            },
+            {
+              "rss_mib": 34.371,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.004,
+              "completed": 30603
+            },
+            {
+              "rss_mib": 34.375,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.005,
+              "completed": 35293
+            },
+            {
+              "rss_mib": 34.379,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.005,
+              "completed": 39846
+            }
+          ],
+          "name": "single_cache_100",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 16194,
+          "elapsed_seconds": 10.0002,
+          "operations_per_second": 1619.37,
+          "latency_ms": {
+            "p50": 0.5694,
+            "p95": 0.8807,
+            "p99": 1.2124,
+            "max": 13.1894
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 6.2721,
+          "resource_samples": [
+            {
+              "rss_mib": 34.887,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 34.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 1672
+            },
+            {
+              "rss_mib": 34.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 2.001,
+              "completed": 3297
+            },
+            {
+              "rss_mib": 34.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 3.002,
+              "completed": 4975
+            },
+            {
+              "rss_mib": 34.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 4.002,
+              "completed": 6563
+            },
+            {
+              "rss_mib": 34.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 5.003,
+              "completed": 8163
+            },
+            {
+              "rss_mib": 34.961,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 6.003,
+              "completed": 9742
+            },
+            {
+              "rss_mib": 35.266,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 7.004,
+              "completed": 11264
+            },
+            {
+              "rss_mib": 35.266,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 8.004,
+              "completed": 12877
+            },
+            {
+              "rss_mib": 35.266,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 9.005,
+              "completed": 14537
+            }
+          ],
+          "name": "pool_workers_1",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 36635,
+          "elapsed_seconds": 10.0008,
+          "operations_per_second": 3663.21,
+          "latency_ms": {
+            "p50": 2.1315,
+            "p95": 2.712,
+            "p99": 3.1618,
+            "max": 5.8252
+          },
+          "workers": 8,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.4109,
+          "resource_samples": [
+            {
+              "rss_mib": 35.277,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 35.285,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 1.002,
+              "completed": 3762
+            },
+            {
+              "rss_mib": 35.75,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 2.003,
+              "completed": 7503
+            },
+            {
+              "rss_mib": 36.598,
+              "file_descriptors": 16,
+              "asyncio_tasks": 11,
+              "seconds": 3.005,
+              "completed": 11208
+            },
+            {
+              "rss_mib": 37.18,
+              "file_descriptors": 16,
+              "asyncio_tasks": 18,
+              "seconds": 4.007,
+              "completed": 14872
+            },
+            {
+              "rss_mib": 38.008,
+              "file_descriptors": 16,
+              "asyncio_tasks": 17,
+              "seconds": 5.008,
+              "completed": 18485
+            },
+            {
+              "rss_mib": 38.82,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 6.01,
+              "completed": 22044
+            },
+            {
+              "rss_mib": 39.66,
+              "file_descriptors": 16,
+              "asyncio_tasks": 11,
+              "seconds": 7.011,
+              "completed": 25701
+            },
+            {
+              "rss_mib": 40.504,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 8.013,
+              "completed": 29391
+            },
+            {
+              "rss_mib": 41.344,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 9.014,
+              "completed": 33015
+            }
+          ],
+          "name": "pool_workers_8",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 34787,
+          "elapsed_seconds": 10.0077,
+          "operations_per_second": 3476.01,
+          "latency_ms": {
+            "p50": 8.1654,
+            "p95": 25.4756,
+            "p99": 35.7867,
+            "max": 79.3013
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.2204,
+          "resource_samples": [
+            {
+              "rss_mib": 42.258,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 42.539,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 1.002,
+              "completed": 3570
+            },
+            {
+              "rss_mib": 42.543,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 2.004,
+              "completed": 7258
+            },
+            {
+              "rss_mib": 42.25,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 3.006,
+              "completed": 10726
+            },
+            {
+              "rss_mib": 42.555,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 4.008,
+              "completed": 14160
+            },
+            {
+              "rss_mib": 42.676,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 5.01,
+              "completed": 17479
+            },
+            {
+              "rss_mib": 42.578,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 6.012,
+              "completed": 20599
+            },
+            {
+              "rss_mib": 42.566,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 7.013,
+              "completed": 24196
+            },
+            {
+              "rss_mib": 42.496,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 8.015,
+              "completed": 27822
+            },
+            {
+              "rss_mib": 42.543,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 9.017,
+              "completed": 31296
+            }
+          ],
+          "name": "pool_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 374987,
+          "elapsed_seconds": 120.0073,
+          "operations_per_second": 3124.7,
+          "latency_ms": {
+            "p50": 8.7174,
+            "p95": 28.4452,
+            "p99": 40.1463,
+            "max": 256.7773
+          },
+          "workers": 32,
+          "requested_seconds": 120,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 110.4599,
+          "resource_samples": [
+            {
+              "rss_mib": 42.637,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 42.621,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 1.002,
+              "completed": 2762
+            },
+            {
+              "rss_mib": 42.848,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 2.004,
+              "completed": 6182
+            },
+            {
+              "rss_mib": 42.852,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 3.006,
+              "completed": 9508
+            },
+            {
+              "rss_mib": 42.852,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 4.008,
+              "completed": 12700
+            },
+            {
+              "rss_mib": 42.875,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 5.01,
+              "completed": 16195
+            },
+            {
+              "rss_mib": 42.996,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 6.012,
+              "completed": 19684
+            },
+            {
+              "rss_mib": 42.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 7.014,
+              "completed": 23350
+            },
+            {
+              "rss_mib": 43.039,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 8.015,
+              "completed": 26466
+            },
+            {
+              "rss_mib": 42.938,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 9.017,
+              "completed": 29932
+            },
+            {
+              "rss_mib": 43.48,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 10.019,
+              "completed": 33504
+            },
+            {
+              "rss_mib": 43.5,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 11.021,
+              "completed": 37121
+            },
+            {
+              "rss_mib": 43.508,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 12.023,
+              "completed": 40750
+            },
+            {
+              "rss_mib": 43.531,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 13.026,
+              "completed": 44219
+            },
+            {
+              "rss_mib": 43.574,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 14.027,
+              "completed": 47712
+            },
+            {
+              "rss_mib": 43.609,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 15.029,
+              "completed": 51152
+            },
+            {
+              "rss_mib": 43.645,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 16.032,
+              "completed": 54546
+            },
+            {
+              "rss_mib": 43.684,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 17.034,
+              "completed": 57836
+            },
+            {
+              "rss_mib": 43.715,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 18.036,
+              "completed": 61220
+            },
+            {
+              "rss_mib": 43.746,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 19.038,
+              "completed": 64563
+            },
+            {
+              "rss_mib": 43.773,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 20.04,
+              "completed": 67930
+            },
+            {
+              "rss_mib": 43.785,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 21.042,
+              "completed": 70821
+            },
+            {
+              "rss_mib": 43.691,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 22.044,
+              "completed": 73766
+            },
+            {
+              "rss_mib": 43.715,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 23.046,
+              "completed": 76841
+            },
+            {
+              "rss_mib": 43.738,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 24.048,
+              "completed": 79983
+            },
+            {
+              "rss_mib": 43.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 25.05,
+              "completed": 83106
+            },
+            {
+              "rss_mib": 43.781,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 26.052,
+              "completed": 85883
+            },
+            {
+              "rss_mib": 43.805,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 27.055,
+              "completed": 88739
+            },
+            {
+              "rss_mib": 43.828,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 28.057,
+              "completed": 91788
+            },
+            {
+              "rss_mib": 43.852,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 29.059,
+              "completed": 94860
+            },
+            {
+              "rss_mib": 43.875,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 30.061,
+              "completed": 97973
+            },
+            {
+              "rss_mib": 43.902,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 31.063,
+              "completed": 101494
+            },
+            {
+              "rss_mib": 43.926,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 32.065,
+              "completed": 104897
+            },
+            {
+              "rss_mib": 43.953,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 33.067,
+              "completed": 108313
+            },
+            {
+              "rss_mib": 43.977,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 34.07,
+              "completed": 111590
+            },
+            {
+              "rss_mib": 44.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 35.072,
+              "completed": 114842
+            },
+            {
+              "rss_mib": 44.027,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 36.075,
+              "completed": 118187
+            },
+            {
+              "rss_mib": 44.051,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 37.077,
+              "completed": 121173
+            },
+            {
+              "rss_mib": 44.07,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 38.079,
+              "completed": 123791
+            },
+            {
+              "rss_mib": 44.086,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 39.085,
+              "completed": 125667
+            },
+            {
+              "rss_mib": 44.098,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 40.088,
+              "completed": 127277
+            },
+            {
+              "rss_mib": 44.121,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 41.09,
+              "completed": 130235
+            },
+            {
+              "rss_mib": 44.145,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 42.093,
+              "completed": 133354
+            },
+            {
+              "rss_mib": 44.168,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 43.095,
+              "completed": 136273
+            },
+            {
+              "rss_mib": 44.191,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 44.097,
+              "completed": 139391
+            },
+            {
+              "rss_mib": 44.215,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 45.1,
+              "completed": 142507
+            },
+            {
+              "rss_mib": 44.234,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 46.102,
+              "completed": 145198
+            },
+            {
+              "rss_mib": 44.254,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 47.105,
+              "completed": 147715
+            },
+            {
+              "rss_mib": 44.277,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 48.108,
+              "completed": 150553
+            },
+            {
+              "rss_mib": 44.297,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 49.11,
+              "completed": 153520
+            },
+            {
+              "rss_mib": 44.32,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 50.113,
+              "completed": 156204
+            },
+            {
+              "rss_mib": 44.34,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 51.115,
+              "completed": 158976
+            },
+            {
+              "rss_mib": 44.363,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 52.116,
+              "completed": 161915
+            },
+            {
+              "rss_mib": 44.387,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 53.119,
+              "completed": 164899
+            },
+            {
+              "rss_mib": 44.406,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 54.122,
+              "completed": 167578
+            },
+            {
+              "rss_mib": 44.426,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 55.124,
+              "completed": 170309
+            },
+            {
+              "rss_mib": 44.449,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 56.126,
+              "completed": 173151
+            },
+            {
+              "rss_mib": 44.469,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 57.128,
+              "completed": 176018
+            },
+            {
+              "rss_mib": 44.492,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 58.131,
+              "completed": 178790
+            },
+            {
+              "rss_mib": 44.512,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 59.133,
+              "completed": 181669
+            },
+            {
+              "rss_mib": 44.539,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 60.135,
+              "completed": 184833
+            },
+            {
+              "rss_mib": 44.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 61.138,
+              "completed": 187778
+            },
+            {
+              "rss_mib": 44.586,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 62.14,
+              "completed": 191097
+            },
+            {
+              "rss_mib": 44.609,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 63.142,
+              "completed": 194284
+            },
+            {
+              "rss_mib": 44.633,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 64.145,
+              "completed": 197475
+            },
+            {
+              "rss_mib": 44.656,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 65.147,
+              "completed": 200699
+            },
+            {
+              "rss_mib": 44.684,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 66.149,
+              "completed": 203937
+            },
+            {
+              "rss_mib": 44.707,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 67.151,
+              "completed": 207113
+            },
+            {
+              "rss_mib": 44.73,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 68.153,
+              "completed": 210402
+            },
+            {
+              "rss_mib": 44.758,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 69.156,
+              "completed": 213514
+            },
+            {
+              "rss_mib": 44.781,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 70.158,
+              "completed": 216817
+            },
+            {
+              "rss_mib": 44.805,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 71.16,
+              "completed": 220084
+            },
+            {
+              "rss_mib": 44.832,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 72.162,
+              "completed": 223520
+            },
+            {
+              "rss_mib": 44.859,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 73.164,
+              "completed": 226933
+            },
+            {
+              "rss_mib": 44.883,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 74.166,
+              "completed": 230264
+            },
+            {
+              "rss_mib": 44.91,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 75.169,
+              "completed": 233348
+            },
+            {
+              "rss_mib": 44.938,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 76.171,
+              "completed": 236656
+            },
+            {
+              "rss_mib": 44.961,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 77.173,
+              "completed": 240087
+            },
+            {
+              "rss_mib": 44.988,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 78.176,
+              "completed": 243348
+            },
+            {
+              "rss_mib": 45.012,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 79.178,
+              "completed": 246428
+            },
+            {
+              "rss_mib": 45.035,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 80.181,
+              "completed": 249793
+            },
+            {
+              "rss_mib": 45.062,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 81.182,
+              "completed": 253093
+            },
+            {
+              "rss_mib": 45.086,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 82.185,
+              "completed": 256123
+            },
+            {
+              "rss_mib": 45.109,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 83.187,
+              "completed": 259396
+            },
+            {
+              "rss_mib": 45.137,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 84.189,
+              "completed": 262675
+            },
+            {
+              "rss_mib": 45.156,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 85.191,
+              "completed": 265580
+            },
+            {
+              "rss_mib": 45.18,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 86.194,
+              "completed": 268362
+            },
+            {
+              "rss_mib": 45.199,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 87.196,
+              "completed": 271330
+            },
+            {
+              "rss_mib": 45.227,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 88.198,
+              "completed": 274604
+            },
+            {
+              "rss_mib": 45.246,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 89.2,
+              "completed": 277348
+            },
+            {
+              "rss_mib": 45.27,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 90.204,
+              "completed": 280247
+            },
+            {
+              "rss_mib": 45.289,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 91.207,
+              "completed": 282852
+            },
+            {
+              "rss_mib": 45.312,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 92.21,
+              "completed": 285964
+            },
+            {
+              "rss_mib": 45.336,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 93.212,
+              "completed": 289230
+            },
+            {
+              "rss_mib": 45.359,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 94.215,
+              "completed": 291966
+            },
+            {
+              "rss_mib": 45.379,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 95.218,
+              "completed": 294721
+            },
+            {
+              "rss_mib": 45.402,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 96.22,
+              "completed": 297825
+            },
+            {
+              "rss_mib": 45.43,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 97.222,
+              "completed": 301096
+            },
+            {
+              "rss_mib": 45.453,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 98.224,
+              "completed": 304470
+            },
+            {
+              "rss_mib": 45.477,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 99.226,
+              "completed": 307707
+            },
+            {
+              "rss_mib": 45.504,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 100.229,
+              "completed": 311007
+            },
+            {
+              "rss_mib": 45.527,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 101.232,
+              "completed": 314304
+            },
+            {
+              "rss_mib": 45.555,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 102.234,
+              "completed": 317619
+            },
+            {
+              "rss_mib": 45.578,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 103.236,
+              "completed": 320888
+            },
+            {
+              "rss_mib": 45.605,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 104.239,
+              "completed": 324177
+            },
+            {
+              "rss_mib": 45.629,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 105.241,
+              "completed": 327460
+            },
+            {
+              "rss_mib": 45.652,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 106.243,
+              "completed": 330712
+            },
+            {
+              "rss_mib": 45.68,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 107.245,
+              "completed": 333960
+            },
+            {
+              "rss_mib": 45.703,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 108.247,
+              "completed": 337256
+            },
+            {
+              "rss_mib": 45.734,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 109.249,
+              "completed": 340606
+            },
+            {
+              "rss_mib": 45.758,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 110.251,
+              "completed": 343871
+            },
+            {
+              "rss_mib": 45.781,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 111.253,
+              "completed": 347092
+            },
+            {
+              "rss_mib": 45.809,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 112.256,
+              "completed": 350345
+            },
+            {
+              "rss_mib": 45.832,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 113.259,
+              "completed": 353559
+            },
+            {
+              "rss_mib": 45.859,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 114.261,
+              "completed": 356550
+            },
+            {
+              "rss_mib": 45.887,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 115.264,
+              "completed": 359938
+            },
+            {
+              "rss_mib": 45.906,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 116.265,
+              "completed": 362866
+            },
+            {
+              "rss_mib": 45.934,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 117.267,
+              "completed": 366084
+            },
+            {
+              "rss_mib": 45.957,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 118.27,
+              "completed": 369248
+            },
+            {
+              "rss_mib": 45.98,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 119.272,
+              "completed": 372299
+            }
+          ],
+          "name": "sustained_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 16908,
+          "elapsed_seconds": 10.0145,
+          "operations_per_second": 1688.35,
+          "latency_ms": {
+            "p50": 17.2648,
+            "p95": 53.7046,
+            "p99": 70.7355,
+            "max": 103.8835
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 10.002,
+          "resource_samples": [
+            {
+              "rss_mib": 51.742,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 1.003,
+              "completed": 1620
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 2.005,
+              "completed": 3179
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 3.007,
+              "completed": 4963
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 4.009,
+              "completed": 6724
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 5.011,
+              "completed": 8448
+            },
+            {
+              "rss_mib": 51.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 6.013,
+              "completed": 10192
+            },
+            {
+              "rss_mib": 51.773,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 7.015,
+              "completed": 11898
+            },
+            {
+              "rss_mib": 51.773,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 8.018,
+              "completed": 13631
+            },
+            {
+              "rss_mib": 51.773,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 9.02,
+              "completed": 15197
+            }
+          ],
+          "name": "transaction_mix",
+          "unit": "transactions/second",
+          "pool_size": 8
+        }
+      ],
+      "checks": {
+        "pool_queue_timeout": true,
+        "recovered_after_acquire_timeout": true,
+        "committed_rows": 8460,
+        "expected_committed_rows": 8460,
+        "committed_contents_verified": true,
+        "all_pool_connections_returned": true,
+        "sessions_after_pool_close_including_observer": 1,
+        "test_table_removed": true
+      },
+      "database_version": "KingbaseES V009R003C018",
+      "resources_before": {
+        "rss_mib": 32.793,
+        "file_descriptors": 8,
+        "asyncio_tasks": 1
+      },
+      "resources_after": {
+        "rss_mib": 51.918,
+        "file_descriptors": 7,
+        "asyncio_tasks": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "oracle",
+      "phases": [
+        {
+          "completed": 17655,
+          "elapsed_seconds": 10.0004,
+          "operations_per_second": 1765.44,
+          "latency_ms": {
+            "p50": 0.5101,
+            "p95": 0.8472,
+            "p99": 1.2001,
+            "max": 8.1502
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.6319,
+          "resource_samples": [
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 1786
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 3235
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 4919
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 6694
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.004,
+              "completed": 8441
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.004,
+              "completed": 10168
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.005,
+              "completed": 11981
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.005,
+              "completed": 13869
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.006,
+              "completed": 15780
+            }
+          ],
+          "name": "single_cache_0",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 39802,
+          "elapsed_seconds": 10.0002,
+          "operations_per_second": 3980.11,
+          "latency_ms": {
+            "p50": 0.2152,
+            "p95": 0.4103,
+            "p99": 0.6534,
+            "max": 7.2074
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.4748,
+          "resource_samples": [
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 4009
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 7771
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.003,
+              "completed": 11514
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 15119
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.004,
+              "completed": 18784
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.005,
+              "completed": 22900
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.006,
+              "completed": 26892
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.008,
+              "completed": 31077
+            },
+            {
+              "rss_mib": 51.918,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.009,
+              "completed": 35439
+            }
+          ],
+          "name": "single_cache_100",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 15783,
+          "elapsed_seconds": 10.0004,
+          "operations_per_second": 1578.24,
+          "latency_ms": {
+            "p50": 0.5744,
+            "p95": 0.9345,
+            "p99": 1.2477,
+            "max": 7.7291
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 6.1211,
+          "resource_samples": [
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 1.001,
+              "completed": 1728
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 2.001,
+              "completed": 3411
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 3.002,
+              "completed": 4988
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 4.002,
+              "completed": 6580
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 5.003,
+              "completed": 7939
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 6.003,
+              "completed": 9360
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 7.004,
+              "completed": 10871
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 8.004,
+              "completed": 12499
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 9.005,
+              "completed": 14180
+            }
+          ],
+          "name": "pool_workers_1",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 35240,
+          "elapsed_seconds": 10.0013,
+          "operations_per_second": 3523.55,
+          "latency_ms": {
+            "p50": 2.1645,
+            "p95": 2.9666,
+            "p99": 4.0445,
+            "max": 26.2811
+          },
+          "workers": 8,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.2007,
+          "resource_samples": [
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 1.002,
+              "completed": 3722
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 12,
+              "seconds": 2.005,
+              "completed": 7111
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 3.006,
+              "completed": 10180
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 15,
+              "seconds": 4.008,
+              "completed": 13793
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 12,
+              "seconds": 5.01,
+              "completed": 17526
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 14,
+              "seconds": 6.011,
+              "completed": 21136
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 11,
+              "seconds": 7.013,
+              "completed": 24825
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 16,
+              "seconds": 8.015,
+              "completed": 28421
+            },
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 9.016,
+              "completed": 32074
+            }
+          ],
+          "name": "pool_workers_8",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 34131,
+          "elapsed_seconds": 10.0143,
+          "operations_per_second": 3408.22,
+          "latency_ms": {
+            "p50": 8.147,
+            "p95": 26.4979,
+            "p99": 36.2797,
+            "max": 86.8402
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.2084,
+          "resource_samples": [
+            {
+              "rss_mib": 52.434,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.001,
+              "completed": 0
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 1.003,
+              "completed": 3219
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 2.005,
+              "completed": 6730
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 3.007,
+              "completed": 10198
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 4.009,
+              "completed": 13573
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 5.01,
+              "completed": 17127
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 6.012,
+              "completed": 20687
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 7.014,
+              "completed": 24088
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 8.016,
+              "completed": 27438
+            },
+            {
+              "rss_mib": 52.438,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 9.018,
+              "completed": 30962
+            }
+          ],
+          "name": "pool_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 405450,
+          "elapsed_seconds": 120.0115,
+          "operations_per_second": 3378.43,
+          "latency_ms": {
+            "p50": 8.1514,
+            "p95": 26.6304,
+            "p99": 37.8902,
+            "max": 210.4036
+          },
+          "workers": 32,
+          "requested_seconds": 120,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 110.674,
+          "resource_samples": [
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.001,
+              "completed": 0
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 1.003,
+              "completed": 3197
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 2.005,
+              "completed": 6587
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 3.007,
+              "completed": 9921
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 4.009,
+              "completed": 13356
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 5.011,
+              "completed": 16388
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 6.013,
+              "completed": 19660
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 7.015,
+              "completed": 23030
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 8.016,
+              "completed": 26309
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 9.018,
+              "completed": 29472
+            },
+            {
+              "rss_mib": 52.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 10.02,
+              "completed": 32674
+            },
+            {
+              "rss_mib": 52.617,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 11.022,
+              "completed": 36177
+            },
+            {
+              "rss_mib": 52.652,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 12.024,
+              "completed": 39501
+            },
+            {
+              "rss_mib": 52.672,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 13.026,
+              "completed": 43006
+            },
+            {
+              "rss_mib": 52.68,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 14.029,
+              "completed": 46473
+            },
+            {
+              "rss_mib": 52.688,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 15.032,
+              "completed": 49989
+            },
+            {
+              "rss_mib": 52.691,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 16.034,
+              "completed": 53502
+            },
+            {
+              "rss_mib": 52.703,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 17.036,
+              "completed": 56897
+            },
+            {
+              "rss_mib": 52.707,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 18.039,
+              "completed": 60465
+            },
+            {
+              "rss_mib": 52.773,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 19.041,
+              "completed": 64088
+            },
+            {
+              "rss_mib": 53.23,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 20.042,
+              "completed": 67730
+            },
+            {
+              "rss_mib": 53.258,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 21.044,
+              "completed": 71336
+            },
+            {
+              "rss_mib": 53.285,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 22.046,
+              "completed": 74939
+            },
+            {
+              "rss_mib": 53.312,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 23.048,
+              "completed": 78574
+            },
+            {
+              "rss_mib": 53.34,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 24.05,
+              "completed": 82046
+            },
+            {
+              "rss_mib": 53.371,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 25.052,
+              "completed": 85682
+            },
+            {
+              "rss_mib": 53.398,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 26.054,
+              "completed": 89252
+            },
+            {
+              "rss_mib": 53.426,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 27.056,
+              "completed": 92873
+            },
+            {
+              "rss_mib": 53.453,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 28.058,
+              "completed": 96488
+            },
+            {
+              "rss_mib": 53.477,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 29.06,
+              "completed": 99814
+            },
+            {
+              "rss_mib": 53.504,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 30.061,
+              "completed": 103193
+            },
+            {
+              "rss_mib": 53.531,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 31.064,
+              "completed": 106541
+            },
+            {
+              "rss_mib": 53.555,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 32.066,
+              "completed": 109917
+            },
+            {
+              "rss_mib": 53.582,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 33.068,
+              "completed": 113236
+            },
+            {
+              "rss_mib": 53.609,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 34.07,
+              "completed": 116798
+            },
+            {
+              "rss_mib": 53.633,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 35.072,
+              "completed": 120113
+            },
+            {
+              "rss_mib": 53.656,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 36.074,
+              "completed": 123419
+            },
+            {
+              "rss_mib": 53.684,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 37.076,
+              "completed": 126747
+            },
+            {
+              "rss_mib": 53.711,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 38.079,
+              "completed": 130194
+            },
+            {
+              "rss_mib": 53.734,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 39.081,
+              "completed": 133546
+            },
+            {
+              "rss_mib": 53.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 40.083,
+              "completed": 137116
+            },
+            {
+              "rss_mib": 53.789,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 41.085,
+              "completed": 140691
+            },
+            {
+              "rss_mib": 53.82,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 42.086,
+              "completed": 144445
+            },
+            {
+              "rss_mib": 53.848,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 43.088,
+              "completed": 148167
+            },
+            {
+              "rss_mib": 53.875,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 44.09,
+              "completed": 151868
+            },
+            {
+              "rss_mib": 53.902,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 45.091,
+              "completed": 155511
+            },
+            {
+              "rss_mib": 53.93,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 46.093,
+              "completed": 159007
+            },
+            {
+              "rss_mib": 53.957,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 47.095,
+              "completed": 162587
+            },
+            {
+              "rss_mib": 53.984,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 48.097,
+              "completed": 166019
+            },
+            {
+              "rss_mib": 54.008,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 49.099,
+              "completed": 169405
+            },
+            {
+              "rss_mib": 54.035,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 50.101,
+              "completed": 172908
+            },
+            {
+              "rss_mib": 54.059,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 51.103,
+              "completed": 176307
+            },
+            {
+              "rss_mib": 54.082,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 52.105,
+              "completed": 179332
+            },
+            {
+              "rss_mib": 54.105,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 53.107,
+              "completed": 182493
+            },
+            {
+              "rss_mib": 54.133,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 54.109,
+              "completed": 186204
+            },
+            {
+              "rss_mib": 54.164,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 55.11,
+              "completed": 189942
+            },
+            {
+              "rss_mib": 54.195,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 56.112,
+              "completed": 193800
+            },
+            {
+              "rss_mib": 54.215,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 57.114,
+              "completed": 196583
+            },
+            {
+              "rss_mib": 54.242,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 58.116,
+              "completed": 199744
+            },
+            {
+              "rss_mib": 54.266,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 59.118,
+              "completed": 202935
+            },
+            {
+              "rss_mib": 54.289,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 60.12,
+              "completed": 206255
+            },
+            {
+              "rss_mib": 54.316,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 61.122,
+              "completed": 209544
+            },
+            {
+              "rss_mib": 54.34,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 62.124,
+              "completed": 212541
+            },
+            {
+              "rss_mib": 54.363,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 63.126,
+              "completed": 215823
+            },
+            {
+              "rss_mib": 54.387,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 64.128,
+              "completed": 219129
+            },
+            {
+              "rss_mib": 54.414,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 65.13,
+              "completed": 222371
+            },
+            {
+              "rss_mib": 54.441,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 66.133,
+              "completed": 225931
+            },
+            {
+              "rss_mib": 54.465,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 67.135,
+              "completed": 229350
+            },
+            {
+              "rss_mib": 54.492,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 68.137,
+              "completed": 232900
+            },
+            {
+              "rss_mib": 54.52,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 69.139,
+              "completed": 236524
+            },
+            {
+              "rss_mib": 54.547,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 70.141,
+              "completed": 240064
+            },
+            {
+              "rss_mib": 54.574,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 71.142,
+              "completed": 243625
+            },
+            {
+              "rss_mib": 54.602,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 72.144,
+              "completed": 247322
+            },
+            {
+              "rss_mib": 54.633,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 73.146,
+              "completed": 251015
+            },
+            {
+              "rss_mib": 54.66,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 74.147,
+              "completed": 254529
+            },
+            {
+              "rss_mib": 54.688,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 75.149,
+              "completed": 258089
+            },
+            {
+              "rss_mib": 54.711,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 76.151,
+              "completed": 261306
+            },
+            {
+              "rss_mib": 54.734,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 77.153,
+              "completed": 264606
+            },
+            {
+              "rss_mib": 54.762,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 78.155,
+              "completed": 268157
+            },
+            {
+              "rss_mib": 54.789,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 79.157,
+              "completed": 271854
+            },
+            {
+              "rss_mib": 54.82,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 80.159,
+              "completed": 275597
+            },
+            {
+              "rss_mib": 54.848,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 81.161,
+              "completed": 279330
+            },
+            {
+              "rss_mib": 54.875,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 82.162,
+              "completed": 282955
+            },
+            {
+              "rss_mib": 54.902,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 83.164,
+              "completed": 286665
+            },
+            {
+              "rss_mib": 54.93,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 84.167,
+              "completed": 290251
+            },
+            {
+              "rss_mib": 54.957,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 85.168,
+              "completed": 293875
+            },
+            {
+              "rss_mib": 54.988,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 86.17,
+              "completed": 297535
+            },
+            {
+              "rss_mib": 55.012,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 87.172,
+              "completed": 301037
+            },
+            {
+              "rss_mib": 55.039,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 88.174,
+              "completed": 304462
+            },
+            {
+              "rss_mib": 55.074,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 89.177,
+              "completed": 307519
+            },
+            {
+              "rss_mib": 55.098,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 90.178,
+              "completed": 310702
+            },
+            {
+              "rss_mib": 55.125,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 91.18,
+              "completed": 314341
+            },
+            {
+              "rss_mib": 55.152,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 92.182,
+              "completed": 317555
+            },
+            {
+              "rss_mib": 55.176,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 93.184,
+              "completed": 320971
+            },
+            {
+              "rss_mib": 57.656,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 94.185,
+              "completed": 324459
+            },
+            {
+              "rss_mib": 57.684,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 95.187,
+              "completed": 328189
+            },
+            {
+              "rss_mib": 57.711,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 96.189,
+              "completed": 331837
+            },
+            {
+              "rss_mib": 57.738,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 97.191,
+              "completed": 335542
+            },
+            {
+              "rss_mib": 57.766,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 98.193,
+              "completed": 339150
+            },
+            {
+              "rss_mib": 57.797,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 99.195,
+              "completed": 342803
+            },
+            {
+              "rss_mib": 57.824,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 100.196,
+              "completed": 346211
+            },
+            {
+              "rss_mib": 57.852,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 101.197,
+              "completed": 349569
+            },
+            {
+              "rss_mib": 57.871,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 102.199,
+              "completed": 352197
+            },
+            {
+              "rss_mib": 57.895,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 103.201,
+              "completed": 355457
+            },
+            {
+              "rss_mib": 57.914,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 104.204,
+              "completed": 357851
+            },
+            {
+              "rss_mib": 57.938,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 105.206,
+              "completed": 360942
+            },
+            {
+              "rss_mib": 57.961,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 106.209,
+              "completed": 364004
+            },
+            {
+              "rss_mib": 57.984,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 107.211,
+              "completed": 367261
+            },
+            {
+              "rss_mib": 58.012,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 108.214,
+              "completed": 370408
+            },
+            {
+              "rss_mib": 58.035,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 109.216,
+              "completed": 373475
+            },
+            {
+              "rss_mib": 58.059,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 110.217,
+              "completed": 376561
+            },
+            {
+              "rss_mib": 58.082,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 111.219,
+              "completed": 379625
+            },
+            {
+              "rss_mib": 58.105,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 112.221,
+              "completed": 382814
+            },
+            {
+              "rss_mib": 58.129,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 113.223,
+              "completed": 385848
+            },
+            {
+              "rss_mib": 58.152,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 114.225,
+              "completed": 389068
+            },
+            {
+              "rss_mib": 58.176,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 115.227,
+              "completed": 392395
+            },
+            {
+              "rss_mib": 58.199,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 116.23,
+              "completed": 395151
+            },
+            {
+              "rss_mib": 58.219,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 117.232,
+              "completed": 397527
+            },
+            {
+              "rss_mib": 58.234,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 118.234,
+              "completed": 399780
+            },
+            {
+              "rss_mib": 58.258,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 119.236,
+              "completed": 402912
+            }
+          ],
+          "name": "sustained_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 14498,
+          "elapsed_seconds": 10.0179,
+          "operations_per_second": 1447.21,
+          "latency_ms": {
+            "p50": 20.2974,
+            "p95": 58.768,
+            "p99": 79.837,
+            "max": 127.9918
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.993,
+          "resource_samples": [
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.001,
+              "completed": 0
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 1.003,
+              "completed": 1506
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 2.006,
+              "completed": 3019
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 3.008,
+              "completed": 4417
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 4.011,
+              "completed": 5807
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 5.013,
+              "completed": 7206
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 6.015,
+              "completed": 8717
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 7.017,
+              "completed": 10264
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 8.02,
+              "completed": 11686
+            },
+            {
+              "rss_mib": 60.812,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 9.022,
+              "completed": 13085
+            }
+          ],
+          "name": "transaction_mix",
+          "unit": "transactions/second",
+          "pool_size": 8
+        }
+      ],
+      "checks": {
+        "pool_queue_timeout": true,
+        "recovered_after_acquire_timeout": true,
+        "committed_rows": 7258,
+        "expected_committed_rows": 7258,
+        "committed_contents_verified": true,
+        "all_pool_connections_returned": true,
+        "sessions_after_pool_close_including_observer": 1,
+        "test_table_removed": true
+      },
+      "database_version": "KingbaseES V009R002C016",
+      "resources_before": {
+        "rss_mib": 51.918,
+        "file_descriptors": 8,
+        "asyncio_tasks": 1
+      },
+      "resources_after": {
+        "rss_mib": 61.0,
+        "file_descriptors": 7,
+        "asyncio_tasks": 1
+      },
+      "passed": true
+    },
+    {
+      "mode": "sqlserver",
+      "phases": [
+        {
+          "completed": 17142,
+          "elapsed_seconds": 10.0033,
+          "operations_per_second": 1713.64,
+          "latency_ms": {
+            "p50": 0.5193,
+            "p95": 0.9378,
+            "p99": 1.3527,
+            "max": 9.2173
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.9039,
+          "resource_samples": [
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 1807
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 3502
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 5262
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 7036
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.003,
+              "completed": 8767
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.004,
+              "completed": 10600
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.005,
+              "completed": 12041
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.006,
+              "completed": 13717
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.006,
+              "completed": 15392
+            }
+          ],
+          "name": "single_cache_0",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 41908,
+          "elapsed_seconds": 10.0002,
+          "operations_per_second": 4190.73,
+          "latency_ms": {
+            "p50": 0.2093,
+            "p95": 0.3978,
+            "p99": 0.6444,
+            "max": 3.9372
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 5.8154,
+          "resource_samples": [
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 4079
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 8178
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 12444
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 4.003,
+              "completed": 16731
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 5.004,
+              "completed": 20978
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 6.004,
+              "completed": 24989
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 7.005,
+              "completed": 28653
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 8.006,
+              "completed": 33011
+            },
+            {
+              "rss_mib": 61.0,
+              "file_descriptors": 9,
+              "asyncio_tasks": 3,
+              "seconds": 9.006,
+              "completed": 37422
+            }
+          ],
+          "name": "single_cache_100",
+          "unit": "queries/second"
+        },
+        {
+          "completed": 13271,
+          "elapsed_seconds": 10.0009,
+          "operations_per_second": 1326.97,
+          "latency_ms": {
+            "p50": 0.6504,
+            "p95": 1.222,
+            "p99": 1.9335,
+            "max": 35.6381
+          },
+          "workers": 1,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 6.1197,
+          "resource_samples": [
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 1.001,
+              "completed": 1525
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 2.002,
+              "completed": 3019
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 3.002,
+              "completed": 4521
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 4.003,
+              "completed": 5709
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 5.003,
+              "completed": 6858
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 6.004,
+              "completed": 8178
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 7.005,
+              "completed": 9345
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 3,
+              "seconds": 8.006,
+              "completed": 10626
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 4,
+              "seconds": 9.006,
+              "completed": 11880
+            }
+          ],
+          "name": "pool_workers_1",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 31614,
+          "elapsed_seconds": 10.0013,
+          "operations_per_second": 3160.98,
+          "latency_ms": {
+            "p50": 2.38,
+            "p95": 3.5309,
+            "p99": 4.7093,
+            "max": 27.7494
+          },
+          "workers": 8,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.3641,
+          "resource_samples": [
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 11,
+              "seconds": 1.002,
+              "completed": 3067
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 2.004,
+              "completed": 6457
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 17,
+              "seconds": 3.006,
+              "completed": 9856
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 15,
+              "seconds": 4.008,
+              "completed": 13046
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 5.011,
+              "completed": 15938
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 10,
+              "seconds": 6.013,
+              "completed": 18748
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 16,
+              "seconds": 7.015,
+              "completed": 22097
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 8.017,
+              "completed": 25403
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 13,
+              "seconds": 9.019,
+              "completed": 28736
+            }
+          ],
+          "name": "pool_workers_8",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 29437,
+          "elapsed_seconds": 10.0084,
+          "operations_per_second": 2941.23,
+          "latency_ms": {
+            "p50": 9.1755,
+            "p95": 29.9062,
+            "p99": 42.3558,
+            "max": 117.6865
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 9.1945,
+          "resource_samples": [
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.001,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 1.003,
+              "completed": 3011
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 2.005,
+              "completed": 6080
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 3.007,
+              "completed": 9059
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 4.01,
+              "completed": 12038
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 5.013,
+              "completed": 14417
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 6.018,
+              "completed": 17030
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 7.02,
+              "completed": 20093
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 8.022,
+              "completed": 23211
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 9.024,
+              "completed": 26546
+            }
+          ],
+          "name": "pool_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 386980,
+          "elapsed_seconds": 120.0065,
+          "operations_per_second": 3224.66,
+          "latency_ms": {
+            "p50": 8.5273,
+            "p95": 27.4618,
+            "p99": 38.5799,
+            "max": 117.434
+          },
+          "workers": 32,
+          "requested_seconds": 120,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 109.8709,
+          "resource_samples": [
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 1.002,
+              "completed": 3096
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 2.004,
+              "completed": 6333
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 3.007,
+              "completed": 8554
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 4.009,
+              "completed": 11188
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 5.012,
+              "completed": 14135
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 6.014,
+              "completed": 16916
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 7.016,
+              "completed": 19915
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 8.018,
+              "completed": 22912
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 9.021,
+              "completed": 25744
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 10.023,
+              "completed": 28437
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 11.026,
+              "completed": 31366
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 12.028,
+              "completed": 34271
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 13.031,
+              "completed": 37309
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 14.033,
+              "completed": 40327
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 15.035,
+              "completed": 43281
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 16.039,
+              "completed": 46088
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 17.044,
+              "completed": 48624
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 18.047,
+              "completed": 51426
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 19.049,
+              "completed": 54271
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 20.051,
+              "completed": 57253
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 21.055,
+              "completed": 59878
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 22.057,
+              "completed": 62948
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 23.06,
+              "completed": 66179
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 24.062,
+              "completed": 69486
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 25.064,
+              "completed": 72771
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 26.066,
+              "completed": 76096
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 27.068,
+              "completed": 79063
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 28.071,
+              "completed": 82311
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 29.073,
+              "completed": 85667
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 30.074,
+              "completed": 88998
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 31.076,
+              "completed": 92231
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 32.079,
+              "completed": 95470
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 33.081,
+              "completed": 98853
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 34.083,
+              "completed": 102167
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 35.085,
+              "completed": 105299
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 36.087,
+              "completed": 108043
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 37.089,
+              "completed": 111504
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 38.091,
+              "completed": 114924
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 39.094,
+              "completed": 118076
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 40.096,
+              "completed": 121263
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 41.098,
+              "completed": 124678
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 42.1,
+              "completed": 127954
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 43.102,
+              "completed": 131136
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 44.104,
+              "completed": 134380
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 45.106,
+              "completed": 137679
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 46.109,
+              "completed": 141060
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 47.111,
+              "completed": 144239
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 48.113,
+              "completed": 147654
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 49.114,
+              "completed": 150999
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 50.116,
+              "completed": 154299
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 51.119,
+              "completed": 157501
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 52.121,
+              "completed": 160855
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 53.123,
+              "completed": 164207
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 54.125,
+              "completed": 167496
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 55.126,
+              "completed": 170690
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 56.129,
+              "completed": 173937
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 57.131,
+              "completed": 176805
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 58.133,
+              "completed": 179943
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 59.135,
+              "completed": 183273
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 60.138,
+              "completed": 186709
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 61.14,
+              "completed": 190217
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 62.142,
+              "completed": 193606
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 63.144,
+              "completed": 196621
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 64.146,
+              "completed": 200055
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 65.147,
+              "completed": 203456
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 66.148,
+              "completed": 206872
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 67.15,
+              "completed": 209969
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 68.152,
+              "completed": 213187
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 69.154,
+              "completed": 216488
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 70.156,
+              "completed": 219756
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 71.159,
+              "completed": 222626
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 72.162,
+              "completed": 225576
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 73.166,
+              "completed": 228412
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 74.168,
+              "completed": 231012
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 75.169,
+              "completed": 234154
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 76.172,
+              "completed": 237751
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 77.174,
+              "completed": 241352
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 78.176,
+              "completed": 244689
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 79.178,
+              "completed": 248360
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 80.18,
+              "completed": 251659
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 81.182,
+              "completed": 254837
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 82.185,
+              "completed": 257931
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 83.186,
+              "completed": 260885
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 84.189,
+              "completed": 264401
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 85.191,
+              "completed": 267912
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 86.193,
+              "completed": 271022
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 87.195,
+              "completed": 274586
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 88.197,
+              "completed": 277848
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 89.199,
+              "completed": 281303
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 90.201,
+              "completed": 284490
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 91.203,
+              "completed": 287777
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 92.205,
+              "completed": 291014
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 93.208,
+              "completed": 294273
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 94.21,
+              "completed": 297698
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 95.212,
+              "completed": 301141
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 96.215,
+              "completed": 304501
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 97.216,
+              "completed": 308046
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 98.218,
+              "completed": 311711
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 99.22,
+              "completed": 315243
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 100.222,
+              "completed": 318747
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 101.223,
+              "completed": 322334
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 102.225,
+              "completed": 325973
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 103.228,
+              "completed": 329264
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 104.23,
+              "completed": 332711
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 105.232,
+              "completed": 336052
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 106.234,
+              "completed": 339492
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 107.236,
+              "completed": 342867
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 108.239,
+              "completed": 345957
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 109.242,
+              "completed": 349175
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 41,
+              "seconds": 110.243,
+              "completed": 352544
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 111.245,
+              "completed": 355848
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 112.247,
+              "completed": 359161
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 113.25,
+              "completed": 362649
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 39,
+              "seconds": 114.251,
+              "completed": 366145
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 115.253,
+              "completed": 369700
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 116.255,
+              "completed": 373397
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 117.257,
+              "completed": 377041
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 42,
+              "seconds": 118.259,
+              "completed": 380743
+            },
+            {
+              "rss_mib": 61.004,
+              "file_descriptors": 16,
+              "asyncio_tasks": 40,
+              "seconds": 119.261,
+              "completed": 384353
+            }
+          ],
+          "name": "sustained_workers_32",
+          "unit": "queries/second",
+          "pool_size": 8
+        },
+        {
+          "completed": 17179,
+          "elapsed_seconds": 10.0164,
+          "operations_per_second": 1715.09,
+          "latency_ms": {
+            "p50": 17.2787,
+            "p95": 51.5505,
+            "p99": 69.2862,
+            "max": 108.2096
+          },
+          "workers": 32,
+          "requested_seconds": 10,
+          "errors": 0,
+          "error_types": {},
+          "first_error": null,
+          "client_cpu_seconds": 10.0012,
+          "resource_samples": [
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 0.0,
+              "completed": 0
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 1.002,
+              "completed": 1831
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 2.004,
+              "completed": 3604
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 35,
+              "seconds": 3.006,
+              "completed": 5256
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 37,
+              "seconds": 4.007,
+              "completed": 6947
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 5.009,
+              "completed": 8666
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 6.01,
+              "completed": 10466
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 34,
+              "seconds": 7.013,
+              "completed": 12201
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 36,
+              "seconds": 8.018,
+              "completed": 13849
+            },
+            {
+              "rss_mib": 58.559,
+              "file_descriptors": 16,
+              "asyncio_tasks": 38,
+              "seconds": 9.02,
+              "completed": 15608
+            }
+          ],
+          "name": "transaction_mix",
+          "unit": "transactions/second",
+          "pool_size": 8
+        }
+      ],
+      "checks": {
+        "pool_queue_timeout": true,
+        "recovered_after_acquire_timeout": true,
+        "committed_rows": 8599,
+        "expected_committed_rows": 8599,
+        "committed_contents_verified": true,
+        "all_pool_connections_returned": true,
+        "sessions_after_pool_close_including_observer": 1,
+        "test_table_removed": true
+      },
+      "database_version": "KingbaseES V009R004C019",
+      "resources_before": {
+        "rss_mib": 61.0,
+        "file_descriptors": 8,
+        "asyncio_tasks": 1
+      },
+      "resources_after": {
+        "rss_mib": 58.559,
+        "file_descriptors": 7,
+        "asyncio_tasks": 1
+      },
+      "passed": true
+    }
+  ],
+  "finished_utc": "2026-12-15T13:45:57.444644+00:00"
+}

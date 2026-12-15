@@ -53,6 +53,9 @@ jobs:
       - name: Run KES unit tests
         run: python tests/__init__.py -m unit -q
 
+      - name: Run driver review regression tests
+        run: python -m pytest tests/review -m unit -q
+
       - name: Verify test-plan traceability
         run: python tools/tests/test_traceability.py
 
@@ -75,8 +78,8 @@ jobs:
       - name: Run static checks
         run: |
           python tools/check_test_traceability.py
-          python -m flake8 asynckb tests/kes
-          python -m compileall -q asynckb tests/kes
+          python -m flake8 asynckb tests/kes tests/review
+          python -m compileall -q asynckb tests/kes tests/review
 
   regression-tests:
     name: Regression Tests

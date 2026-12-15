@@ -412,7 +412,7 @@ class Connection(metaclass=ConnectionMeta):
             if self._kes_mode is not None:
                 # KES MySQL 可通过 DEALLOCATE 使命名语句失效，因此要同步 asynckb 的本地记录。
                 from . import kes
-                deallocated = kes.deallocated_statement(query)
+                deallocated = kes.deallocated_statement(query, self._kes_mode)
                 if deallocated is True:
                     self._mark_stmts_as_closed()
                 elif isinstance(deallocated, str):
@@ -522,6 +522,7 @@ class Connection(metaclass=ConnectionMeta):
                     'parameter_modes requires a KES connection')
             parameter_oids = kes.bind_parameter_oids(
                 prepared_query, parameter_modes,
+                mode=self._kes_mode,
                 standard_conforming_strings=(
                     self._protocol.get_settings().standard_conforming_strings
                     == 'on'
@@ -530,8 +531,8 @@ class Connection(metaclass=ConnectionMeta):
         elif self._kes_mode == 'sqlserver':
             # KES needs the bind-slot count for batch type inference and CALL
             # directions. Zero leaves each type to the server, not Python.
-            parameter_oids = (0,) * kes.sqlserver_parameter_count(
-                prepared_query,
+            parameter_oids = (0,) * kes.parameter_count(
+                prepared_query, self._kes_mode,
                 standard_conforming_strings=(
                     self._protocol.get_settings().standard_conforming_strings
                     == 'on'
@@ -1948,14 +1949,11 @@ class Connection(metaclass=ConnectionMeta):
         if (
             stmt.refs == 0
             and stmt.name
-            and not self._stmt_cache.has(
-                (stmt.query, stmt.record_class, stmt.ignore_custom_codec)
-            )
-            # Rewritten statements retain the application's original cache key.
-            and not (self._kes_mode is not None and any(
+            # SQL rewriting can give distinct objects the same query text.
+            and not any(
                 cached is stmt
                 for cached in self._stmt_cache.iter_statements()
-            ))
+            )
         ):
             # If low-level `stmt` isn't referenced from any high-level
             # `PreparedStatement` object and is not in the `_stmt_cache`:
@@ -2327,13 +2325,8 @@ class Connection(metaclass=ConnectionMeta):
         return_rows=False,
         record_class=None,
     ):
-        executor = lambda stmt, timeout: self._protocol.bind_execute_many(
-            state=stmt,
-            args=args,
-            portal_name='',
-            timeout=timeout,
-            return_rows=return_rows,
-        )
+        executor = lambda stmt, timeout: self._bind_execute_many(
+            stmt, args, timeout=timeout, return_rows=return_rows)
         timeout = self._protocol._get_timeout(timeout)
         with self._stmt_exclusive_section:
             with self._time_and_log(query, args, timeout):
@@ -2341,6 +2334,42 @@ class Connection(metaclass=ConnectionMeta):
                     query, executor, timeout, record_class=record_class
                 )
         return result
+
+    async def _bind_execute_many(self, state, args, *, timeout, return_rows):
+        if self._kes_mode != 'sqlserver':
+            return await self._protocol.bind_execute_many(
+                state, args, '', timeout, return_rows)
+
+        timeout = self._protocol._get_timeout(timeout)
+        setup_queries = self._protocol.queries_count
+        savepoint = (self._get_unique_id('batch')
+                     if self.is_in_transaction() else None)
+        try:
+            # One deadline covers transaction setup, execution and commit.
+            async with compat.timeout(timeout):
+                await self.execute('SAVEPOINT ' + savepoint if savepoint
+                                   else 'BEGIN TRANSACTION',
+                                   timeout=protocol.NO_TIMEOUT)
+                result = await self._protocol.bind_execute_many(
+                    state, args, '', protocol.NO_TIMEOUT, return_rows)
+                await self.execute('RELEASE SAVEPOINT ' + savepoint
+                                   if savepoint else 'COMMIT',
+                                   timeout=protocol.NO_TIMEOUT)
+                return result
+        except BaseException:
+            # execute() can be cancelled before sending the setup command.
+            # Rolling back an unsent savepoint would abort the outer xact.
+            if (not self.is_closed()
+                    and self._protocol.queries_count != setup_queries):
+                try:
+                    # Recovery has a bounded budget after the operation's
+                    # deadline expires. BEGIN may have reached the server
+                    # before cancellation even if setup did not return.
+                    await self.execute('ROLLBACK TO ' + savepoint
+                                       if savepoint else 'ROLLBACK', timeout=5)
+                except BaseException:
+                    self.terminate()
+            raise
 
     async def _do_execute(
         self,

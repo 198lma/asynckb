@@ -96,11 +96,13 @@ stmt = await con.prepare(
 row = await stmt.fetchrow(2, 5, None)
 ```
 
-测试覆盖三模式基础 `CALL` 输入/输出参数、Oracle 匿名块 DML `RETURNING INTO`。OUT/IN OUT 与过程多组查询结果同时返回的组合仍会出现 `ProtocolError`，不是已支持能力；SQL Server 函数的标量返回值应使用 `SELECT function(...)`，`CALL function(...)` 不作为取得标量结果的方式。
+测试覆盖三模式基础 `CALL` 输入/输出参数、Oracle 匿名块 DML `RETURNING INTO`。参数方向的数量校验按当前模式进行词法分析，保护 MySQL 注释、Oracle 引号和 SQL Server 标识符。OUT/IN OUT 与过程多组查询结果同时返回的组合以 `UnsupportedClientFeatureError` 明确拒绝，不是已支持能力；SQL Server 函数的标量返回值应使用 `SELECT function(...)`。
 
 ### 5.3 命名语句生命周期
 
 KES 模式维护命名语句与当前 Python 语句对象之间的映射。成功执行 `DEALLOCATE name` 或 `DEALLOCATE ALL` 后同步本地对象及缓存状态；准备已跟踪的同名语句时检查服务端状态。延迟垃圾回收旧对象时还会核对对象身份，避免旧对象关闭后来创建的新语句。
+
+缓存是否仍持有语句按对象身份判断，避免将转换后 SQL 相同的另一对象误认为待回收对象。DEALLOCATE 通过词法记号识别，允许语句前后及关键字之间的合法注释。
 
 ## 6. 事务、连接池和异步协议边界
 
@@ -115,6 +117,8 @@ KES 模式维护命名语句与当前 Python 语句对象之间的映射。成�
 
 协议层仍通过 PostgreSQL Wire Protocol 处理认证、Parse、Bind、Execute、Sync、通知、COPY、超时和取消。局部修改主要修正 KES 初始化查询计数、无超时标记、COPY 异常/取消边界和参数类型描述；没有替换协议状态机。连接池仍复用原 `Pool` 和连接代理，补充初始化失败、异步取消和资源回收路径的清理。
 
+SQL Server 批量执行的事务及保存点由 `Connection._bind_execute_many()` 管理，Connection 和 PreparedStatement 共用该入口。事务开始、保存点、参数执行及提交共用一个超时期限；异常后的恢复另设有限清理时间，并保留原始异常。协议层不再生成或控制批量事务 SQL。
+
 ## 7. SQLAlchemy 异步方言
 
 源 asyncpg 没有 KES 三模式 SQLAlchemy 方言。本项目的可选方言实现放在 `asynckb/dialects/sqlalchemy.py`，与驱动同仓库发行；`asynckb/sa_dialect.py` 保留兼容导入，SQLAlchemy 为可选依赖，统一连接串仍为 `kingbase+asynckb://`。统一入口在连接后读取驱动识别的模式，再使用 MySQL、Oracle 或 SQL Server 对应编译器、执行上下文、类型映射和目录反射逻辑。异步 DBAPI 适配器仍调用 `asynckb` Connection，不另建数据库连接实现。
@@ -124,6 +128,8 @@ kingbase+asynckb://user:password@host:port/database
 ```
 
 方言适配包括 KES SQL/DDL 编译、类型化绑定、事务隔离级别、RETURNING 行读取、连接池兼容及系统目录反射。任意原生 SQL 仍由应用按当前模式编写；驱动不会对 `Connection.execute()` 收到的 SQL 做通用 SQL 方言翻译。
+
+统一方言采用固定类加模式委托，不再运行时修改 `__class__`；物理连接及池取出连接均校验 Engine 模式。Oracle 编译保留用户 Schema，反射时仅删除字符串和标识符以外的类型转换。三模式 Numeric 保留 Decimal 精度，MySQL TIME 与 SQL Server 原生 UUID 避免重复解码。
 
 ## 8. 独立发行与许可证处理
 
@@ -135,7 +141,7 @@ kingbase+asynckb://user:password@host:port/database
 
 当前测试代码按七个驱动模块组织：连接初始化、协议与异步调度、类型与 Codec、查询/事务/语句资源、连接池、SQLAlchemy 方言、认证。测试编号与源码用例一一对应，详见 `tests/kes/case_manifest.json` 和 `docs/kes-testing/TEST_CASE_INDEX.md`。
 
-存储过程和多结果集测试用于确认明确场景及限制，不表示驱动实现了完整的过程语言或多结果集迭代 API。协议层已增加执行阶段多次 RowDescription 的处理：按当前列描述重建解码器，分别接收各组结果行，向调用方合并返回。MySQL 多查询过程和 SQL Server 多语句／嵌套过程的已验证场景可以读取查询行；当前接口不提供 `nextset()`，不保留结果集分组和空结果集边界，OUT/IN OUT 与多结果集组合保留为已知限制测试。认证适配复用既有 PostgreSQL Wire Protocol 认证机制；仅对当前测试环境实际执行的认证方式得出通过结论，不从机制复用推断 LDAP、PAM、BSD 等所有服务端认证配置均可用。
+存储过程和多结果集测试用于确认明确场景及限制，不表示驱动实现了完整的过程语言或多结果集迭代 API。单结果接口收到多次 RowDescription 时丢弃后续查询行，完整接收协议响应后抛出 `UnsupportedClientFeatureError`，不再合并不同查询的业务数据。MySQL、Oracle、SQL Server 均验证错误后连接可继续使用；不返回行的批量执行仍可丢弃结果。认证继续复用既有协议机制，验证结论以实际执行记录为准。
 
 完整三模式回归报告见 `docs/kes-testing/asynckb驱动兼容性测试报告.docx`。测试结论仅适用于报告记录的 KES 版本、Python 版本、操作系统和测试环境。
 

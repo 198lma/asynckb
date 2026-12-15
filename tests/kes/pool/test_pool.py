@@ -40,6 +40,9 @@ def test_pool_release_rolls_back_transaction_and_reloads_kes_codecs(
         table = unique_object_name("pool_reset", kes_config.mode)
         pool_options = kes_config.connection_kwargs()
         pool_options.pop("timeout")
+        # Exercise automatic mode detection again for every replacement
+        # physical connection, not only for the initial pool connection.
+        pool_options.pop("kes_mode")
         pool = await asynckb.create_pool(
             **pool_options,
             min_size=1,
@@ -72,6 +75,7 @@ def test_pool_release_rolls_back_transaction_and_reloads_kes_codecs(
             await pool.expire_connections()
             async with pool.acquire() as connection:
                 assert connection.get_server_pid() != first_pid
+                assert connection.get_kes_mode() == kes_config.mode
                 if kes_config.mode == "mysql":
                     assert await connection.fetchval(
                         "SELECT CAST('2025-01-02' AS DATE)"
@@ -142,42 +146,84 @@ def test_pool_callbacks_run_in_order_and_preserve_kes_mode(
 
 
 @pytest.mark.case_id("KB-POOL-007")
+@pytest.mark.parametrize("termination", ["failure", "cancellation"])
 @pytest.mark.integration
-def test_pool_partial_initialization_failure_closes_kes_connections(
-    kes_config: KESConfig,
+def test_pool_init_failure_or_cancel_closes_connections(
+    kes_config: KESConfig, termination: str,
 ) -> None:
-    """测试点：Pool 部分初始化失败时关闭所有已建立的 KES 连接。"""
+    """测试点：Pool 部分初始化失败或取消时关闭已建立的连接。"""
     async def scenario() -> None:
         opened_connections: list[asynckb.Connection] = []
+        opened_pids: list[int] = []
+        first_connected = asyncio.Event()
+        second_connect_started = asyncio.Event()
+        hold_second_connect = asyncio.Event()
         connection_attempt = 0
 
         async def connect_then_fail(*args, **kwargs) -> asynckb.Connection:
             nonlocal connection_attempt
             connection_attempt += 1
-            if connection_attempt == 2:
-                await asyncio.sleep(0.05)
-                raise RuntimeError("simulated pool initialization failure")
+            attempt = connection_attempt
+            if attempt == 2:
+                second_connect_started.set()
+                if termination == "cancellation":
+                    await hold_second_connect.wait()
+                else:
+                    await asyncio.sleep(0.05)
+                    raise RuntimeError(
+                        "simulated pool initialization failure")
 
             connection = await asynckb.connect(*args, **kwargs)
             opened_connections.append(connection)
+            opened_pids.append(connection.get_server_pid())
+            if attempt == 1:
+                first_connected.set()
             return connection
 
         pool_options = kes_config.connection_kwargs()
         pool_options.pop("timeout")
-        with pytest.raises(
-            RuntimeError, match="simulated pool initialization failure"
-        ):
-            await asynckb.create_pool(
-                **pool_options,
-                min_size=3,
-                max_size=3,
-                connect=connect_then_fail,
-            )
+        initialization = asyncio.ensure_future(asynckb.create_pool(
+            **pool_options,
+            min_size=2,
+            max_size=2,
+            connect=connect_then_fail,
+        ))
+        try:
+            await asyncio.wait_for(first_connected.wait(), timeout=10)
+            await asyncio.wait_for(second_connect_started.wait(), timeout=10)
+            if termination == "cancellation":
+                initialization.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await initialization
+            else:
+                with pytest.raises(
+                    RuntimeError,
+                    match="simulated pool initialization failure",
+                ):
+                    await initialization
 
-        assert opened_connections
-        assert all(
-            connection.is_closed() for connection in opened_connections
-        )
+            assert opened_connections
+            assert all(connection.is_closed()
+                       for connection in opened_connections)
+            observer = await asynckb.connect(
+                **kes_config.connection_kwargs())
+            try:
+                for pid in opened_pids:
+                    assert await observer.fetchval(
+                        "SELECT count(*) FROM pg_stat_activity WHERE pid=$1",
+                        pid,
+                    ) == 0
+            finally:
+                await observer.close()
+        finally:
+            hold_second_connect.set()
+            if not initialization.done():
+                initialization.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await initialization
+            for connection in opened_connections:
+                if not connection.is_closed():
+                    connection.terminate()
 
     asyncio.run(scenario())
 
@@ -310,7 +356,7 @@ def test_pool_query_and_idle_recycling_reload_kes_codecs(
         )
         pool_options = kes_config.connection_kwargs()
         pool_options.pop("timeout")
-
+        pool_options.pop("kes_mode")
         query_pool = await asynckb.create_pool(
             **pool_options,
             min_size=1,
@@ -322,7 +368,10 @@ def test_pool_query_and_idle_recycling_reload_kes_codecs(
             for _ in range(2):
                 async with query_pool.acquire() as connection:
                     query_pids.append(connection.get_server_pid())
-                    assert await codec_value(connection) == expected
+                    assert connection.get_kes_mode() == kes_config.mode
+                    actual = await codec_value(connection)
+                    assert actual == expected
+                    assert type(actual) is type(expected)
             assert query_pids[0] != query_pids[1]
         finally:
             await query_pool.close()
@@ -336,11 +385,15 @@ def test_pool_query_and_idle_recycling_reload_kes_codecs(
         try:
             async with idle_pool.acquire() as connection:
                 first_pid = connection.get_server_pid()
+                assert connection.get_kes_mode() == kes_config.mode
                 assert await codec_value(connection) == expected
             await asyncio.sleep(0.1)
             async with idle_pool.acquire() as connection:
                 assert connection.get_server_pid() != first_pid
-                assert await codec_value(connection) == expected
+                assert connection.get_kes_mode() == kes_config.mode
+                actual = await codec_value(connection)
+                assert actual == expected
+                assert type(actual) is type(expected)
         finally:
             await idle_pool.close()
 

@@ -168,13 +168,6 @@ def test_scalar_function_input_null_and_repeated_calls(
 @pytest.mark.case_id("KB-EXEC-056")
 @pytest.mark.parametrize("cache_size", [0, 100])
 @pytest.mark.integration
-@pytest.mark.xfail(
-    strict=True,
-    raises=asynckb.ProtocolError,
-    reason=(
-        "OUT parameters combined with multiple result sets are not supported"
-    ),
-)
 def test_output_parameters_together_with_multiple_result_rows(
         kes_config, cache_size):
     """测试点：同一次过程调用既返回多组查询行，也返回 INOUT 和 OUT 值。"""
@@ -217,21 +210,10 @@ def test_output_parameters_together_with_multiple_result_rows(
                 f"CALL {name}($1, $2, $3)",
                 parameter_modes=("in", "inout", "out"),
             )
-            for args, total in [((2, 5, None), 7), ((3, 10, None), 13),
-                                ((1, None, None), None)]:
-                rows = await stmt.fetch(*args)
-                queries = [row for row in rows if len(row) == 1]
-                outputs = [row for row in rows if len(row) > 1]
-                assert [
-                    tuple(row) for row in queries] == [
-                    (args[0],), ("inside",)]
-                assert [tuple(row.keys()) for row in queries] == [
-                    ("first_value",), ("second_value",),
-                ]
-                expected = (
-                    0, total, "done") if mode == "sqlserver" else (
-                    total, "done")
-                assert [tuple(row) for row in outputs] == [expected]
+            for args in [(2, 5, None), (3, 10, None), (1, None, None)]:
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await stmt.fetch(*args)
                 assert await con.fetchval("SELECT 987") == 987
         finally:
             try:
@@ -247,7 +229,7 @@ def test_output_parameters_together_with_multiple_result_rows(
 @pytest.mark.parametrize("cache_size", [0, 100])
 @pytest.mark.integration
 def test_mysql_nested_procedure_multiple_results(mysql_config, cache_size):
-    """测试点：MySQL 内外层过程返回不同列数和类型时，行序与字段不丢失。"""
+    """测试点：MySQL 嵌套过程的多结果集被单结果接口明确拒绝。"""
     async def scenario():
         con = await asynckb.connect(
             **mysql_config.connection_kwargs(),
@@ -273,11 +255,9 @@ def test_mysql_nested_procedure_multiple_results(mysql_config, cache_size):
                 f"CALL {outer}($1)", parameter_modes=("in",),
             )
             for value in (7, None):
-                rows = await stmt.fetch(value)
-                assert [dict(row) for row in rows] == [
-                    {"before_id": 1}, {"id": value, "label": "inside"},
-                    {"after_id": 3},
-                ]
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await stmt.fetch(value)
                 assert await con.fetchval("SELECT 987") == 987
         finally:
             try:

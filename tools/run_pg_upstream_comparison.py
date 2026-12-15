@@ -4,6 +4,7 @@ import argparse
 import ast
 import asyncio
 from collections import Counter
+from datetime import date
 import difflib
 import hashlib
 import io
@@ -116,7 +117,7 @@ async def run(args):
     admin = await asyncpg.connect(host=args.host, port=args.port,
                                   user=args.user, database='postgres')
     metadata = {
-        'date': '2026-12-10', 'python': platform.python_version(),
+        'date': date.today().isoformat(), 'python': platform.python_version(),
         'platform': platform.platform(), 'server': await admin.fetchval('SELECT version()'),
         'server_system_identifier': await admin.fetchval(
             'SELECT system_identifier::text FROM pg_control_system()'),

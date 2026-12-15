@@ -4,7 +4,7 @@
 
 使用当前 asynckb 源码连接 KES MySQL、Oracle、SQL Server 三模式，按模式顺序执行。
 这是独立的非功能测试，7 个场景、三模式共 21 组，不计入七模块功能测试点或 pytest 节点数。
-2026-11-19 精简后的功能基线为 160 个测试点、669 个参数化节点。
+现行功能基线为 151 个测试点、663 个参数化节点，评审专项另计；性能独立统计。
 
 | 脚本场景名 | 测试内容 | 负载与核对方式 |
 | --- | --- | --- |
@@ -14,10 +14,11 @@
 | `pool_workers_8` | 连接池等量并发 | 8 个池连接，8 个任务 |
 | `pool_workers_32` | 连接池排队并发 | 8 个池连接，32 个任务 |
 | `sustained_workers_32` | 持续查询压力 | 8 个池连接，32 个任务，默认持续 120 秒 |
-| `transaction_mix` | 并发事务读写 | 32 个任务，插入并核对整数、256 字符文本及 Decimal；交替提交/回滚 |
+| `transaction_mix` | 并发事务读写 | 32 个任务，主键、文本编码任务及序号，金额逐行变化；交替提交/回滚 |
 
 查询路径先执行 100 次预热，预热不计入计时。事务场景的表为每轮随机创建的
-`kb_perf_<随机后缀>`，不访问业务表；结束时按已完成提交数核对实际行数，再删除测试表。
+`kb_perf_<随机后缀>`，不访问业务表；结束时比较实际与预期的每一行主键、文本和 Decimal，
+同时检查提交总数及无回滚残留，再删除测试表。
 事务吞吐的单位为“事务/秒”，不能与查询吞吐直接比较。
 
 另检查：池满时获取连接发生预期超时；释放后可再次查询；所有连接归还；
@@ -45,7 +46,7 @@ python3 -m unittest discover -s tools/tests -p test_kes_performance.py -v
 python3 -W error::ResourceWarning -W error::RuntimeWarning \
   tools/run_kes_performance.py \
   --seconds 10 --stress-seconds 120 \
-  --output docs/_static/kes-testing/performance/results-20261119.json
+  --output docs/_static/kes-testing/review-20261215/performance.json
 ```
 
 三模式各执行 7 个负载场景，每种模式计时约 180 秒，总计约 9 分钟，加上建连与清理时间。

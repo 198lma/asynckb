@@ -8,9 +8,11 @@ from __future__ import annotations
 
 from collections import deque
 import re
+import threading
 
 from .. import kes
 from sqlalchemy import exc
+from sqlalchemy import event
 from sqlalchemy import pool
 from sqlalchemy import util
 from sqlalchemy.dialects.mysql.base import MySQLDialect
@@ -18,12 +20,14 @@ from sqlalchemy.dialects.mysql.base import MySQLCompiler
 from sqlalchemy.dialects.mysql.base import MySQLDDLCompiler
 from sqlalchemy.dialects.mysql.base import MySQLExecutionContext
 from sqlalchemy.dialects.mysql.types import BIT
+from sqlalchemy.dialects.mysql.types import TIME as MYSQL_TIME
 from sqlalchemy.dialects.mysql.enumerated import ENUM
 from sqlalchemy.dialects.mysql.enumerated import SET
 from sqlalchemy.dialects.mssql.base import MSDialect
 from sqlalchemy.dialects.mssql.base import MSDDLCompiler
 from sqlalchemy.dialects.mssql.base import MSSQLCompiler
 from sqlalchemy.dialects.mssql.base import MSExecutionContext
+from sqlalchemy.dialects.mssql.base import BIT as MSSQL_BIT
 from sqlalchemy.dialects.oracle.base import OracleDialect
 from sqlalchemy.dialects.oracle.base import OracleCompiler
 from sqlalchemy.dialects.oracle.base import OracleExecutionContext
@@ -67,6 +71,7 @@ _KES_TRAILING_CAST_RE = re.compile(
 _KES_PG_CAST_RE = re.compile(
     r'::\s*'
     r'(?:(?:"(?:[^"]|"")+")|[A-Za-z_][A-Za-z0-9_$]*)'
+    r'(?:\s*\.\s*(?:"(?:[^"]|"")+"|[A-Za-z_][A-Za-z0-9_$]*))*'
     r'(?:\s+(?:varying|precision|with(?:out)?\s+time\s+zone))?'
     r'(?:\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\))?',
     re.IGNORECASE)
@@ -127,7 +132,8 @@ class _KESAsyncAdaptConnection(AsyncAdapt_asyncpg_connection):
     def _handle_deallocate(self, operation):
         # SQLAlchemy 和 asynckb 各自维护预准备语句缓存。
         # 应用程序 SQL 执行 DEALLOCATE 时会使两层缓存同时失效。
-        deallocated = kes.deallocated_statement(operation)
+        deallocated = kes.deallocated_statement(
+            operation, getattr(self._connection, '_kes_mode', None))
         if deallocated is None:
             return
 
@@ -204,6 +210,7 @@ class _KESAsynckbDialectMixin:
     driver = 'asynckb'
     is_async = True
     has_terminate = True
+    supports_native_decimal = True
     supports_statement_cache = True
     kes_mode = None
     bind_typing = PGDialect.bind_typing
@@ -227,8 +234,7 @@ class _KESAsynckbDialectMixin:
         return pool.AsyncAdaptedQueuePool
 
     def create_connect_args(self, url):
-        # URL 不携带模式；连接完成后由驱动探测 KES 模式，
-        # 统一方言再切换到匹配的 SQLAlchemy 实现。
+        # URL 不携带模式；驱动探测后为 Engine 选定一个固定模式实现。
         options = url.translate_connect_args(username='user')
         multihosts, multiports = self._split_multihost_from_url(url)
         options.update(url.query)
@@ -576,7 +582,20 @@ class _KESAsynckbDialectMixin:
     def _kes_oracle_expression(value, *, check=False):
         if value is None:
             return None
-        value = _KES_PG_CAST_RE.sub('', value).strip()
+        parts = []
+        offset = skip_to = 0
+        for kind, token in kes._placeholder_tokens(value, 'oracle', True):
+            if offset >= skip_to:
+                match = (_KES_PG_CAST_RE.match(value, offset)
+                         if kind == 'colon' and token == '::' else None)
+                if match is not None:
+                    skip_to = match.end()
+                else:
+                    parts.append(token)
+            elif offset + len(token) > skip_to:
+                parts.append(token[skip_to - offset:])
+            offset += len(token)
+        value = ''.join(parts).strip()
         if check:
             match = _KES_CHECK_RE.fullmatch(value)
             if match is not None:
@@ -1349,44 +1368,67 @@ def kes_dialect_for_mode(mode):
 
 
 class KESDialect_asynckb(_KESAsynckbDialectMixin, PGDialect):
-    """统一入口方言，连接后按 KES 模式切换具体 SQLAlchemy 方言。"""
+    """Stable Engine dialect delegating to one detected KES mode."""
 
     name = 'kingbase'
 
     def __init__(self, **kwargs):
+        self._kes_delegate = None
+        self._kes_mode_lock = threading.Lock()
         self._kes_dialect_options = dict(kwargs)
         super().__init__(**kwargs)
 
-    def _switch_to_detected_dialect(self, target):
-        """切换方言类并重建 SQLAlchemy 为方言缓存的编译组件。"""
-        options = dict(self._kes_dialect_options)
-        options['dbapi'] = self.dbapi
-        self.__class__ = target
-        # DefaultDialect 会优先复用实例上的旧 type_compiler；删除这些
-        # 缓存后，目标类的 type_compiler_cls/preparer 才会生效。
-        self.__dict__.pop('type_compiler', None)
-        self.__dict__.pop('type_compiler_instance', None)
-        self.__dict__.pop('identifier_preparer', None)
-        target.__init__(self, **options)
+    def __getattribute__(self, name):
+        if (not name.startswith('_kes_') and name not in {
+                '__class__', '__dict__', '__getattribute__',
+                'connect', 'initialize', 'engine_created',
+                'dispatch', '_has_events'}):
+            state = object.__getattribute__(self, '__dict__')
+            delegate = state.get('_kes_delegate')
+            if delegate is not None:
+                return getattr(delegate, name)
+        return super().__getattribute__(name)
+
+    def _kes_validate_connection(self, dbapi_connection):
+        mode = dbapi_connection.driver_connection.get_kes_mode()
+        with self._kes_mode_lock:
+            delegate = self._kes_delegate
+            if delegate is None:
+                target = kes_dialect_for_mode(mode)
+                if target is None:
+                    raise exc.InvalidRequestError(
+                        f'kingbase+asynckb requires a KES mode, got {mode!r}')
+                options = dict(self._kes_dialect_options, dbapi=self.dbapi)
+                self._kes_delegate = target(**options)
+            elif mode != delegate.kes_mode:
+                raise exc.InvalidRequestError(
+                    f'connection mode {mode!r} differs from Engine mode '
+                    f'{delegate.kes_mode!r}')
+
+    def connect(self, *args, **kwargs):
+        connection = super().connect(*args, **kwargs)
+        try:
+            self._kes_validate_connection(connection)
+        except BaseException:
+            connection.close()
+            raise
+        return connection
+
+    @classmethod
+    def engine_created(cls, engine):
+        # Also validate custom pool creators and replacement connections.
+        def validate(connection, record, proxy):
+            try:
+                engine.dialect._kes_validate_connection(connection)
+            except Exception:
+                record.invalidate()
+                raise
+
+        event.listen(engine.pool, 'checkout', validate)
 
     def initialize(self, connection):
-        # 驱动在认证后完成模式探测；此处将统一入口切换为具体模式方言。
-        dbapi_connection = getattr(
-            connection.connection, 'driver_connection', None)
-        if dbapi_connection is None:
-            dbapi_connection = getattr(
-                connection.connection, '_connection', None)
-        mode = (
-            dbapi_connection.get_kes_mode()
-            if dbapi_connection is not None
-            else None
-        )
-        target = kes_dialect_for_mode(mode)
-        if target is not None:
-            self._switch_to_detected_dialect(target)
-            target.initialize(self, connection)
-            return
-        super().initialize(connection)
+        self._kes_validate_connection(connection.connection.dbapi_connection)
+        self._kes_delegate.initialize(connection)
 
 
 class _KESMySQLExecutionContext(MySQLExecutionContext):
@@ -1473,13 +1515,11 @@ class _KESSQLServerExecutionContext(MSExecutionContext):
         return self._dbapi_connection.cursor(server_side=True)
 
 
-class _KESOracleIdentifierPreparer(OracleIdentifierPreparer):
+class _KESMySQLTime(MYSQL_TIME):
+    cache_ok = True
 
-    def __init__(self, dialect, **kwargs):
-        # KES Oracle 从连接中解析当前所有者，因此 SQL 编译期间避免添加第二个模式限定符。
-        super().__init__(dialect, omit_schema=True, **kwargs)
-
-    def schema_for_object(self, obj):
+    def result_processor(self, dialect, coltype):
+        # The driver already returns time or timedelta, including long TIME.
         return None
 
 
@@ -1489,6 +1529,7 @@ class KESMySQLDialect_asynckb(_KESAsynckbDialectMixin, MySQLDialect):
     # 父类提供 MySQL SQL 语义；混入类提供 asynckb 传输、KES 模式选择和目录反射。
     name = 'mysql'
     kes_mode = 'mysql'
+    colspecs = MySQLDialect.colspecs | {sqltypes.Time: _KESMySQLTime}
     statement_compiler = _KESMySQLCompiler
     execution_ctx_cls = _KESMySQLExecutionContext
     ddl_compiler = _KESMySQLDDLCompiler
@@ -1532,7 +1573,7 @@ class KESOracleDialect_asynckb(_KESAsynckbDialectMixin, OracleDialect):
     kes_mode = 'oracle'
     statement_compiler = _KESOracleCompiler
     execution_ctx_cls = _KESOracleExecutionContext
-    preparer = _KESOracleIdentifierPreparer
+    preparer = OracleIdentifierPreparer
     supports_statement_cache = True
     supports_server_side_cursors = True
     supports_identity_columns = True
@@ -1586,12 +1627,23 @@ class KESOracleDialect_asynckb(_KESAsynckbDialectMixin, OracleDialect):
         return _parse_kes_version(value)
 
 
+class _KESSQLServerBit(MSSQL_BIT):
+    def bind_processor(self, dialect):
+        def process(value):
+            value = self._strict_as_bool(value)
+            return None if value is None else bool(value)
+
+        return process
+
+
 class KESSQLServerDialect_asynckb(_KESAsynckbDialectMixin, MSDialect):
     """使用 asynckb KES 传输的 SQL Server SQLAlchemy 方言。"""
 
     # SQL Server 编译继承自 SQLAlchemy；本方言提供 KES 特有的传输、反射和模式绑定。
     name = 'mssql'
     kes_mode = 'sqlserver'
+    supports_native_uuid = True
+    colspecs = MSDialect.colspecs | {sqltypes.Boolean: _KESSQLServerBit}
     statement_compiler = _KESSQLServerCompiler
     ddl_compiler = _KESSQLServerDDLCompiler
     execution_ctx_cls = _KESSQLServerExecutionContext

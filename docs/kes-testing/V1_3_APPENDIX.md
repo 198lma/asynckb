@@ -1,5 +1,7 @@
 # 10 V1.3 补充验收与交付基线
 
+> 历史归档：本附录保留早期 V1.3 评审时的范围、数量及待办状态；文中的“当前”“待补”和“发布前要求”均指该历史版本，不作为现行验收结论。现行方案、执行结果及意见处理分别见 [TEST_PLAN.md](TEST_PLAN.md)、[CURRENT_SCOPE_RESULTS.json](CURRENT_SCOPE_RESULTS.json) 和 [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md)。存储过程和多结果集按场景调研、测试与结果说明验收，不要求专项适配。
+
 ## 10.1 修订说明
 
 本章记录的提交和 Wheel 摘要保留为 2026-09-20 历史评审基线，不代表后续源码改动已进入该 Wheel。测试现已按需求模块重组为六个目录；当前用例数量以 `./run_kes_tests.sh all --collect-only -q` 的实时收集结果为准。
@@ -52,7 +54,7 @@ asynckb 公共 API 采用位置参数和查询结果返回值，不提供 JDBC `
 | 模式 | 当前自动化覆盖 | 当前结论 | 补充验收要求 | 状态/优先级 |
 |---|---|---|---|---|
 | MySQL | 参数化存储函数、无参存储过程 | 已支持当前测试路径 | 增加带 IN 参数过程以及 OUT/INOUT 的服务端可用写法；若只能通过会话变量或结果集获取，明确示例和事务边界 | 待补，P0 |
-| Oracle | 参数化 CALL 的 IN、纯 OUT、混合 IN/OUT/IN OUT；预编译、批量调用、缓存开关、NULL、事务恢复、多结果集和 SYS_REFCURSOR | Parse 扩展报文携带参数方向；驱动以查询结果行返回 OUT 值。没有 JDBC `registerOutParameter()` 接口 | `test_execution_transactions_statements.py` 覆盖上述路径；REF CURSOR 在事务内 FETCH，多个查询结果的行通过 `fetch()` 合并读取，不提供结果集边界；新增专项测试见 `tests/kes/procedures_and_results/`，OUT 与多结果集同时返回存在列数不匹配失败 | 已有自动化用例；实际执行结果按专项报告记录，不能视为过程全兼容 |
+| Oracle | 参数化 CALL 的 IN、纯 OUT、混合 IN/OUT/IN OUT；预编译、批量调用、缓存开关、NULL、事务恢复、多结果集和 SYS_REFCURSOR | Parse 扩展报文携带参数方向；驱动以查询结果行返回 OUT 值。没有 JDBC `registerOutParameter()` 接口 | `test_execution_transactions_statements.py` 覆盖上述路径；REF CURSOR 在事务内 FETCH。当前单结果行接口遇到多个查询结果时抛出 `UnsupportedClientFeatureError`，不合并业务行；OUT 与多结果集同时返回按该限制验证 | 已有自动化用例；不视为过程及通用多结果集全兼容 |
 | SQL Server | 当前没有过程专项 | 不得宣称已支持过程 OUT 参数 | 增加无参过程、IN 参数过程、结果集及 OUTPUT 参数能力探测；按实际服务端行为记录支持或限制 | 未覆盖，P0 |
 
 通过标准：支持场景必须断言返回值、数据库最终状态和连接复用；不支持场景必须在文档和测试中给出稳定异常类型，且失败后连接仍可查询。禁止为了模拟 OUT 参数而拼接外部输入。

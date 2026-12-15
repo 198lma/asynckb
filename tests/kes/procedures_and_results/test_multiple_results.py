@@ -23,10 +23,13 @@ def test_zip_original_two_select_forms(
                 result = await con.execute(query)
                 assert result == "SELECT 1"
             else:
-                rows = (await con.fetch(query) if api == "fetch"
-                        else await (await con.prepare(query)).fetch())
-                result = [tuple(row) for row in rows]
-                assert result == [(1,), (2,)]
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets") as error:
+                    if api == "fetch":
+                        await con.fetch(query)
+                    else:
+                        await (await con.prepare(query)).fetch()
+                result = str(error.value)
             record_property("actual", repr(result))
             assert await con.fetchval("SELECT 987") == 987
         finally:
@@ -113,20 +116,21 @@ def test_zip_dml_with_supported_nocount_setting(
 @pytest.mark.parametrize("cache_size", [0, 100])
 @pytest.mark.integration
 def test_empty_result_boundary_is_not_exposed(sqlserver_config, cache_size):
-    """测试点：fetch 合并返回行，不表示能保留空结果集或通过 nextset 遍历。"""
+    """测试点：单结果接口拒绝多结果集，空结果集也不被静默合并。"""
     async def scenario():
         con = await asynckb.connect(
             **sqlserver_config.connection_kwargs(),
             statement_cache_size=cache_size,
         )
         try:
-            rows = await con.fetch(
-                "SELECT 1 AS first_value; SELECT 2 AS empty_value WHERE 1=0; "
-                "SELECT 'last' AS last_value"
-            )
-            assert [dict(row) for row in rows] == [
-                {"first_value": 1}, {"last_value": "last"},
-            ]
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await con.fetch(
+                    "SELECT 101 AS order_id, N'订单A' AS description; "
+                    "SELECT 101 AS order_id, "
+                    "CAST(NULL AS NUMERIC(12,2)) AS amount WHERE 1=0; "
+                    "SELECT 101 AS order_id, "
+                    "CAST(500.00 AS NUMERIC(12,2)) AS amount")
             assert await con.fetchval("SELECT 987") == 987
         finally:
             await con.close()

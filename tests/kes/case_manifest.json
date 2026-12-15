@@ -186,7 +186,7 @@
   },
   {
     "id": "KB-EXEC-028",
-    "title": "多个结果集的行合并返回，各行保留列名，但不保留集合边界",
+    "title": "Oracle 多结果集由单结果接口明确拒绝，重复调用后连接可用",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_oracle_call_returns_multiple_result_sets"
   },
   {
@@ -196,12 +196,12 @@
   },
   {
     "id": "KB-EXEC-030",
-    "title": "SQL Server 绑定参数 CALL／EXEC 嵌套过程返回行与输入值核对，不承诺结果集边界",
+    "title": "SQL Server 绑定参数 CALL／EXEC 嵌套多结果集明确拒绝及连接恢复",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_sqlserver_bound_nested_procedure_result_sets"
   },
   {
     "id": "KB-EXEC-031",
-    "title": "SQL Server 带参数多语句查询，由服务端推导类型并核对结果行",
+    "title": "SQL Server 带参数多查询的单结果与批量返回行接口明确拒绝多结果集",
     "nodeid": "tests/kes/execution_transactions_statements/test_execution_transactions_statements.py::test_sqlserver_bound_multistatement_select"
   },
   {
@@ -266,8 +266,8 @@
   },
   {
     "id": "KB-POOL-007",
-    "title": "Pool 部分初始化失败时关闭所有已建立的 KES 连接",
-    "nodeid": "tests/kes/pool/test_pool.py::test_pool_partial_initialization_failure_closes_kes_connections"
+    "title": "Pool 部分初始化失败或取消时关闭所有已建立的 KES 连接",
+    "nodeid": "tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections"
   },
   {
     "id": "KB-POOL-009",
@@ -311,7 +311,7 @@
   },
   {
     "id": "KB-EXEC-052",
-    "title": "fetch 合并返回行，不表示能保留空结果集或通过 nextset 遍历",
+    "title": "单结果接口拒绝含空结果集的多查询，不静默合并业务数据",
     "nodeid": "tests/kes/procedures_and_results/test_multiple_results.py::test_empty_result_boundary_is_not_exposed"
   },
   {
@@ -331,12 +331,12 @@
   },
   {
     "id": "KB-EXEC-056",
-    "title": "同一次过程调用既返回多组查询行，也返回 INOUT 和 OUT 值",
+    "title": "三模式 OUT／INOUT 与多结果集组合明确拒绝，含 NULL、重复及连接恢复",
     "nodeid": "tests/kes/procedures_and_results/test_procedures.py::test_output_parameters_together_with_multiple_result_rows"
   },
   {
     "id": "KB-EXEC-057",
-    "title": "MySQL 内外层过程返回不同列数和类型时，行序与字段不丢失",
+    "title": "MySQL 嵌套过程的异构多结果集明确拒绝及连接恢复",
     "nodeid": "tests/kes/procedures_and_results/test_procedures.py::test_mysql_nested_procedure_multiple_results"
   },
   {
@@ -486,7 +486,7 @@
   },
   {
     "id": "KB-SA-009",
-    "title": "三模式连接被服务端终止后 pool_pre_ping 自动建立新连接",
+    "title": "三模式连接重建及不可达主机回退后方言与 Codec 一致",
     "nodeid": "tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_pool_pre_ping_replaces_terminated_connections"
   },
   {

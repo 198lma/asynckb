@@ -34,10 +34,10 @@ JUnit 报告中的 `case_id`、`case_title`、`case_source` 用于追溯。
 | KB-PROTO-008 | SQL Server 未声明赋值和例程定义等歧义输入明确拒绝 | [test_sqlserver_ambiguous_assignments_and_routine_definitions_rejected](../../tests/kes/protocol_and_async/test_placeholders.py#L165) |
 | KB-PROTO-009 | 非法编号、超限编号以及歧义混用明确拒绝 | [test_invalid_or_ambiguous_parameter_numbers_rejected](../../tests/kes/protocol_and_async/test_placeholders.py#L182) |
 | KB-PROTO-010 | 三模式原生占位符覆盖查询、预编译、批量、游标、错误恢复及绑定安全 | [test_mode_placeholders_query_prepare_batch_cursor_and_recovery](../../tests/kes/protocol_and_async/test_placeholders.py#L226) |
-| KB-PROTO-011 | 占位符样式的字面量与注释不改写，无绑定参数 execute 正常执行 | [test_placeholder_literals_comments_and_zero_argument_execute](../../tests/kes/protocol_and_async/test_placeholders.py#L288) |
-| KB-PROTO-012 | 区分驱动绑定处理与 SQL Server 局部变量、具名 EXEC 的服务端限制 | [test_sqlserver_local_and_named_exec_server_restrictions](../../tests/kes/protocol_and_async/test_placeholders.py#L321) |
-| KB-PROTO-013 | 重复具名参数复用同一位置，已有位置编号保留且不冲突 | [test_named_placeholders_reuse_and_reserved_numbers](../../tests/kes/protocol_and_async/test_placeholders.py#L365) |
-| KB-PROTO-014 | 游标清理不会错误关闭仍可复用的改写后缓存语句 | [test_cursor_cleanup_preserves_cached_rewritten_statement](../../tests/kes/protocol_and_async/test_placeholders.py#L403) |
+| KB-PROTO-011 | 占位符样式的字面量与注释不改写，无绑定参数 execute 正常执行 | [test_placeholder_literals_comments_and_zero_argument_execute](../../tests/kes/protocol_and_async/test_placeholders.py#L302) |
+| KB-PROTO-012 | 区分驱动绑定处理与 SQL Server 局部变量、具名 EXEC 的服务端限制 | [test_sqlserver_local_and_named_exec_server_restrictions](../../tests/kes/protocol_and_async/test_placeholders.py#L335) |
+| KB-PROTO-013 | 重复具名参数复用同一位置，已有位置编号保留且不冲突 | [test_named_placeholders_reuse_and_reserved_numbers](../../tests/kes/protocol_and_async/test_placeholders.py#L379) |
+| KB-PROTO-014 | 游标清理不会错误关闭仍可复用的改写后缓存语句 | [test_cursor_cleanup_preserves_cached_rewritten_statement](../../tests/kes/protocol_and_async/test_placeholders.py#L417) |
 | KB-PROTO-016 | 配置模式与实际 KES 实例不一致时连接必须失败 | [test_connected_server_rejects_the_wrong_compatibility_mode](../../tests/kes/protocol_and_async/test_protocol_and_async.py#L14) |
 | KB-PROTO-017 | KES 模式识别失败后驱动关闭已建立的服务端会话 | [test_wrong_mode_initialization_closes_server_session](../../tests/kes/protocol_and_async/test_protocol_and_async.py#L33) |
 | KB-PROTO-021 | COPY source 同时支持内存 bytes 和原 asynckb 的 bytes 文件路径 | [test_copy_source_accepts_inline_bytes_and_bytes_file_path](../../tests/kes/protocol_and_async/test_protocol_and_async.py#L66) |
@@ -108,72 +108,72 @@ JUnit 报告中的 `case_id`、`case_title`、`case_source` 用于追溯。
 | KB-EXEC-017 | 多语句错误保留 KES 模式自身的 DDL 原子性语义 | [test_execute_script_error_preserves_mode_specific_ddl_atomicity](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L444) |
 | KB-EXEC-018 | 参数化 CREATE TABLE 加 INSERT 批次按模式拒绝且不执行前置 DDL | [test_parameterized_execute_rejects_multiple_commands_before_execution](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L474) |
 | KB-EXEC-020 | 三模式显式 IN、INOUT、OUT 方向绑定；重复、NULL、批量与 SQL Server EXEC 调用 | [test_kes_explicit_parameter_directions](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L510) |
-| KB-EXEC-022 | 非法参数方向或参数个数在执行前拒绝，不产生 DML 副作用 | [test_kes_invalid_parameter_directions_do_not_execute](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L585) |
-| KB-EXEC-023 | Oracle 输出参数数值、时间、NULL 编解码及零行、多行异常后的恢复 | [test_oracle_returning_into_temporal_numeric_and_zero_rows](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L615) |
-| KB-EXEC-024 | 当前 Oracle 实例拒绝独立 SQL 的 RETURNING INTO，普通 RETURNING 仍返回数据 | [test_oracle_standalone_returning_into_is_server_restriction](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L676) |
-| KB-EXEC-026 | 混合 IN/OUT/IN OUT 参数通过 fetch 和批量接口返回结果行 | [test_oracle_call_returns_out_and_inout_parameters](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L709) |
-| KB-EXEC-027 | 纯 OUT 返回、命名语句、事务回滚及调用失败后的连接恢复 | [test_oracle_call_pure_out_parameters_and_transaction_recovery](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L764) |
-| KB-EXEC-028 | 多个结果集的行合并返回，各行保留列名，但不保留集合边界 | [test_oracle_call_returns_multiple_result_sets](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L819) |
-| KB-EXEC-029 | OUT SYS_REFCURSOR 返回匿名 portal 名，可在事务内 FETCH | [test_oracle_refcursor_anonymous_portal_can_be_fetched](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L870) |
-| KB-EXEC-030 | SQL Server 绑定参数 CALL／EXEC 嵌套过程返回行与输入值核对，不承诺结果集边界 | [test_sqlserver_bound_nested_procedure_result_sets](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L909) |
-| KB-EXEC-031 | SQL Server 带参数多语句查询，由服务端推导类型并核对结果行 | [test_sqlserver_bound_multistatement_select](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L965) |
-| KB-EXEC-032 | SQL Server 带参数批次的命令状态、数据变更、NULL 与事务回滚 | [test_sqlserver_bound_multistatement_dml_and_rollback](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1010) |
-| KB-EXEC-033 | SQL Server 批次内字符串中的占位符文本不计为绑定位置 | [test_sqlserver_bound_batch_ignores_placeholder_text_in_strings](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1058) |
-| KB-EXEC-034 | SQL Server 事务内捕获批次错误后，批次仍保持原子性且连接可复用 | [test_sqlserver_batch_error_caught_inside_transaction_is_atomic](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1088) |
-| KB-EXEC-035 | prepared statement 的 fetchval/fetchrow 行限制调用保持状态正确 | [test_mysql_prepared_statement_row_limit_does_not_corrupt_status](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1162) |
-| KB-EXEC-036 | Oracle prepared INSERT RETURNING、fetchmany、游标和核心类型元数据 | [test_oracle_prepared_statement_cursor_and_returning_support](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1185) |
-| KB-EXEC-042 | 异步事务中的业务异常自动回滚且同一连接可继续提交 | [test_async_transaction_exception_rolls_back_and_recovers](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1258) |
-| KB-EXEC-043 | 取消异步事务任务会回滚数据并及时归还连接池槽位 | [test_cancelled_async_transaction_rolls_back_and_releases_pool_slot](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1300) |
-| KB-EXEC-045 | 三模式复用 PG 事务选项，且不改变下一事务的默认设置 | [test_transaction_options_are_scoped_to_the_pg_transaction](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1348) |
-| KB-EXEC-046 | 三模式复用 PG 保存点，内层回滚和外层提交的数据正确 | [test_nested_transactions_reuse_pg_savepoint_commands](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1380) |
-| KB-EXEC-047 | 双连接并发提交后，读取结果符合指定的事务隔离级别 | [test_transaction_isolation_controls_visibility_of_concurrent_commits](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1459) |
+| KB-EXEC-022 | 非法参数方向或参数个数在执行前拒绝，不产生 DML 副作用 | [test_kes_invalid_parameter_directions_do_not_execute](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L598) |
+| KB-EXEC-023 | Oracle 输出参数数值、时间、NULL 编解码及零行、多行异常后的恢复 | [test_oracle_returning_into_temporal_numeric_and_zero_rows](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L628) |
+| KB-EXEC-024 | 当前 Oracle 实例拒绝独立 SQL 的 RETURNING INTO，普通 RETURNING 仍返回数据 | [test_oracle_standalone_returning_into_is_server_restriction](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L689) |
+| KB-EXEC-026 | 混合 IN/OUT/IN OUT 参数通过 fetch 和批量接口返回结果行 | [test_oracle_call_returns_out_and_inout_parameters](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L722) |
+| KB-EXEC-027 | 纯 OUT 返回、命名语句、事务回滚及调用失败后的连接恢复 | [test_oracle_call_pure_out_parameters_and_transaction_recovery](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L777) |
+| KB-EXEC-028 | Oracle 多结果集由单结果接口明确拒绝，重复调用后连接可用 | [test_oracle_call_returns_multiple_result_sets](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L832) |
+| KB-EXEC-029 | OUT SYS_REFCURSOR 返回匿名 portal 名，可在事务内 FETCH | [test_oracle_refcursor_anonymous_portal_can_be_fetched](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L877) |
+| KB-EXEC-030 | SQL Server 绑定参数 CALL／EXEC 嵌套多结果集明确拒绝及连接恢复 | [test_sqlserver_bound_nested_procedure_result_sets](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L916) |
+| KB-EXEC-031 | SQL Server 带参数多查询的单结果与批量返回行接口明确拒绝多结果集 | [test_sqlserver_bound_multistatement_select](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L973) |
+| KB-EXEC-032 | SQL Server 带参数批次的命令状态、数据变更、NULL 与事务回滚 | [test_sqlserver_bound_multistatement_dml_and_rollback](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1025) |
+| KB-EXEC-033 | SQL Server 批次内字符串中的占位符文本不计为绑定位置 | [test_sqlserver_bound_batch_ignores_placeholder_text_in_strings](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1073) |
+| KB-EXEC-034 | SQL Server 事务内捕获批次错误后，批次仍保持原子性且连接可复用 | [test_sqlserver_batch_error_caught_inside_transaction_is_atomic](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1103) |
+| KB-EXEC-035 | prepared statement 的 fetchval/fetchrow 行限制调用保持状态正确 | [test_mysql_prepared_statement_row_limit_does_not_corrupt_status](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1177) |
+| KB-EXEC-036 | Oracle prepared INSERT RETURNING、fetchmany、游标和核心类型元数据 | [test_oracle_prepared_statement_cursor_and_returning_support](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1200) |
+| KB-EXEC-042 | 异步事务中的业务异常自动回滚且同一连接可继续提交 | [test_async_transaction_exception_rolls_back_and_recovers](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1273) |
+| KB-EXEC-043 | 取消异步事务任务会回滚数据并及时归还连接池槽位 | [test_cancelled_async_transaction_rolls_back_and_releases_pool_slot](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1315) |
+| KB-EXEC-045 | 三模式复用 PG 事务选项，且不改变下一事务的默认设置 | [test_transaction_options_are_scoped_to_the_pg_transaction](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1363) |
+| KB-EXEC-046 | 三模式复用 PG 保存点，内层回滚和外层提交的数据正确 | [test_nested_transactions_reuse_pg_savepoint_commands](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1395) |
+| KB-EXEC-047 | 双连接并发提交后，读取结果符合指定的事务隔离级别 | [test_transaction_isolation_controls_visibility_of_concurrent_commits](../../tests/kes/execution_transactions_statements/test_execution_transactions_statements.py#L1474) |
 | KB-EXEC-049 | ZIP 原始分号和空格两种多 SELECT 写法，经简单协议和 PBE 执行 | [test_zip_original_two_select_forms](../../tests/kes/procedures_and_results/test_multiple_results.py#L16) |
-| KB-EXEC-050 | 原始 SET NOCOUNT ON/OFF 是否被当前 KES 语法接受 | [test_zip_original_nocount_syntax](../../tests/kes/procedures_and_results/test_multiple_results.py#L41) |
-| KB-EXEC-051 | ZIP 原始 SET NOCOUNT ON/OFF 下，多 INSERT/UPDATE 的真实表数据和连接恢复 | [test_zip_dml_with_supported_nocount_setting](../../tests/kes/procedures_and_results/test_multiple_results.py#L65) |
-| KB-EXEC-052 | fetch 合并返回行，不表示能保留空结果集或通过 nextset 遍历 | [test_empty_result_boundary_is_not_exposed](../../tests/kes/procedures_and_results/test_multiple_results.py#L115) |
+| KB-EXEC-050 | 原始 SET NOCOUNT ON/OFF 是否被当前 KES 语法接受 | [test_zip_original_nocount_syntax](../../tests/kes/procedures_and_results/test_multiple_results.py#L44) |
+| KB-EXEC-051 | ZIP 原始 SET NOCOUNT ON/OFF 下，多 INSERT/UPDATE 的真实表数据和连接恢复 | [test_zip_dml_with_supported_nocount_setting](../../tests/kes/procedures_and_results/test_multiple_results.py#L68) |
+| KB-EXEC-052 | 单结果接口拒绝含空结果集的多查询，不静默合并业务数据 | [test_empty_result_boundary_is_not_exposed](../../tests/kes/procedures_and_results/test_multiple_results.py#L118) |
 | KB-EXEC-053 | 三模式纯 OUT、NULL、重复执行和批量返回不依赖过程查询结果集 | [test_pure_out_parameters_without_query_result_sets](../../tests/kes/procedures_and_results/test_procedures.py#L14) |
 | KB-EXEC-054 | 普通 DML 在匿名块内输出绑定值，并核对真实表数据与回滚 | [test_oracle_returning_into_output_and_table_state](../../tests/kes/procedures_and_results/test_procedures.py#L63) |
 | KB-EXEC-055 | 区分三模式函数 SELECT/CALL 的绑定输入、返回值、NULL 与重复执行 | [test_scalar_function_input_null_and_repeated_calls](../../tests/kes/procedures_and_results/test_procedures.py#L114) |
-| KB-EXEC-056 | 同一次过程调用既返回多组查询行，也返回 INOUT 和 OUT 值 | [test_output_parameters_together_with_multiple_result_rows](../../tests/kes/procedures_and_results/test_procedures.py#L178) |
-| KB-EXEC-057 | MySQL 内外层过程返回不同列数和类型时，行序与字段不丢失 | [test_mysql_nested_procedure_multiple_results](../../tests/kes/procedures_and_results/test_procedures.py#L249) |
+| KB-EXEC-056 | 三模式 OUT／INOUT 与多结果集组合明确拒绝，含 NULL、重复及连接恢复 | [test_output_parameters_together_with_multiple_result_rows](../../tests/kes/procedures_and_results/test_procedures.py#L171) |
+| KB-EXEC-057 | MySQL 嵌套过程的异构多结果集明确拒绝及连接恢复 | [test_mysql_nested_procedure_multiple_results](../../tests/kes/procedures_and_results/test_procedures.py#L231) |
 
 ## 连接池（8 个测试点）
 
 | 编号 | 测试点 | 代码位置 |
 | --- | --- | --- |
 | KB-POOL-005 | Pool 释放时回滚事务，过期重连后重新注册 KES codec | [test_pool_release_rolls_back_transaction_and_reloads_kes_codecs](../../tests/kes/pool/test_pool.py#L34) |
-| KB-POOL-006 | Pool init/setup/reset 生命周期顺序正确且连接保持 KES 模式 | [test_pool_callbacks_run_in_order_and_preserve_kes_mode](../../tests/kes/pool/test_pool.py#L97) |
-| KB-POOL-007 | Pool 部分初始化失败时关闭所有已建立的 KES 连接 | [test_pool_partial_initialization_failure_closes_kes_connections](../../tests/kes/pool/test_pool.py#L146) |
-| KB-POOL-009 | Pool setup 回调失败后丢弃连接，下一次 acquire 可恢复 | [test_pool_setup_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L187) |
-| KB-POOL-010 | Pool reset 回调失败后终止连接，下一次 acquire 可恢复 | [test_pool_reset_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L233) |
-| KB-POOL-013 | Pool 按查询数和空闲时间回收后，新连接重新注册 KES codec | [test_pool_query_and_idle_recycling_reload_kes_codecs](../../tests/kes/pool/test_pool.py#L283) |
-| KB-POOL-019 | release 调用被取消时，受保护的 reset 仍完成并归还连接 | [test_cancelled_pool_release_still_returns_connection](../../tests/kes/pool/test_pool.py#L352) |
-| KB-POOL-020 | Pool 归还刚取消查询的连接时等待协议清理，随后可正常复用 | [test_pool_release_waits_for_query_cancellation_and_connection_recovers](../../tests/kes/pool/test_pool.py#L394) |
+| KB-POOL-006 | Pool init/setup/reset 生命周期顺序正确且连接保持 KES 模式 | [test_pool_callbacks_run_in_order_and_preserve_kes_mode](../../tests/kes/pool/test_pool.py#L101) |
+| KB-POOL-007 | Pool 部分初始化失败或取消时关闭所有已建立的 KES 连接 | [test_pool_init_failure_or_cancel_closes_connections](../../tests/kes/pool/test_pool.py#L151) |
+| KB-POOL-009 | Pool setup 回调失败后丢弃连接，下一次 acquire 可恢复 | [test_pool_setup_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L233) |
+| KB-POOL-010 | Pool reset 回调失败后终止连接，下一次 acquire 可恢复 | [test_pool_reset_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L279) |
+| KB-POOL-013 | Pool 按查询数和空闲时间回收后，新连接重新注册 KES codec | [test_pool_query_and_idle_recycling_reload_kes_codecs](../../tests/kes/pool/test_pool.py#L329) |
+| KB-POOL-019 | release 调用被取消时，受保护的 reset 仍完成并归还连接 | [test_cancelled_pool_release_still_returns_connection](../../tests/kes/pool/test_pool.py#L405) |
+| KB-POOL-020 | Pool 归还刚取消查询的连接时等待协议清理，随后可正常复用 | [test_pool_release_waits_for_query_cancellation_and_connection_recovers](../../tests/kes/pool/test_pool.py#L447) |
 
 ## SQLAlchemy 方言（20 个测试点）
 
 | 编号 | 测试点 | 代码位置 |
 | --- | --- | --- |
-| KB-SA-001 | SQL Server 列反射基于当前系统目录，不依赖已删除的 information_schema 字段 | [test_sqlserver_native_column_types_reflect_from_catalog](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L20) |
-| KB-SA-002 | 统一 URL 自动加载模式方言并使用 asynckb 参数绑定 | [test_sqlalchemy_unified_url_detects_and_loads_mode_dialect](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L79) |
-| KB-SA-004 | 三模式 async engine 支持 URL 中的 SSL、缓存和超时连接参数 | [test_sqlalchemy_url_options_connect_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L127) |
-| KB-SA-006 | 三模式方言在 AUTOCOMMIT 下可跳过无效的连接归还回滚 | [test_sqlalchemy_autocommit_detection_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L163) |
-| KB-SA-008 | 三模式 get_isolation_level 返回 KES 会话实际隔离级别 | [test_sqlalchemy_reports_server_session_isolation_level](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L193) |
-| KB-SA-009 | 三模式连接被服务端终止后 pool_pre_ping 自动建立新连接 | [test_sqlalchemy_pool_pre_ping_replaces_terminated_connections](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L225) |
-| KB-SA-010 | 三模式 DEALLOCATE ALL 后 SQLAlchemy 和 asynckb 缓存同步重建 | [test_sqlalchemy_deallocate_all_invalidates_both_statement_caches](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L272) |
-| KB-SA-011 | 三模式方言支持视图发现、定义、查询和 SQLAlchemy 2 批量反射 | [test_sqlalchemy_views_and_multi_reflection_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L317) |
-| KB-SA-012 | 三模式 quoted 标识符完整反射且 SQLAlchemy 保存点可提交回滚 | [test_sqlalchemy_quoted_identifiers_and_nested_transactions](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L396) |
-| KB-SA-013 | MySQL 方言覆盖建表、插入、upsert、分页、流式读取和完整反射 | [test_sqlalchemy_mysql_crud_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L566) |
-| KB-SA-014 | SQL Server 方言覆盖 identity、CRUD、流读取及完整目录反射 | [test_sqlalchemy_sqlserver_crud_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L754) |
-| KB-SA-015 | Oracle 方言覆盖 identity、sequence、RETURNING、computed 和反射 | [test_sqlalchemy_oracle_crud_stream_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L908) |
-| KB-SA-016 | Oracle CHAR/NCHAR 反射使用有效长度，不返回 KES 的零值 | [test_sqlalchemy_oracle_character_lengths_use_kes_data_length](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1094) |
-| KB-SA-017 | Oracle 方言可发现其他用户 Schema，并反射、查询其表 | [test_sqlalchemy_oracle_can_reflect_and_query_another_owner](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1140) |
-| KB-SA-018 | Oracle mixed-case quoted 用户按精确 owner 反射自身对象 | [test_sqlalchemy_oracle_quoted_user_reflects_its_default_owner](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1239) |
-| KB-SA-020 | 三模式 SQLAlchemy executemany 失败可回滚并继续查询 | [test_sqlalchemy_executemany_failure_rolls_back_and_recovers](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1349) |
-| KB-SA-021 | 三模式 schema、物化视图和不存在对象反射语义明确 | [test_sqlalchemy_catalog_boundaries_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1397) |
-| KB-SA-024 | SQLAlchemy URL 的 SSL、缓存、超时和多主机参数正确传给 asynckb | [test_sqlalchemy_connection_url_options_are_normalized](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1454) |
-| KB-SA-029 | SQLAlchemy URL 拒绝缺 host/port 和 SSL 参数冲突 | [test_sqlalchemy_connection_url_rejects_incomplete_or_conflicting_options](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1500) |
-| KB-SA-030 | SQLAlchemy 执行 named DEALLOCATE 同步关闭两层语句缓存 | [test_sqlalchemy_adapter_named_deallocate_updates_both_caches](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1545) |
+| KB-SA-001 | SQL Server 列反射基于当前系统目录，不依赖已删除的 information_schema 字段 | [test_sqlserver_native_column_types_reflect_from_catalog](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L21) |
+| KB-SA-002 | 统一 URL 自动加载模式方言并使用 asynckb 参数绑定 | [test_sqlalchemy_unified_url_detects_and_loads_mode_dialect](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L122) |
+| KB-SA-004 | 三模式 async engine 支持 URL 中的 SSL、缓存和超时连接参数 | [test_sqlalchemy_url_options_connect_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L165) |
+| KB-SA-006 | 三模式方言在 AUTOCOMMIT 下可跳过无效的连接归还回滚 | [test_sqlalchemy_autocommit_detection_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L227) |
+| KB-SA-008 | 三模式 get_isolation_level 返回 KES 会话实际隔离级别 | [test_sqlalchemy_reports_server_session_isolation_level](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L257) |
+| KB-SA-009 | 三模式连接重建及不可达主机回退后方言与 Codec 一致 | [test_sqlalchemy_pool_pre_ping_replaces_terminated_connections](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L289) |
+| KB-SA-010 | 三模式 DEALLOCATE ALL 后 SQLAlchemy 和 asynckb 缓存同步重建 | [test_sqlalchemy_deallocate_all_invalidates_both_statement_caches](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L392) |
+| KB-SA-011 | 三模式方言支持视图发现、定义、查询和 SQLAlchemy 2 批量反射 | [test_sqlalchemy_views_and_multi_reflection_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L489) |
+| KB-SA-012 | 三模式 quoted 标识符完整反射且 SQLAlchemy 保存点可提交回滚 | [test_sqlalchemy_quoted_identifiers_and_nested_transactions](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L568) |
+| KB-SA-013 | MySQL 方言覆盖建表、插入、upsert、分页、流式读取和完整反射 | [test_sqlalchemy_mysql_crud_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L738) |
+| KB-SA-014 | SQL Server 方言覆盖 identity、CRUD、流读取及完整目录反射 | [test_sqlalchemy_sqlserver_crud_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L926) |
+| KB-SA-015 | Oracle 方言覆盖 identity、sequence、RETURNING、computed 和反射 | [test_sqlalchemy_oracle_crud_stream_and_catalog_reflection](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1080) |
+| KB-SA-016 | Oracle CHAR/NCHAR 反射使用有效长度，不返回 KES 的零值 | [test_sqlalchemy_oracle_character_lengths_use_kes_data_length](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1266) |
+| KB-SA-017 | Oracle 方言可发现其他用户 Schema，并反射、查询其表 | [test_sqlalchemy_oracle_can_reflect_and_query_another_owner](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1312) |
+| KB-SA-018 | Oracle mixed-case quoted 用户按精确 owner 反射自身对象 | [test_sqlalchemy_oracle_quoted_user_reflects_its_default_owner](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1414) |
+| KB-SA-020 | 三模式 SQLAlchemy executemany 失败可回滚并继续查询 | [test_sqlalchemy_executemany_failure_rolls_back_and_recovers](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1524) |
+| KB-SA-021 | 三模式 schema、物化视图和不存在对象反射语义明确 | [test_sqlalchemy_catalog_boundaries_in_all_kes_modes](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1572) |
+| KB-SA-024 | SQLAlchemy URL 的 SSL、缓存、超时和多主机参数正确传给 asynckb | [test_sqlalchemy_connection_url_options_are_normalized](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1629) |
+| KB-SA-029 | SQLAlchemy URL 拒绝缺 host/port 和 SSL 参数冲突 | [test_sqlalchemy_connection_url_rejects_incomplete_or_conflicting_options](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1675) |
+| KB-SA-030 | SQLAlchemy 执行 named DEALLOCATE 同步关闭两层语句缓存 | [test_sqlalchemy_adapter_named_deallocate_updates_both_caches](../../tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py#L1720) |
 
 ## 用户认证（15 个测试点）
 

@@ -225,10 +225,9 @@ class PreparedStatement(connresource.ConnectionResource):
         .. versionadded:: 0.30.0
         """
         return await self.__do_execute(
-            lambda protocol: protocol.bind_execute_many(
+            lambda protocol: self._connection._bind_execute_many(
                 self._state,
                 args,
-                portal_name='',
                 timeout=timeout,
                 return_rows=True,
             )
@@ -245,10 +244,9 @@ class PreparedStatement(connresource.ConnectionResource):
         .. versionadded:: 0.22.0
         """
         return await self.__do_execute(
-            lambda protocol: protocol.bind_execute_many(
+            lambda protocol: self._connection._bind_execute_many(
                 self._state,
                 args,
-                portal_name='',
                 timeout=timeout,
                 return_rows=False,
             ))

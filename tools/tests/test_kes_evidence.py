@@ -92,8 +92,9 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(len(nodes), 2)
         self.assertTrue(nodes[0]["title"].startswith("验证"))
         self.assertEqual(nodes[1]["title"], "验证条件")
-        self.assertEqual(nodes[1]["children"]["attached"][0]["title"],
-                         "模式与实例一致，基础查询返回 1。")
+        condition = nodes[1]["children"]["attached"][0]["title"]
+        for field in ("input", "action", "expected_result"):
+            self.assertIn(case[field], condition)
         serialized = json.dumps(node, ensure_ascii=False)
         for unwanted in ("源码", "pytest", "参数化执行", "实测结果", "tests/"):
             self.assertNotIn(unwanted, serialized)
@@ -139,10 +140,9 @@ class EvidenceTests(unittest.TestCase):
                               {"name": "Oracle 表达式识别", "input": "CALL f(:1+1)",
                                "action": "解析内部签名", "expected": "返回 None"}]}
         node = self.tool.case_node(case, {"title": "point"})
-        scenes = [child for child in node["children"]["attached"]
-                  if child["title"].startswith("测试场景")]
+        scenes = node["children"]["attached"]
         self.assertEqual(len(scenes), 2)
-        self.assertIn("01", scenes[0]["title"])
+        self.assertEqual(scenes[0]["title"], "MySQL 注释保护")
         self.assertIn("验证条件", json.dumps(scenes, ensure_ascii=False))
         self.assertIn("返回 None", json.dumps(scenes, ensure_ascii=False))
 
@@ -159,8 +159,8 @@ class EvidenceTests(unittest.TestCase):
         rendered = json.dumps(packages, ensure_ascii=False)
         self.assertIn("MySQL", rendered)
         self.assertIn("SQL Server", rendered)
-        self.assertIn("错误及边界验证", rendered)
-        self.assertNotIn("正常功能验证", rendered)
+        self.assertIn("正常功能验证", rendered)
+        self.assertIn("接口测试", rendered)
 
     def test_running_common_behavior_in_three_modes_does_not_split_mapping(self):
         scene = {"mode": "common", "name": "获取归还", "input": "池上限 3",
@@ -175,7 +175,7 @@ class EvidenceTests(unittest.TestCase):
         packages = self.tool.package_topics([case], {}, {}, {})
         category = packages[0]["children"]["attached"][0]["children"]["attached"][0]
         self.assertTrue(category["children"]["attached"][0]["title"].startswith(
-            "功能测试点 KB-POOL-001"))
+            "KB-POOL-001"))
 
     def test_shared_and_specific_scenes_keep_common_case_outside_mode_branches(self):
         case = {"id": "KB-PROTO-002", "title": "占位符", "module": "PROTO",
@@ -188,7 +188,7 @@ class EvidenceTests(unittest.TestCase):
         packages = self.tool.package_topics([case], {}, {}, {})
         category = packages[0]["children"]["attached"][0]["children"]["attached"][0]
         nodes = category["children"]["attached"]
-        self.assertTrue(nodes[0]["title"].startswith("功能测试点"))
+        self.assertTrue(nodes[0]["title"].startswith("KB-PROTO-002"))
         self.assertEqual(len(nodes), 1)
         scenes = nodes[0]["children"]["attached"]
         self.assertIn("保留 $1", scenes[0]["title"])

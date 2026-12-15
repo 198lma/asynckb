@@ -105,6 +105,7 @@ cdef class CoreProtocol:
         object result
         object result_sets
         object _result_set
+        bint _multiple_result_sets
         bytes result_param_desc
         bytes result_row_desc
         bytes result_status_msg

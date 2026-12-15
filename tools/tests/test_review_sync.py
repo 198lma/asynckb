@@ -109,10 +109,10 @@ class ReviewSyncTests(unittest.TestCase):
                        None)
         self.assertIsNotNone(package)
         self.assertIsNotNone(xmind.find_topic(
-            package, "功能测试点 PG-CONN-001\n自动识别与基础查询",
+            package, "PG-CONN-001 自动识别与基础查询",
         ))
         self.assertIsNotNone(xmind.find_topic(
-            package, "功能测试点 PG-CONN-002\n显式模式不匹配",
+            package, "PG-CONN-002 显式模式不匹配",
         ))
         before = json.dumps(root, ensure_ascii=False)
         old_package = xmind.find_topic(

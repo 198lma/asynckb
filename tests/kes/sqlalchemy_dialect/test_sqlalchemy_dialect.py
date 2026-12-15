@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import datetime
 import uuid
 from decimal import Decimal
 from urllib.parse import quote
@@ -69,6 +70,48 @@ def _sqlalchemy_url(config: KESConfig, query: str) -> str:
     )
 
 
+async def _assert_sqlalchemy_connection_timeout() -> None:
+    """A server that accepts TCP but never starts PostgreSQL must time out."""
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    register_kes_dialects()
+    accepted = asyncio.Event()
+    writers = []
+
+    async def hold_connection(reader, writer) -> None:
+        writers.append(writer)
+        accepted.set()
+        await reader.read()
+
+    server = await asyncio.start_server(hold_connection, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    engine = create_async_engine(
+        f"kingbase+asynckb://test:test@127.0.0.1:{port}/test"
+        "?timeout=0.1&sslmode=disable"
+    )
+    try:
+        started = asyncio.get_running_loop().time()
+
+        async def connect_and_close():
+            async with engine.connect():
+                pass
+
+        with pytest.raises(asyncio.TimeoutError):
+            await asyncio.wait_for(connect_and_close(), timeout=2)
+        assert asyncio.get_running_loop().time() - started < 1
+        await asyncio.wait_for(accepted.wait(), timeout=1)
+    finally:
+        await engine.dispose()
+        server.close()
+        await server.wait_closed()
+        for writer in writers:
+            writer.close()
+        await asyncio.gather(
+            *(writer.wait_closed() for writer in writers),
+            return_exceptions=True,
+        )
+
+
 pytest.importorskip("alembic")
 pytest.importorskip("sqlalchemy")
 
@@ -90,11 +133,6 @@ def test_sqlalchemy_unified_url_detects_and_loads_mode_dialect(
             pool_size=1,
             max_overflow=0,
         )
-        expected_classes = {
-            "mysql": "KESMySQLDialect_asynckb",
-            "oracle": "KESOracleDialect_asynckb",
-            "sqlserver": "KESSQLServerDialect_asynckb",
-        }
         try:
             async with engine.connect() as connection:
                 raw = await connection.get_raw_connection()
@@ -102,9 +140,9 @@ def test_sqlalchemy_unified_url_detects_and_loads_mode_dialect(
                     raw.driver_connection.get_kes_mode()
                     == kes_config.mode
                 )
-                assert type(connection.dialect).__name__ == expected_classes[
-                    kes_config.mode
-                ]
+                assert type(connection.dialect).__name__ == (
+                    "KESDialect_asynckb")
+                assert connection.dialect.kes_mode == kes_config.mode
                 statement = select(
                     bindparam("value", type_=sqlalchemy.Integer)
                 )
@@ -135,8 +173,8 @@ def test_sqlalchemy_url_options_connect_in_all_kes_modes(
         register_kes_dialects()
         query = (
             "sslmode=disable&prepared_statement_cache_size=0&"
-            "statement_cache_size=2&max_cached_statement_lifetime=1.5&"
-            "max_cacheable_statement_size=2048&command_timeout=5&timeout=5"
+            "statement_cache_size=2&max_cached_statement_lifetime=0.2&"
+            "max_cacheable_statement_size=2048&command_timeout=0.1&timeout=5"
         )
         for config in (kes_config,):
             engine = create_async_engine(_sqlalchemy_url(config, query))
@@ -146,13 +184,39 @@ def test_sqlalchemy_url_options_connect_in_all_kes_modes(
                     driver_connection = raw.driver_connection
                     assert driver_connection.get_kes_mode() == config.mode
                     assert driver_connection._config.statement_cache_size == 2
-                    assert driver_connection._config.command_timeout == 5.0
+                    assert driver_connection._config.command_timeout == 0.1
                     result = await connection.exec_driver_sql(
                         config.select_one
                     )
                     assert result.scalar_one() == 1
+                    # SQLAlchemy's own prepare() calls bypass the driver
+                    # cache. Exercise URL options on the underlying driver.
+                    driver_connection._stmt_cache.clear()
+                    states = []
+                    for value in range(3):
+                        result = await driver_connection.fetchval(
+                            f"SELECT {value + 10}"
+                            + (" FROM dual" if config.mode == "oracle" else "")
+                        )
+                        assert result == value + 10
+                        states.append(tuple(
+                            driver_connection._stmt_cache.iter_statements()))
+                    assert len(driver_connection._stmt_cache) == 2
+                    assert states[0][0] not in states[-1]
+                    await asyncio.sleep(0.25)
+                    assert len(driver_connection._stmt_cache) == 0
+                    with pytest.raises(asyncio.TimeoutError):
+                        await connection.exec_driver_sql(
+                            "SELECT pg_sleep(1)"
+                            + (" FROM dual" if config.mode == "oracle" else "")
+                        )
+                    await connection.rollback()
+                    assert (await connection.exec_driver_sql(
+                        config.select_one)).scalar_one() == 1
             finally:
                 await engine.dispose()
+
+        await _assert_sqlalchemy_connection_timeout()
 
     asyncio.run(scenario())
 
@@ -225,7 +289,7 @@ def test_sqlalchemy_reports_server_session_isolation_level(
 def test_sqlalchemy_pool_pre_ping_replaces_terminated_connections(
     kes_config: KESConfig,
 ) -> None:
-    """测试点：三模式连接被服务端终止后 pool_pre_ping 自动建立新连接。"""
+    """测试点：重连和多主机回退后驱动及方言模式保持一致。"""
 
     async def scenario() -> None:
         from sqlalchemy.ext.asyncio import create_async_engine
@@ -255,6 +319,18 @@ def test_sqlalchemy_pool_pre_ping_replaces_terminated_connections(
                     raw = await connection.get_raw_connection()
                     second_pid = raw.driver_connection.get_server_pid()
                     assert second_pid != first_pid
+                    driver_connection = raw.driver_connection
+                    assert driver_connection.get_kes_mode() == config.mode
+                    assert engine.sync_engine.dialect.kes_mode == config.mode
+                    date_query = "SELECT CAST('2026-01-02' AS DATE)"
+                    if config.mode == "oracle":
+                        date_query += " FROM dual"
+                    value = await driver_connection.fetchval(date_query)
+                    expected = (datetime.datetime(2026, 1, 2)
+                                if config.mode == "oracle"
+                                else datetime.date(2026, 1, 2))
+                    assert value == expected
+                    assert type(value) is type(expected)
                     result = await connection.exec_driver_sql(
                         config.select_one
                     )
@@ -262,6 +338,50 @@ def test_sqlalchemy_pool_pre_ping_replaces_terminated_connections(
             finally:
                 await killer.close()
                 await engine.dispose()
+
+        # SQLAlchemy 方言在 Engine 初始化时由首次成功连接确定；多主机
+        # 回退及后续连接必须继续使用同一模式的方言和 Codec。
+        user = quote(kes_config.user, safe="")
+        password = quote(kes_config.password, safe="")
+        database = quote(kes_config.database, safe="")
+        url = (
+            f"kingbase+asynckb://{user}:{password}@/{database}"
+            f"?host=127.0.0.1,{kes_config.host}"
+            f"&port=1,{kes_config.port}&timeout=2&sslmode=disable"
+        )
+        multihost_engine = create_async_engine(
+            url, pool_size=1, max_overflow=0, pool_pre_ping=True,
+        )
+        try:
+            async with multihost_engine.connect() as connection:
+                raw = await connection.get_raw_connection()
+                driver_connection = raw.driver_connection
+                assert driver_connection.get_kes_mode() == kes_config.mode
+                assert (
+                    multihost_engine.sync_engine.dialect.kes_mode
+                    == kes_config.mode
+                )
+                date_query = "SELECT CAST('2026-01-02' AS DATE)"
+                if kes_config.mode == "oracle":
+                    date_query += " FROM dual"
+                value = await driver_connection.fetchval(date_query)
+                expected = (datetime.datetime(2026, 1, 2)
+                            if kes_config.mode == "oracle"
+                            else datetime.date(2026, 1, 2))
+                assert value == expected
+                assert type(value) is type(expected)
+                first_pid = driver_connection.get_server_pid()
+
+            async with multihost_engine.connect() as connection:
+                raw = await connection.get_raw_connection()
+                driver_connection = raw.driver_connection
+                assert driver_connection.get_server_pid() == first_pid
+                assert driver_connection.get_kes_mode() == kes_config.mode
+                assert multihost_engine.sync_engine.dialect.kes_mode == (
+                    kes_config.mode
+                )
+        finally:
+            await multihost_engine.dispose()
 
     asyncio.run(scenario())
 
@@ -286,25 +406,77 @@ def test_sqlalchemy_deallocate_all_invalidates_both_statement_caches(
             )
             try:
                 async with engine.connect() as connection:
-                    for expected in (41, 42):
-                        query = (
-                            f"SELECT {expected} FROM dual"
-                            if config.mode == "oracle"
-                            else f"SELECT {expected}"
-                        )
-                        result = await connection.exec_driver_sql(query)
-                        assert result.scalar_one() == expected
+                    from sqlalchemy import text
 
-                    await connection.exec_driver_sql("DEALLOCATE ALL")
+                    query = "SELECT CAST(:value AS INT)" + (
+                        " FROM dual" if config.mode == "oracle" else ""
+                    )
+                    statement = text(query)
+                    first = await connection.execute(
+                        statement, {"value": 41})
+                    assert first.scalar_one() == 41
+                    raw = await connection.get_raw_connection()
+                    driver_connection = raw.driver_connection
+                    sqlalchemy_connection = raw.dbapi_connection
+                    native_query = "SELECT CAST($1 AS INT)" + (
+                        " FROM dual" if config.mode == "oracle" else ""
+                    )
+                    assert await driver_connection.fetchval(
+                        native_query, 41) == 41
+                    old_statements = tuple(
+                        driver_connection._stmt_cache.iter_statements())
+                    assert old_statements
+                    sqlalchemy_cache = (
+                        sqlalchemy_connection._prepared_statement_cache)
+                    assert sqlalchemy_cache
+                    old_sqlalchemy_statements = tuple(
+                        sqlalchemy_cache.values())
+                    compiled_cache = engine.sync_engine._compiled_cache
+                    assert compiled_cache is not None
+                    compiled_before = len(compiled_cache)
+                    assert compiled_before > 0
 
-                    for expected in (41, 42):
-                        query = (
-                            f"SELECT {expected} FROM dual"
-                            if config.mode == "oracle"
-                            else f"SELECT {expected}"
+                    await connection.exec_driver_sql(
+                        "DEALLOCATE ALL; -- clear both statement caches")
+
+                    assert all(stmt.closed for stmt in old_statements)
+                    assert len(sqlalchemy_cache) == 0
+                    second = await connection.execute(
+                        statement, {"value": 42})
+                    assert second.scalar_one() == 42
+                    assert await driver_connection.fetchval(
+                        native_query, 42) == 42
+                    new_statements = tuple(
+                        driver_connection._stmt_cache.iter_statements())
+                    assert new_statements
+                    assert all(stmt not in old_statements
+                               for stmt in new_statements)
+                    assert all(not stmt.closed for stmt in new_statements)
+                    assert sqlalchemy_cache
+                    assert all(statement not in sqlalchemy_cache.values()
+                               for statement in old_sqlalchemy_statements)
+                    assert len(compiled_cache) >= compiled_before
+
+                    # SQLAlchemy uses Parse/Bind for exec_driver_sql too.
+                    # The server rejects this batch before DEALLOCATE runs;
+                    # failed parsing must not falsely invalidate the caches.
+                    from sqlalchemy.exc import ProgrammingError
+
+                    old_statements = tuple(
+                        driver_connection._stmt_cache.iter_statements())
+                    with pytest.raises(ProgrammingError):
+                        await connection.exec_driver_sql(
+                            "DEALLOCATE ALL; SELECT 99" + (
+                                " FROM dual" if config.mode == "oracle"
+                                else ""
+                            )
                         )
-                        result = await connection.exec_driver_sql(query)
-                        assert result.scalar_one() == expected
+                    assert all(not stmt.closed for stmt in old_statements)
+                    assert sqlalchemy_cache
+                    await connection.rollback()
+                    third = await connection.execute(
+                        statement, {"value": 43})
+                    assert third.scalar_one() == 43
             finally:
                 await engine.dispose()
 
@@ -1167,6 +1339,7 @@ def test_sqlalchemy_oracle_can_reflect_and_query_another_owner(
                     await drop_table(owner_connection, table_name)
                 finally:
                     await owner_connection.close()
+            await admin.execute(f"DROP SCHEMA IF EXISTS {owner} CASCADE")
             try:
                 await admin.execute(f"DROP USER {owner}")
             except asynckb.PostgresError:
@@ -1177,12 +1350,14 @@ def test_sqlalchemy_oracle_can_reflect_and_query_another_owner(
             await admin.execute(
                 f"CREATE USER {owner} WITH PASSWORD '{owner_password}'"
             )
+            await admin.execute(f"CREATE SCHEMA {owner} AUTHORIZATION {owner}")
             owner_connection = await asynckb.connect(
                 **oracle_config.connection_kwargs(
                     user=owner, password=owner_password
                 )
             )
             try:
+                await owner_connection.execute(f"SET search_path TO {owner}")
                 await owner_connection.execute(
                     f"CREATE TABLE {table_name} ("
                     "id INTEGER PRIMARY KEY, name VARCHAR2(20))"

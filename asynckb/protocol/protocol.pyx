@@ -221,42 +221,6 @@ cdef class BaseProtocol(CoreProtocol):
         timeout,
         return_rows: bool,
     ):
-        con = self.get_connection()
-        if con is None or con._kes_mode != 'sqlserver':
-            return await self._bind_execute_many_impl(
-                state, args, portal_name, timeout, return_rows)
-
-        timer = Timer(self._get_timeout_impl(timeout))
-        if not self.is_in_transaction():
-            # KES batches do not share PostgreSQL's implicit transaction.
-            async with con.transaction():
-                return await self._bind_execute_many_impl(
-                    state, args, portal_name,
-                    timer.get_remaining_budget(), return_rows)
-
-        # A caught batch error must not commit partial writes in an outer
-        # transaction, including one started manually with BEGIN.
-        savepoint = con._get_unique_id('batch')
-        await con.execute('SAVEPOINT ' + savepoint)
-        try:
-            result = await self._bind_execute_many_impl(
-                state, args, portal_name,
-                timer.get_remaining_budget(), return_rows)
-        except BaseException:
-            # KES SQL Server removes the target savepoint on rollback.
-            await con.execute('ROLLBACK TO ' + savepoint)
-            raise
-        await con.execute('RELEASE SAVEPOINT ' + savepoint)
-        return result
-
-    async def _bind_execute_many_impl(
-        self,
-        state: PreparedStatementState,
-        args,
-        portal_name: str,
-        timeout,
-        return_rows: bool,
-    ):
         if self.cancel_waiter is not None:
             await self.cancel_waiter
         if self.cancel_sent_waiter is not None:
@@ -856,12 +820,13 @@ cdef class BaseProtocol(CoreProtocol):
             self.statement._ensure_rows_decoder()
 
     cdef _on_result__bind_and_exec(self, object waiter):
-        if self.result_sets:
-            rows = []
-            for result_set in self.result_sets:
-                rows.extend(result_set)
-        else:
-            rows = self.result
+        if self._multiple_result_sets:
+            waiter.set_exception(apg_exc.UnsupportedClientFeatureError(
+                'multiple result sets cannot be returned by a single-result '
+                'interface; execute the queries separately'))
+            return
+        rows = (self.result_sets[0] if self.result_sets
+                and self.state != PROTOCOL_BIND_EXECUTE_MANY else self.result)
 
         if self.return_extra:
             waiter.set_result((

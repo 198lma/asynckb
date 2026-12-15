@@ -537,7 +537,20 @@ def test_kes_explicit_parameter_directions(
             )
         try:
             await connection.execute(ddl)
-            query = f"CALL {procedure}($1, $2, $3)"
+            # Comment text resembles bind markers from every supported
+            # spelling; it must not change the three declared directions.
+            if mode == "mysql":
+                query = (
+                    f"CALL {procedure}(?, ?, ?) "
+                    "/* $9 ? :ignored @ignored */ "
+                    "# 返回写入 $9\n"
+                )
+            else:
+                query = (
+                    f"CALL {procedure}($1, $2, $3) "
+                    "/* $9 ? :ignored @ignored */ "
+                    "-- $99 ? :ignored @ignored\n"
+                )
             statement = await connection.prepare(
                 query, parameter_modes=("in", "inout", "out"),
             )
@@ -820,7 +833,7 @@ def test_oracle_call_returns_multiple_result_sets(
     oracle_config: KESConfig,
     cache_size: int,
 ) -> None:
-    """测试点：多个结果集的行合并返回，各行保留列名，但不保留集合边界。"""
+    """测试点：Oracle 多结果集明确拒绝，重复调用后连接可用。"""
     async def scenario() -> None:
         procedure = unique_object_name("call_result_sets", "oracle")
         connection = await asynckb.connect(
@@ -834,27 +847,21 @@ def test_oracle_call_returns_multiple_result_sets(
                 "second_cursor SYS_REFCURSOR; BEGIN "
                 "OPEN first_cursor FOR SELECT 201 AS first_id; "
                 "DBMS_SQL.RETURN_RESULT(first_cursor); "
-                "OPEN second_cursor FOR SELECT 'second' AS second_text; "
+                "OPEN second_cursor FOR SELECT 'second' AS second_text, "
+                "202 AS second_id; "
                 "DBMS_SQL.RETURN_RESULT(second_cursor); "
+                "OPEN first_cursor FOR SELECT CAST(NULL AS NUMERIC) "
+                "AS empty_total WHERE 1=0; "
+                "DBMS_SQL.RETURN_RESULT(first_cursor); "
                 "OPEN first_cursor FOR SELECT 3.25::numeric AS amount; "
                 "DBMS_SQL.RETURN_RESULT(first_cursor); END;"
             )
 
-            rows = await connection.fetch(
-                f"CALL {procedure}()"
-            )
-
-            expected = [(201,), ("second",), (Decimal("3.25"),)]
-            assert [tuple(row) for row in rows] == expected
-            assert [tuple(row.keys()) for row in rows] == [
-                ("first_id",),
-                ("second_text",),
-                ("amount",),
-            ]
-            repeated_rows = await connection.fetch(
-                f"CALL {procedure}()"
-            )
-            assert [tuple(row) for row in repeated_rows] == expected
+            for _ in range(2):
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await connection.fetch(f"CALL {procedure}()")
+            assert await connection.fetchval("SELECT 987") == 987
             assert await connection.fetchval("SELECT 1") == 1
         finally:
             try:
@@ -909,8 +916,7 @@ def test_oracle_refcursor_anonymous_portal_can_be_fetched(
 def test_sqlserver_bound_nested_procedure_result_sets(
     sqlserver_config: KESConfig, cache_size: int, command: str,
 ) -> None:
-    ("""Bound CALL/EXEC must retain every nested result set and """
-     """argument value.""")
+    """Bound CALL/EXEC must not silently flatten nested result sets."""
 
     async def scenario() -> None:
         inner = unique_object_name("bound_inner", "sqlserver")
@@ -932,21 +938,23 @@ def test_sqlserver_bound_nested_procedure_result_sets(
             )
             query = "/* nested procedure */ " + command.format(name=outer)
             for value in [7, 9, None]:
-                results = await connection.fetch(query, value)
-                assert [dict(row) for row in results] == [
-                    {"before_id": 1}, {"inner_id": value},
-                    {"inner_text": "inside"}, {"after_id": 3},
-                ]
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await connection.fetch(query, value)
             statement = await connection.prepare(query)
             assert statement.get_parameters()[0].name == "int"
-            assert [tuple(row) for row in await statement.fetch(11)] == [
-                (1,), (11,), ("inside",), (3,),
-            ]
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await statement.fetch(11)
             await statement.executemany([(12,), (13,)])
             await connection.executemany(query, [(14,), (15,)])
-            assert await connection.execute(query, 16)
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await connection.execute(query, 16)
             async with connection.transaction():
-                assert len(await connection.fetch(query, 17)) == 4
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await connection.fetch(query, 17)
             assert await connection.fetchval("SELECT 987") == 987
         finally:
             try:
@@ -974,29 +982,36 @@ def test_sqlserver_bound_multistatement_select(
             statement_cache_size=cache_size,
         )
         query = separator.join([
-            "SELECT CAST($1 AS INTEGER) AS id",
-            "SELECT CAST($2 AS VARCHAR(80)) AS label",
+            "SELECT CAST($1 AS INTEGER) AS id, "
+            "CAST($2 AS NVARCHAR(80)) AS label",
+            "SELECT CAST($3 AS DECIMAL(10,2)) AS empty_total WHERE 1=0",
+            "SELECT CAST($1 AS INTEGER) AS id, "
+            "CAST($4 AS DECIMAL(10,2)) AS total",
         ])
         try:
-            for value, label in [(7, "quote'; -- $9"), (None, None)]:
-                results = await connection.fetch(query, value, label)
-                assert [dict(row) for row in results] == [
-                    {"id": value}, {"label": label},
-                ]
+            for value, label, empty_value, total in [
+                (101, "订单A", Decimal("0.00"), Decimal("500.00")),
+                (None, None, None, None),
+            ]:
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await connection.fetch(
+                        query, value, label, empty_value, total)
             statement = await connection.prepare(query)
-            assert [
-                tuple(row) for row in await statement.fetch(8, "eight")
-            ] == [
-                (8,), ("eight",),
-            ]
-            assert [tuple(row) for row in await connection.fetch(
-                query, 9, "nine"
-            )] == [(9,), ("nine",)]
-            assert [tuple(row) for row in await connection.fetchmany(
-                query, [(10, "ten"), (11, "eleven")]
-            )] == [(10,), ("ten",), (11,), ("eleven",)]
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await statement.fetch(8, "eight", Decimal("0"),
+                                      Decimal("8.00"))
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await connection.fetchmany(
+                    query, [(10, "ten", Decimal("0"), Decimal("10.00")),
+                            (11, "eleven", Decimal("0"), Decimal("11.00"))])
             async with connection.transaction():
-                assert len(await connection.fetch(query, 12, "twelve")) == 2
+                with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                                   match="multiple result sets"):
+                    await connection.fetch(
+                        query, 12, "twelve", Decimal("0"), Decimal("12.00"))
             assert await connection.fetchval("SELECT 987") == 987
         finally:
             await connection.close()
@@ -1070,10 +1085,10 @@ def test_sqlserver_bound_batch_ignores_placeholder_text_in_strings(
             )
             query = (f"SELECT {literal} AS [$8]; /* $7 /* $6 */ */ "
                      "SELECT CAST($1 AS INT) AS id -- $5\n")
-            assert [dict(row) for row in
-                    await connection.fetch(query, 7)] == [
-                {"$8": "quote'$9"}, {"id": 7},
-            ]
+            with pytest.raises(asynckb.UnsupportedClientFeatureError,
+                               match="multiple result sets"):
+                await connection.fetch(query, 7)
+            assert await connection.fetchval("SELECT 987") == 987
         finally:
             await connection.close()
 

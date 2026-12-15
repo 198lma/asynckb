@@ -1,0 +1,269 @@
+...............................................................................................................................................................................................................................................................................................................FFFFFF.......................................................................................................................................................................................FFF.......F.FFF.......................................................................................................FFF.F......................................................................
+=================================== FAILURES ===================================
+______ test_pool_init_failure_or_cancel_closes_connections[mysql-failure] ______
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330bac0>
+___ test_pool_init_failure_or_cancel_closes_connections[mysql-cancellation] ____
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330b100>
+_____ test_pool_init_failure_or_cancel_closes_connections[oracle-failure] ______
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330bdc0>
+___ test_pool_init_failure_or_cancel_closes_connections[oracle-cancellation] ___
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330af80>
+____ test_pool_init_failure_or_cancel_closes_connections[sqlserver-failure] ____
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330bdc0>
+_ test_pool_init_failure_or_cancel_closes_connections[sqlserver-cancellation] __
+tests/kes/pool/test_pool.py:228: in test_pool_init_failure_or_cancel_closes_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/pool/test_pool.py:185: in scenario
+    initialization = asyncio.create_task(asynckb.create_pool(
+/usr/lib/python3.10/asyncio/tasks.py:337: in create_task
+    task = loop.create_task(coro)
+/usr/lib/python3.10/asyncio/base_events.py:438: in create_task
+    task = tasks.Task(coro, loop=self, name=name)
+E   TypeError: a coroutine was expected, got <asynckb.pool.Pool object at 0x733c8330bac0>
+_________ test_sqlalchemy_url_options_connect_in_all_kes_modes[mysql] __________
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1460: in execute
+    meth = statement._execute_on_connection
+E   AttributeError: 'str' object has no attribute '_execute_on_connection'
+
+The above exception was the direct cause of the following exception:
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:222: in test_sqlalchemy_url_options_connect_in_all_kes_modes
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:214: in scenario
+    assert await connection.scalar(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:702: in scalar
+    result = await self.execute(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:658: in execute
+    result = await greenlet_spawn(
+.venv/lib/python3.10/site-packages/sqlalchemy/util/_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1462: in execute
+    raise exc.ObjectNotExecutableError(statement) from err
+E   sqlalchemy.exc.ObjectNotExecutableError: Not an executable object: 'SELECT 1'
+_________ test_sqlalchemy_url_options_connect_in_all_kes_modes[oracle] _________
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1460: in execute
+    meth = statement._execute_on_connection
+E   AttributeError: 'str' object has no attribute '_execute_on_connection'
+
+The above exception was the direct cause of the following exception:
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:222: in test_sqlalchemy_url_options_connect_in_all_kes_modes
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:214: in scenario
+    assert await connection.scalar(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:702: in scalar
+    result = await self.execute(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:658: in execute
+    result = await greenlet_spawn(
+.venv/lib/python3.10/site-packages/sqlalchemy/util/_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1462: in execute
+    raise exc.ObjectNotExecutableError(statement) from err
+E   sqlalchemy.exc.ObjectNotExecutableError: Not an executable object: 'SELECT 1 FROM dual'
+_______ test_sqlalchemy_url_options_connect_in_all_kes_modes[sqlserver] ________
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1460: in execute
+    meth = statement._execute_on_connection
+E   AttributeError: 'str' object has no attribute '_execute_on_connection'
+
+The above exception was the direct cause of the following exception:
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:222: in test_sqlalchemy_url_options_connect_in_all_kes_modes
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:214: in scenario
+    assert await connection.scalar(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:702: in scalar
+    result = await self.execute(
+.venv/lib/python3.10/site-packages/sqlalchemy/ext/asyncio/engine.py:658: in execute
+    result = await greenlet_spawn(
+.venv/lib/python3.10/site-packages/sqlalchemy/util/_concurrency_py3k.py:190: in greenlet_spawn
+    result = context.switch(*args, **kwargs)
+.venv/lib/python3.10/site-packages/sqlalchemy/engine/base.py:1462: in execute
+    raise exc.ObjectNotExecutableError(statement) from err
+E   sqlalchemy.exc.ObjectNotExecutableError: Not an executable object: 'SELECT 1'
+____ test_sqlalchemy_pool_pre_ping_replaces_terminated_connections[oracle] _____
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:381: in test_sqlalchemy_pool_pre_ping_replaces_terminated_connections
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:330: in scenario
+    assert value == datetime.date(2026, 1, 2)
+E   AssertionError
+___ test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[mysql] ____
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:464: in test_sqlalchemy_deallocate_all_invalidates_both_statement_caches
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:418: in scenario
+    assert old_statements
+E   AssertionError
+___ test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[oracle] ___
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:464: in test_sqlalchemy_deallocate_all_invalidates_both_statement_caches
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:418: in scenario
+    assert old_statements
+E   AssertionError
+_ test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[sqlserver] __
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:464: in test_sqlalchemy_deallocate_all_invalidates_both_statement_caches
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py:418: in scenario
+    assert old_statements
+E   AssertionError
+___ test_sqlserver_native_scalar_types_round_trip_and_reset[TEXT-large text] ___
+tests/kes/types_and_codecs/test_types_and_codecs.py:1626: in test_sqlserver_native_scalar_types_round_trip_and_reset
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/types_and_codecs/test_types_and_codecs.py:1608: in scenario
+    await connection.set_type_codec(
+asynckb/connection.py:1660: in set_type_codec
+    raise exceptions.UnsupportedClientFeatureError(
+E   asynckb.exceptions._base.UnsupportedClientFeatureError: custom codecs on domain types are not supported
+E   DETAIL:  PostgreSQL does not distinguish domains from their base types in query results at the protocol level.
+E   HINT:  Set the codec on the base type.
+_ test_sqlserver_native_scalar_types_round_trip_and_reset[NTEXT-\u4e2d\u6587\u7c7b\u578b\u6d4b\u8bd5] _
+tests/kes/types_and_codecs/test_types_and_codecs.py:1626: in test_sqlserver_native_scalar_types_round_trip_and_reset
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/types_and_codecs/test_types_and_codecs.py:1608: in scenario
+    await connection.set_type_codec(
+asynckb/connection.py:1660: in set_type_codec
+    raise exceptions.UnsupportedClientFeatureError(
+E   asynckb.exceptions._base.UnsupportedClientFeatureError: custom codecs on domain types are not supported
+E   DETAIL:  PostgreSQL does not distinguish domains from their base types in query results at the protocol level.
+E   HINT:  Set the codec on the base type.
+_ test_sqlserver_native_scalar_types_round_trip_and_reset[SYSNAME-object_name] _
+tests/kes/types_and_codecs/test_types_and_codecs.py:1626: in test_sqlserver_native_scalar_types_round_trip_and_reset
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/types_and_codecs/test_types_and_codecs.py:1608: in scenario
+    await connection.set_type_codec(
+asynckb/connection.py:1660: in set_type_codec
+    raise exceptions.UnsupportedClientFeatureError(
+E   asynckb.exceptions._base.UnsupportedClientFeatureError: custom codecs on domain types are not supported
+E   DETAIL:  PostgreSQL does not distinguish domains from their base types in query results at the protocol level.
+E   HINT:  Set the codec on the base type.
+_ test_sqlserver_native_scalar_types_round_trip_and_reset[XML-<root>value</root>] _
+tests/kes/types_and_codecs/test_types_and_codecs.py:1626: in test_sqlserver_native_scalar_types_round_trip_and_reset
+    asyncio.run(scenario())
+/usr/lib/python3.10/asyncio/runners.py:44: in run
+    return loop.run_until_complete(main)
+/usr/lib/python3.10/asyncio/base_events.py:649: in run_until_complete
+    return future.result()
+tests/kes/types_and_codecs/test_types_and_codecs.py:1608: in scenario
+    await connection.set_type_codec(
+asynckb/connection.py:1644: in set_type_codec
+    raise exceptions.UnsupportedClientFeatureError(
+E   asynckb.exceptions._base.UnsupportedClientFeatureError: only tuple-format codecs can be used on composite types
+E   HINT:  Use `set_type_codec(..., format='tuple')` and pass/interpret data as a Python tuple.  See an example at https://magicstack.github.io/asynckb/current/usage.html#example-decoding-complex-types
+=========================== short test summary info ============================
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[mysql-failure]
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[mysql-cancellation]
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[oracle-failure]
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[oracle-cancellation]
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[sqlserver-failure]
+FAILED tests/kes/pool/test_pool.py::test_pool_init_failure_or_cancel_closes_connections[sqlserver-cancellation]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_url_options_connect_in_all_kes_modes[mysql]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_url_options_connect_in_all_kes_modes[oracle]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_url_options_connect_in_all_kes_modes[sqlserver]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_pool_pre_ping_replaces_terminated_connections[oracle]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[mysql]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[oracle]
+FAILED tests/kes/sqlalchemy_dialect/test_sqlalchemy_dialect.py::test_sqlalchemy_deallocate_all_invalidates_both_statement_caches[sqlserver]
+FAILED tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_native_scalar_types_round_trip_and_reset[TEXT-large text]
+FAILED tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_native_scalar_types_round_trip_and_reset[NTEXT-\u4e2d\u6587\u7c7b\u578b\u6d4b\u8bd5]
+FAILED tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_native_scalar_types_round_trip_and_reset[SYSNAME-object_name]
+FAILED tests/kes/types_and_codecs/test_types_and_codecs.py::test_sqlserver_native_scalar_types_round_trip_and_reset[XML-<root>value</root>]
+17 failed, 668 passed in 70.15s (0:01:10)

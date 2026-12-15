@@ -1139,6 +1139,9 @@ asynckb 在认证后执行 ``SHOW DATABASE_MODE``，SQLAlchemy 方言通过
 ``max_cached_statement_lifetime``、``max_cacheable_statement_size`` 和
 ``direct_tls``。
 
+Engine 的方言对象类型保持固定，首次连接确定兼容模式后，后续物理连接和池内取出的
+连接都校验模式一致性。模式不符时关闭或失效该连接并报错。
+
 .. code-block:: text
 
    kingbase+asynckb://user:password@host:54321/database?sslmode=disable&prepared_statement_cache_size=0&command_timeout=5
@@ -1168,6 +1171,15 @@ MySQL、Oracle 或 SQL Server 兼容语法。
   RETURNING。KES Oracle 返回 RETURNING 行时不使用 Oracle ``INTO`` 子句。
 * SQL Server 方言支持 identity、流式结果、DML RETURNING、嵌套事务和注释。
   当前验证服务器不支持 computed column 语法，因此方言不宣传该能力。
+
+显式指定的 Oracle ``Table.schema`` 会保留在生成的 SQL 中，包括 DDL 和增删改查。
+三模式的 ``Numeric(asdecimal=True)`` 直接传递和接收 ``Decimal``，不会先转换成
+``float``。MySQL TIME 沿用驱动解码后的 ``time`` 或 ``timedelta``；SQL Server
+原生 UUID 沿用驱动的 UUID 对象，``as_uuid=False`` 时返回字符串。
+
+``fetch()``、``fetchrow()``、``fetchval()`` 和返回行的批量接口只处理单个结果集。
+一次调用产生多结果集时抛出 ``UnsupportedClientFeatureError``，不将不同业务查询的行
+合并返回；空结果集也参与检查。调用方可分别执行查询。驱动没有提供 ``nextset()``。
 
 SQLAlchemy 的连接池与 asynckb 原生 Pool 是两套池。使用 AsyncEngine 时应配置
 SQLAlchemy 池参数，不要在其下再套一层 asynckb Pool。服务启动时创建一个全局

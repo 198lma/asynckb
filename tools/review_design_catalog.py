@@ -83,7 +83,9 @@ def extract_designs(manifest):
             "参数绑定接口与缓存复用",
             "三模式原生占位符；算术表达式；带参数双 SELECT",
             "实际连接数据库执行，并在错误后执行 SELECT 987。",
-            "表达式输入 41 返回 42；SQL Server 双 SELECT 返回 [(7,),(9,)]；MySQL／Oracle 拒绝该带参数批次，SQLSTATE 42601；后续查询正常。",
+            "表达式输入 41 返回 42；SQL Server 双 SELECT 抛 "
+            "UnsupportedClientFeatureError；MySQL／Oracle 拒绝该带参数批次，"
+            "SQLSTATE 42601；后续查询正常。",
         ),
     }
     for identifier, values in additions.items():
@@ -400,7 +402,7 @@ def refine(designs, manifest):
                     "SELECT CAST(参数1 AS INT); SELECT CAST(参数2 AS INT)；args=(7,9)",
                     "通过 fetch 实际执行，随后执行 SELECT 987。",
                     (
-                        "返回 [(7,),(9,)]；后续查询返回 987。"
+                        "抛 UnsupportedClientFeatureError，不合并两个结果集；后续查询返回 987。"
                         if mode == "sqlserver"
                         else "抛 PostgresSyntaxError，SQLSTATE 42601；后续查询返回 987。"
                     ),
@@ -504,11 +506,11 @@ def refine(designs, manifest):
                 scenes.append(
                     scene(
                         "OUT 与两组查询同时返回",
-                        "CALL proc($1,$2,$3)；(2,5,None)；缓存 0／100",
-                        "显式 in、inout、out；首次调用 stmt.fetch。",
-                        "当前 ProtocolError：实际 "
-                        + ("3" if sqlserver else "2")
-                        + " 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证。",
+                        "IN／INOUT／OUT；首次输入 2、5、NULL；"
+                        "重复输入 3、10、NULL 和 1、NULL、NULL；缓存 0／100",
+                        "显式声明参数方向，首次、重复及 NULL 输入分别执行；每次异常后查询常量 987。",
+                        "每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；"
+                        "随后查询返回 987，连接可继续使用。该组合不作为支持能力。",
                         mode,
                     )
                 )
@@ -539,7 +541,7 @@ def refine(designs, manifest):
                 (
                     "返回命令状态 SELECT 1，不返回行。"
                     if api == "execute"
-                    else "返回 [(1,),(2,)]，不保留分组。"
+                    else "抛 UnsupportedClientFeatureError，不返回跨结果集合并行。"
                 )
                 + "后续查询返回 987。",
                 "sqlserver",
@@ -695,8 +697,8 @@ def refine(designs, manifest):
             scene(
                 sql_type + " 默认/NULL/重置",
                 f"CAST($1 AS {sql_type})；输入 {value}",
-                "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-                "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+                "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+                "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
                 "sqlserver",
             )
             for sql_type, value in [
@@ -714,12 +716,181 @@ def refine(designs, manifest):
             ]
         ],
     )
+
+    for item in designs["KB-SA-009"]["scenarios"]:
+        if "重建连接 PID 改变" in item["name"]:
+            item["name"] = "连接探活重建与多主机回退"
+            item["expected"] = (
+                "重建连接 PID 改变；不可达首地址回退到有效地址；驱动与 Engine 模式一致；"
+                "Oracle DATE 返回 datetime，其余模式返回 date。"
+            )
+        elif item["name"] == "连接探活重建与多主机回退":
+            item["expected"] = (
+                "重建连接 PID 改变；不可达首地址回退到有效地址；驱动与 Engine 模式一致；"
+                "Oracle DATE 返回 datetime，其余模式返回 date。"
+            )
+
+    review_file = "tests/review/test_review_regressions.py::"
+    related = {
+        "KB-POOL-007": ["test_pool_wrong_live_connection_type_is_closed_on_server"],
+        "KB-EXEC-028": ["test_routine_result_set_boundaries"],
+        "KB-EXEC-052": ["test_routine_result_set_boundaries"],
+        "KB-EXEC-057": ["test_routine_result_set_boundaries"],
+        "KB-EXEC-034": ["test_batch_execution_interruptions_preserve_rows",
+                        "test_batch_finalize_timeout_rolls_back_written_rows",
+                        "test_batch_recovery_timeout_terminates_without_masking_error"],
+        "KB-EXEC-042": ["test_transaction_start_failure_recovers_on_live_connection"],
+        "KB-SA-009": ["test_engine_keeps_dialect_identity_and_rejects_mode_changes"],
+        "KB-SA-013": ["test_sqlalchemy_high_precision_numeric_round_trip",
+                      "test_sqlalchemy_native_time_and_uuid_round_trip"],
+        "KB-SA-014": ["test_sqlalchemy_high_precision_numeric_round_trip",
+                      "test_sqlalchemy_sqlserver_bit_and_uuid_bind_result_types"],
+        "KB-SA-015": ["test_sqlalchemy_high_precision_numeric_round_trip",
+                      "test_oracle_reflected_default_preserves_double_colon_literal"],
+    }
+    for identifier, functions in related.items():
+        designs[identifier]["additional_sources"] = [review_file + f for f in functions]
+
+    put("KB-SA-004", [
+        scene("连接超时生效", "URL 设置连接超时 0.1 秒；握手服务不响应",
+              "通过 SQLAlchemy 建立连接，核对超时及服务端收到连接。",
+              "抛 TimeoutError，不建立可用数据库连接。"),
+        scene("命令超时与恢复", "URL 设置命令超时 0.1 秒；执行 1 秒等待",
+              "执行等待查询，捕获超时并回滚，再执行基础查询。",
+              "抛 TimeoutError；回滚后查询返回 1。"),
+        scene("缓存容量与有效期生效", "驱动缓存容量 2；有效期 0.2 秒；三条不同查询",
+              "依次执行查询，再等待超过有效期。",
+              "缓存只保留两条，首条被淘汰；有效期结束后缓存清空。"),
+    ])
+    put("KB-SA-010", [
+        scene("带注释释放双层缓存", "两层均已缓存查询；释放命令后带行注释",
+              "执行释放后直接重执行原查询，检查对象身份和关闭状态。",
+              "驱动旧语句关闭，SQLAlchemy 缓存清空；重执行使用新语句且结果正确。"),
+        scene("扩展协议拒绝释放与查询批次", "SQLAlchemy 同时提交释放命令和查询",
+              "捕获准备阶段错误，核对旧缓存仍有效；回滚后重执行原查询。",
+              "抛 ProgrammingError，释放命令未执行；两层缓存不误清理，后续查询正确。"),
+    ])
+    for identifier, mode in (("KB-EXEC-028", "oracle"),
+                             ("KB-EXEC-052", "sqlserver"),
+                             ("KB-EXEC-057", "mysql")):
+        original = [s for s in designs[identifier]["scenarios"]
+                    if s["name"] not in {"首结果集为空", "中间结果集为空",
+                                          "末结果集为空", "全部结果集为空",
+                                          "结果集列数不同", "结果集类型不同"}]
+        boundaries = [
+            ("首结果集为空", "空集、非空集"),
+            ("中间结果集为空", "订单行、空集、金额行"),
+            ("末结果集为空", "非空集、空集"),
+            ("全部结果集为空", "空集、空集"),
+            ("结果集列数不同", "一列结果、两列结果"),
+            ("结果集类型不同", "整数和文本、整数和 Decimal"),
+        ]
+        put(identifier, original + [
+            scene(name, MODE_NAMES[mode] + " 过程内依次返回" + inputs,
+                  "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+                  "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+                  mode)
+            for name, inputs in boundaries
+        ])
+    extra_scenes = {
+        "KB-POOL-007": [scene(
+            "错误连接类型的客户端与服务端清理", "回调先返回错误 Connection 子类，再返回正确子类",
+            "获取连接，观察错误连接和服务端 PID，再次获取连接。",
+            "首次抛 InterfaceError，错误连接关闭且会话消失；再次连接查询正常。")],
+        "KB-EXEC-034": [scene(
+            "批量执行中超时与取消", "SQL Server；三种批量 API；事务内外；已写入数据后等待",
+            "触发超时或取消，查询表数据、事务状态，再提交外层事务。",
+            "保留原异常，失败批次不留数据；外层原数据保留，连接可复用。", "sqlserver"),
+            scene("事务收尾与恢复超时", "SQL Server；提交或释放保存点前超时；恢复阶段超时",
+                  "核对数据回滚及异常身份，恢复失败时检查连接终止。",
+                  "收尾超时撤销失败批次；恢复超时关闭连接，不覆盖原超时或取消异常。", "sqlserver")],
+        "KB-EXEC-042": [scene(
+            "事务启动失败后的状态恢复", "服务端拒绝 BEGIN 命令",
+            "检查内部事务引用清空，再分别执行提交和回滚。",
+            "启动失败不遗留事务状态；后续提交的数据保留，回滚的数据撤销。")],
+        "KB-SA-009": [scene(
+            "引擎重连模式一致性", "同一 Engine 先后连接不同兼容模式实例",
+            "核对方言类身份；第二条连接必须拒绝并关闭，原连接继续查询。",
+            "Engine 方言类不变；异模式连接拒绝且关闭，原连接查询正常。")],
+    }
+    for identifier, scenes in extra_scenes.items():
+        names = {s['name'] for s in scenes}
+        put(identifier, [s for s in designs[identifier]['scenarios']
+                         if s['name'] not in names] + scenes)
+    for identifier, mode in (("KB-SA-013", "mysql"), ("KB-SA-014", "sqlserver"),
+                             ("KB-SA-015", "oracle")):
+        precision = scene(
+            "Decimal 精度及双向交叉读写",
+            "NUMERIC(18,2)、(20,4)、(20,18)、(38,18)；包含大整数、小数尾数及负值",
+            "执行单条插入、更新和批量插入；原生驱动与 SQLAlchemy 双向读写并反射列类型。",
+            "所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换。", mode)
+        more = [precision]
+        if mode == 'mysql':
+            more.append(scene("TIME 双向交叉读写", "普通时间、零值、超过 24 小时、负时间、微秒及 NULL",
+                              "SQLAlchemy 写入原生读取，再反向写入和读取。",
+                              "时间值、正负号、时长和 Python 类型一致，不重复转换。", mode))
+        elif mode == 'sqlserver':
+            more.append(scene("BIT 与 UUID 双向交叉读写", "True、False 及 UUID 对象",
+                              "经 SQLAlchemy 与原生驱动分别绑定并互读。",
+                              "BIT 返回 bool，标识符返回 UUID；布尔值不转成 int，UUID 不重复解码。", mode))
+        else:
+            more.append(scene("默认值及约束表达式完整性", "含双冒号的字符串默认值、函数表达式和检查约束",
+                              "反射列与约束，并实际插入默认值数据。",
+                              "字面量与表达式未截断，默认值及约束的实际行为正确。", mode))
+        names = {s['name'] for s in more}
+        put(identifier, [s for s in designs[identifier]['scenarios']
+                         if s['name'] not in names] + more)
+
+    # Keep one design scene for one concrete setup.  Several older entries
+    # split the checks from the same execution into separate rows (for
+    # example, value, Python type and connection recovery).  That duplicated
+    # the plan without adding another input or operation.  Combine those
+    # checks into one Rust-style "验证条件" while retaining every distinct
+    # expectation.  The mode is part of the key so MySQL, Oracle and SQL
+    # Server semantics are never merged accidentally.
+    for design in designs.values():
+        grouped = {}
+        order = []
+        for item in design.get("scenarios", []):
+            key = (item["input"], item["action"], item.get("mode", "common"))
+            if key not in grouped:
+                grouped[key] = {
+                    "name": [],
+                    "expected": [],
+                    "input": item["input"],
+                    "action": item["action"],
+                    "mode": item.get("mode", "common"),
+                }
+                order.append(key)
+            current = grouped[key]
+            if item["name"] not in current["name"]:
+                current["name"].append(item["name"])
+            expected = item["expected"].rstrip("。")
+            if expected not in current["expected"]:
+                current["expected"].append(expected)
+        compact = []
+        for key in order:
+            item = grouped[key]
+            compact.append(scene(
+                "；".join(item["name"]),
+                item["input"],
+                item["action"],
+                "；".join(item["expected"]) + "。",
+                item["mode"],
+            ))
+        design["scenarios"] = compact
+        design["expected_result"] = "；".join(
+            item["expected"].rstrip("。").replace("；", "；")
+            for item in compact
+        )
     return designs
 
 
 def main():
     manifest = json.loads((ROOT / "tests/kes/case_manifest.json").read_text())
-    designs = refine(extract_designs(manifest), manifest)
+    path = DOCS / "TEST_DESIGNS.json"
+    designs = refine(json.loads(path.read_text()) if path.exists()
+                     else extract_designs(manifest), manifest)
     (DOCS / "TEST_DESIGNS.json").write_text(
         json.dumps(designs, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

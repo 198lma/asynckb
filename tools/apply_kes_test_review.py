@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import xml.etree.ElementTree as ET
 
 from docx import Document
 from docx.shared import Inches
@@ -18,13 +19,75 @@ from tools.sync_kes_test_docs import insert_before, set_text
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs/kes-testing"
-EVIDENCE = ROOT / "docs/_static/kes-testing/regression-20261213"
-DATE = "2026-12-13"
+EVIDENCE = ROOT / "docs/_static/kes-testing/review-20261215"
+DATE = "2026-12-15"
 ID = re.compile(r"KB-[A-Z]+-\d{3}")
+
+
+def performance_summary():
+    path = EVIDENCE / "performance.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    if "finished_utc" not in data:
+        return None
+    if len(data["modes"]) != 3 or not all(m["passed"] for m in data["modes"]):
+        raise ValueError("performance run did not pass all three modes")
+    phases = [p for m in data["modes"] for p in m["phases"]]
+    completed = sum(p["completed"] for p in phases)
+    errors = sum(p["errors"] for p in phases)
+    return (
+        f"{DATE} 三模式共 {len(phases)} 组完成，{completed:,} 次操作、{errors} 错误。"
+        "每组常规 10 秒、持续负载 120 秒，池上限 8、最多 32 任务。"
+        "逐行核对提交数据的主键、文本和 Decimal，无错写或回滚残留；"
+        "池恢复、会话和测试表清理检查通过。原始数据见 "
+        f"{EVIDENCE.relative_to(ROOT)}/performance.json。"
+    )
+
+
+def _write_current_results():
+    """Normalize the current JUnit batches for the active KB manifest."""
+    rows = []
+    for filename in ("overall-check.xml", "overall-isolated.xml"):
+        report = ET.parse(EVIDENCE / filename).getroot()
+        for testcase in report.iter("testcase"):
+            properties = {
+                p.get("name"): p.get("value")
+                for p in testcase.findall("./properties/property")
+            }
+            if "case_id" not in properties:
+                continue
+            source = properties["case_source"]
+            nodeid = source.rsplit("::", 1)[0] + "::" + testcase.get("name")
+            outcome = "passed"
+            detail = ""
+            for tag in ("error", "failure", "skipped"):
+                element = testcase.find(tag)
+                if element is not None:
+                    outcome = {"error": "error", "failure": "failed",
+                               "skipped": "skipped"}[tag]
+                    detail = element.get("message", "")
+                    break
+            rows.append({
+                "nodeid": nodeid,
+                "case_id": properties["case_id"],
+                "outcome": outcome,
+                "detail": detail,
+                "seconds": float(testcase.get("time", "0")),
+            })
+    rows.sort(key=lambda row: row["nodeid"])
+    if len(rows) != len({row["nodeid"] for row in rows}):
+        raise ValueError("duplicate current JUnit node IDs")
+    (EVIDENCE / "parameterized-results.json").write_text(
+        json.dumps(rows, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return rows
 
 
 def collect_evidence():
     # Execution evidence is immutable. Scope edits only select existing rows.
+    rows = _write_current_results()
     xmind.EVIDENCE = EVIDENCE
     cases = xmind.load_results()
     xmind.load_designs(cases)
@@ -43,7 +106,7 @@ def collect_evidence():
         "source_sha256": digest.hexdigest(),
         "scope_date": DATE,
         "evidence": str(EVIDENCE.relative_to(ROOT)),
-        "note": "2026-12-13 修正 Oracle 参数名大小写并迁移方言目录后，实际重跑三模式功能、现有实例认证及隔离认证。",
+        "note": DATE + " 实际重跑三模式功能、现有实例认证、隔离认证及评审专项。",
         "hash_scope": "sorted tests/kes/**/*.py: relative path + NUL + file bytes",
         "modules": {
             code: {
@@ -62,6 +125,16 @@ def collect_evidence():
             }
             for code in xmind.MODULES
         },
+    }
+    review_nodes = [
+        c for c in ET.parse(EVIDENCE / "overall-check.xml").iter("testcase")
+        if c.get("classname", "").startswith("tests.review.")
+    ]
+    summary["review"] = {
+        "nodes": len(review_nodes),
+        "passed": sum(not any(c.find(tag) is not None
+                              for tag in ("error", "failure", "skipped"))
+                      for c in review_nodes),
     }
     (DOCS / "CURRENT_SCOPE_RESULTS.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
@@ -91,7 +164,7 @@ def backup():
 def body_paragraph(doc):
     # Some imported templates use an undefined Title style that python-docx
     # resolves to Normal. Never clone the cover as the body prototype.
-    for prefix in ("配置值／输入：", "测试场景：", "复用原异步驱动接口"):
+    for prefix in ("验证条件：", "配置值／输入：", "测试场景：", "复用原异步驱动接口"):
         found = next(
             (p for p in doc.paragraphs if p.text.startswith(prefix)), None
         )
@@ -236,14 +309,10 @@ def sync_plan(cases, summary, native):
         set_text(p, case["id"] + "  " + case["title"])
         for previous in old:
             previous._p.getparent().remove(previous._p)
-        values = [
-            "验证性质：" + case["kind"],
-            "需求映射：" + case["category"],
-            "用例包：" + Path(case["nodeid"].split("::")[0]).name,
-            "配置值／输入：" + case["input"],
-            "触发：" + case["action"],
-            "预期结果：" + case["expected_result"],
-        ]
+        packages = [Path(case["nodeid"].split("::")[0]).name]
+        packages += [Path(p.split("::")[0]).name
+                     for p in case.get("additional_sources", [])]
+        values = ["用例包：" + "、".join(dict.fromkeys(packages))]
         for index, s in enumerate(case["scenarios"], 1):
             mode = {
                 "mysql": "MySQL",
@@ -254,19 +323,11 @@ def sync_plan(cases, summary, native):
             label = f"［{mode}］" if mode else ""
             values.extend(
                 [
-                    f"测试场景 {index:02d}{label}：{s['name']}",
-                    "场景输入：" + s["input"],
-                    "场景操作：" + s["action"],
-                    "场景预期：" + s["expected"],
+                    f"验证：{label}{s['name'].split('；', 1)[0]}",
+                    "验证条件：" + "；".join(
+                        (s["input"], s["action"], s["expected"])),
                 ]
             )
-        values += [
-            "实测结果：" + DATE + "；" + xmind.node_outcome(case) + "。",
-            "源码追溯："
-            + case["nodeid"].split("::")[0]
-            + f":{case['line']}::"
-            + case["nodeid"].split("::")[1],
-        ]
         anchor = p._p
         for text in values:
             element = deepcopy(body._p)
@@ -297,21 +358,41 @@ def sync_plan(cases, summary, native):
                 "需求映射",
                 "用例包",
                 "实测结果",
+                "验证：",
+                "验证条件：",
             )
         ):
-            text = (
-                p.text.replace("160 个", "163 个")
-                .replace("669", "696")
-                .replace("663", "690").replace("684", "690")
-                .replace("615", "642").replace("636", "642")
-            )
-            text = text.replace("regression-20261119", "regression-20261213")
+            text = p.text
             if text.startswith("两批完整合并："):
                 text = (
                     f"两批完整合并：{summary['outcomes'].get('passed', 0)} 通过、"
                     f"{summary['outcomes'].get('xfailed', 0)} 预期失败、0 跳过、0 失败，"
                     f"共 {summary['nodes']} 项，对应 {summary['points']} 个活跃测试点。"
                     "本轮按现行清单实际执行两批回归。"
+                )
+            if "OUT／INOUT 与多组查询结果同时返回" in text:
+                text = (
+                    "OUT／INOUT 与多组查询结果同时返回：三模式、缓存 0／100 共 6 项限制验证通过。"
+                    "首次、重复及 NULL 输入均明确抛出 UnsupportedClientFeatureError，"
+                    "错误后连接可继续使用；该组合不列为支持能力。"
+                )
+            if text.startswith("多结果集分组："):
+                text = (
+                    "多结果集分组：fetch、fetchrow、fetchval 及预编译行接口遇到多个"
+                    "结果集时明确抛出 UnsupportedClientFeatureError，不合并业务行，"
+                    "不保留结果集分组和空结果集边界；未提供 nextset()。"
+                )
+            if text.startswith("本轮实际执行记录"):
+                text = (
+                    f"本轮实际执行记录（{DATE}）：{summary['points']} 个测试点、"
+                    f"{summary['design_scenes']} 个设计场景，"
+                    f"对应 {summary['nodes']} 个执行节点，"
+                    f"{summary['outcomes'].get('passed', 0)} 项通过；评审专项另行统计。"
+                )
+            if text.startswith("本轮无跳过项。"):
+                text = (
+                    "本轮无跳过项。OUT／INOUT 与多结果集组合的 6 项测试均通过限制断言，"
+                    "不表示支持该组合。编号追溯与文档同步检查不计入功能节点。"
                 )
             set_text(p, text)
     for paragraph in doc.paragraphs:
@@ -335,14 +416,24 @@ def sync_plan(cases, summary, native):
                     paragraph._p.getparent().remove(paragraph._p)
     for paragraph in doc.paragraphs:
         text = paragraph.text
-        if text.startswith("完整回归分为"):
+        if text.startswith("实测结果：") and "三模式共 21 组" in text:
+            performance = performance_summary()
+            if performance:
+                text = "实测结果：" + performance
+        if text.startswith(("完整回归分为", "回归分为现有实例功能")):
             text = f"回归分为现有实例功能及密码认证、隔离外部认证及 MAC 两批。前者启用 --kes-auth-configure-server 并排除隔离认证文件；后者通过 run_isolated 执行。现行清单对应 {summary['nodes']} 项，本轮没有跳过项。"
         elif text.startswith("构建还需要"):
             text = f"构建还需要本项目声明的构建依赖、C 编译器和 Python 开发头文件。现行清单收集 {summary['nodes']} 个节点；增删测试时同步清单、方案及 XMind。"
-        elif text.startswith("现有实例完整功能及密码认证回归："):
-            text = "历史完整执行记录：现有实例 642 项通过、6 项预期失败，隔离认证 48 项通过；原始 696 项记录保留，现行方案结果按活动清单筛选。"
-        elif text.startswith("test-cases.json："):
-            text = f"本轮 test-cases.json 与 parameterized-results.json 保存实际执行记录；现行 {summary['points']} 点、{summary['nodes']} 项统计见 CURRENT_SCOPE_RESULTS.json。"
+        elif text.startswith(("现有实例完整功能及密码认证回归：", "完整执行记录：")):
+            text = (
+                f"完整执行记录：{DATE} 三模式功能及认证共 {summary['nodes']} 项，"
+                f"{summary['outcomes'].get('passed', 0)} 项通过；"
+                f"原始 JUnit 和日志位于 {summary['evidence']}。"
+            )
+        elif text.startswith(("test-cases.json：", "本轮 test-cases.json")):
+            text = f"本轮 JUnit 与 parameterized-results.json 保存实际执行记录；现行 {summary['points']} 点、{summary['nodes']} 项统计见 CURRENT_SCOPE_RESULTS.json。"
+        elif text.startswith("证据目录："):
+            text = "证据目录：" + summary["evidence"]
         elif text.startswith("七模块功能分类、中文输入"):
             text = f"Word、XMind、代码清单中的 {summary['points']} 个活动测试点逐项对应。原有删减见 CASE_REDUCTION.json，本次删除的 12 个重复测试及上游对应文件见 CASE_SCOPE_REDUCTION.json。"
         set_text(paragraph, text)
@@ -354,13 +445,17 @@ def sync_plan(cases, summary, native):
                 row.cells[1].text = f"完整 pytest 节点 ID（路径::函数[参数]）；现行清单 {summary['nodes']} 个。"
             elif row.cells[0].text == "分批完整执行":
                 row.cells[1].text = f"现有实例与隔离认证分批执行；现行清单对应 {summary['nodes']} 项，本轮无跳过；只运行普通命令不代表认证专项完成。"
+            elif "ProtocolError" in row.cells[1].text:
+                row.cells[1].text = row.cells[1].text.replace(
+                    "ProtocolError", "UnsupportedClientFeatureError"
+                )
     baseline = doc.tables[2]
     baseline.cell(4, 1).text = (
         f"tests/kes：15 个测试文件、{summary['points']} 个测试点、{summary['nodes']} 个参数化执行节点；细化为 {summary['design_scenes']} 个设计场景；另有非功能 7 场景、21 组"
     )
     baseline.cell(5, 1).text = summary["source_sha256"]
     baseline.cell(6, 1).text = (
-        "docs/_static/kes-testing/regression-20261208；JUnit、test-cases.json、parameterized-results.json"
+        f"{summary['evidence']}；JUnit、执行日志、parameterized-results.json"
     )
     for row, code in zip(doc.tables[5].rows[1:], xmind.MODULES):
         m = summary["modules"][code]
@@ -396,6 +491,10 @@ def sync_plan(cases, summary, native):
             (
                 "Normal",
                 f"{summary['points']} 个 KB 编号对应 {summary['points']} 个测试函数；{summary['design_scenes']} 个设计场景在第 8 章按共同行为和模式差异列出输入、操作和预期；参数化后共执行 {summary['nodes']} 个节点。KB 编号、设计场景和 pytest 节点分别统计。",
+            ),
+            (
+                "Normal",
+                "组合业务流：在三种兼容模式分别串联连接识别、连接池重建、占位符绑定、专有类型往返、事务提交／回滚及语句缓存释放，逐步核对返回值、Python 类型、事务状态和连接复用；对应 tests/review/test_review_regressions.py。",
             ),
             (
                 "Normal",
@@ -485,7 +584,7 @@ def sync_plan(cases, summary, native):
             [
                 "Linux x86_64",
                 "CPython 3.10.12／默认循环",
-                "七模块三模式功能、隔离认证；非功能沿用 2026-11-19 记录",
+                "七模块三模式功能、隔离认证；性能及短压见独立执行记录",
             ],
             [
                 "Windows x64",
@@ -516,7 +615,7 @@ def sync_plan(cases, summary, native):
         [
             (
                 "Normal",
-                "过程与函数按数据库模式分别设计。以下结果读取只说明已列调用的行为，不新增 callproc()/nextset()，也不等同逐结果集读取。",
+                "过程与函数按数据库模式分别设计。本部分要求场景调研、完整测试及结果说明，不要求专项适配。覆盖简单过程和函数 CALL 的输入、OUT／IN OUT、函数返回内容，过程内多查询及输出参数组合，并分别执行 SQL Server 提供的两个样例。不支持的场景说明实际结果与限制；不以新增 callproc()/nextset() 或分组读取作为验收条件。",
             )
         ],
     )
@@ -529,19 +628,23 @@ def sync_plan(cases, summary, native):
                 "MySQL",
                 "CALL IN/INOUT/OUT、纯 OUT；SELECT/CALL 标量函数",
                 "过程内多 SELECT、嵌套过程、异构查询行及中间空结果",
-                "基础输出正确；查询行合并；不保留空结果集边界；OUT 加两组查询为严格预期失败",
+                "基础输出正确；多结果集及 OUT 加两组查询均由单结果接口明确抛出 "
+                "UnsupportedClientFeatureError，错误后连接可继续使用",
             ],
             [
                 "Oracle",
                 "CALL 自动/显式方向；纯 OUT；匿名块 DML RETURNING INTO；SELECT/CALL 函数",
                 "DBMS_SQL.RETURN_RESULT 多组异构查询；SYS_REFCURSOR 事务内 FETCH",
-                "查询行可读，不保留分组；独立 SQL RETURNING INTO 被实例拒绝；OUT 加两组查询为严格预期失败",
+                "单结果接口明确拒绝多结果集及 OUT 加两组查询，错误后连接可继续使用；"
+                "匿名块 DML 输出正确，独立 SQL RETURNING INTO 被实例拒绝",
             ],
             [
                 "SQL Server",
                 "CALL/EXEC 显式输出；纯 OUT；SELECT 标量函数；CALL 函数限制",
                 "嵌套过程；ZIP 两种双 SELECT；原始 NOCOUNT ON/OFF；多 DML；空结果",
-                "所列查询行和表数据正确；CALL 函数不返回标量；OUT 加两组查询为严格预期失败；原始 NOCOUNT 语法按当前实例的实际结果判定",
+                "单结果接口明确拒绝多结果集及 OUT 加两组查询，错误后连接可继续使用；"
+                "execute 返回命令状态；NOCOUNT 设置和 DML 表数据正确；"
+                "CALL 函数不返回标量",
             ],
         ],
         table_prototype,
@@ -669,18 +772,42 @@ def sync_report(cases, summary, native):
     totals = f"{summary['points']} 个测试点，执行 {summary['nodes']} 项：{counts.get('passed', 0)} 项通过、{counts.get('xfailed', 0)} 项已知限制预期失败、0 项跳过、0 项非预期失败"
     for p in doc.paragraphs:
         text = p.text
+        if re.match(r"下表为 2026-\d{2}-\d{2} 实际回归结果", text):
+            text = (
+                f"下表为 {DATE} 实际回归结果：{summary['points']} 个测试点、"
+                f"{summary['nodes']} 项，{counts.get('passed', 0)} 项通过；"
+                f"评审专项 {summary['review']['passed']} 项另行统计。"
+                "可靠性交叉场景不重复计数。"
+                "性能与短时压力另列 21 组，详见性能章节执行记录。"
+            )
+        if (text.startswith("2026-12-13 修正 Oracle 具名占位符大小写")
+                or re.match(r"2026-\d{2}-\d{2} 修复评审问题后", text)):
+            text = (
+                f"{DATE} 修复评审问题后，按现行方案实际回归 "
+                f"{summary['points']} 个测试点、{summary['nodes']} 项："
+                f"{counts.get('passed', 0)} 项通过、0 项已知限制预期失败、"
+                "0 项跳过、0 项非预期失败。评审专项另有 "
+                f"{summary['review']['passed']} 项通过；原始报告与日志位于 "
+                f"{summary['evidence']}。"
+            )
         if text.startswith("下表按第 3 章需求给出结果"):
             text = f"下表按现行方案范围统计：{summary['points']} 个测试点，对应已有记录 {summary['nodes']} 项，其中 {counts.get('passed', 0)} 项通过；可靠性交叉场景不重复计数。性能与短时压力另列 21 组。"
+        if (text.startswith("已完成三模式 7 场景")
+                or re.match(r"2026-\d{2}-\d{2} 三模式共 21 组", text)):
+            performance = performance_summary()
+            if performance:
+                text = performance + "未设置未经约定的吞吐门槛。"
         if text.startswith("KES PG 模式连接场景在测试方案中单独列出"):
             text = "KES PG 模式连接对应 PG-CONN-001／002，用例包为 tests/kes_pg_mode/test_kes_pg_mode.py；覆盖自动识别、参数查询、连接关闭及显式错误模式的拒绝连接和会话清理。该用例的执行记录独立管理，不计入本报告三模式已有实测统计。"
         if "性能" not in text and "持续" not in text:
             text = (
                 text.replace("2026-11-19", DATE)
-                .replace("669", "696")
-                .replace("663", "690").replace("684", "690")
-                .replace("615", "642").replace("636", "642")
-                .replace("160 个", "163 个")
+                .replace("2026-12-13", DATE)
             )
+        text = text.replace(
+            "通过率以已执行节点为分母，6 项预期失败只计执行，不计通过。",
+            "通过率以已执行节点为分母；本轮活动节点全部通过。",
+        )
         if text.startswith(("本轮共覆盖", "KES 专项回归覆盖")):
             text = (
                 "KES 专项回归覆盖 "
@@ -694,7 +821,7 @@ def sync_report(cases, summary, native):
         ):
             text = "复用原接口和资源生命周期；KES 七模块测试与原生 PostgreSQL 上游回归分开统计。原生 PostgreSQL 回归在同一实例运行原版 asyncpg 和 asynckb 上游测试，两边均为 308 项通过、4 项跳过、0 项失败，643 个 subTest 通过，逐项差异为 0。"
         if text.startswith("现有实例："):
-            text = f"现行方案删除 12 个重复通用测试，保留 {summary['points']} 个测试点；本轮实际执行对应 {summary['nodes']} 项，其中 {counts.get('passed', 0)} 项通过、6 项预期失败。原始历史记录及截图保留原日期，本轮证据位于 docs/_static/kes-testing/regression-20261213。"
+            text = f"现行方案删除 12 个重复通用测试，保留 {summary['points']} 个测试点；本轮实际执行对应 {summary['nodes']} 项，全部通过。原始历史记录及截图保留原日期，本轮证据位于 {summary['evidence']}。"
         if text.startswith("功能模块"):
             code = next(
                 (
@@ -728,8 +855,12 @@ def sync_report(cases, summary, native):
     stats = doc.tables[6]
     stats.cell(9, 4).text = "Linux x86_64；CPython 3.10.12"
     issues = doc.tables[5]
+    issues.rows[1].cells[1].text = (
+        "单结果行接口遇到多组查询结果（含 OUT/IN OUT 组合）时明确抛出 "
+        "UnsupportedClientFeatureError；不支持分组读取和 nextset()，错误后连接可继续使用"
+    )
     issues.rows[1].cells[3].text = (
-        "将输出参数调用与多组查询拆为独立调用；需要独立结果的查询按条执行"
+        "已完成对应场景测试及限制说明，本项目不要求专项适配；使用时将输出参数调用与多组查询拆为独立调用，需要独立结果的查询按条执行"
     )
     anchor = next(p for p in doc.paragraphs if p.text == "界面相关测试")
     prototype = body_paragraph(doc)
@@ -743,14 +874,16 @@ def sync_report(cases, summary, native):
     for filename, caption in (
         (
             "deployment.png",
-            "图 1  Linux 驱动构建部署日志浏览截图。实际 pip wheel 输出，非安装界面模拟。",
+            "图 1  Linux 驱动构建部署日志浏览截图，沿用 regression-20261208 归档图片及实际 pip wheel 输出。",
         ),
         (
             "execution.png",
-            "图 2  三模式回归和隔离认证执行日志浏览截图。原始日志、JUnit 与截图同目录保存。",
+            "图 2  三模式回归和隔离认证历史日志浏览截图，沿用 regression-20261208 归档图片；本轮结果以正文所列 review-20261215 原始 JUnit 为准。",
         ),
     ):
         image = EVIDENCE / filename
+        if not image.exists():
+            image = ROOT / "docs/_static/kes-testing/regression-20261208" / filename
         if image.exists():
             p = insert_before(deploy_anchor, prototype, "")
             p.add_run().add_picture(str(image), width=Inches(6.1))

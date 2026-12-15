@@ -3,22 +3,15 @@
     "category": "SCRAM、MD5、Cleartext、trust 与拒绝规则",
     "input": "SCRAM、MD5、MD5规则＋SCRAM密码、Cleartext＋两种密码存储、trust；适用模式：mysql／oracle／sqlserver",
     "action": "使用对应临时角色连续登录两次并查询。",
-    "expected_result": "两次均登录到指定角色、返回 1；实际挑战序列与 HBA／密码存储组合一致。",
+    "expected_result": "两次均登录到指定角色、返回 1；实际挑战序列与 HBA／密码存储组合一致",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "两次均登录到指定角色、返回 1",
+        "name": "两次均登录到指定角色、返回 1；实际挑战序列与 HBA／密码存储组合一致",
         "input": "SCRAM、MD5、MD5规则＋SCRAM密码、Cleartext＋两种密码存储、trust；适用模式：mysql／oracle／sqlserver",
         "action": "使用对应临时角色连续登录两次并查询。",
-        "expected": "两次均登录到指定角色、返回 1",
-        "mode": "common"
-      },
-      {
-        "name": "实际挑战序列与 HBA／密码存储组合一致",
-        "input": "SCRAM、MD5、MD5规则＋SCRAM密码、Cleartext＋两种密码存储、trust；适用模式：mysql／oracle／sqlserver",
-        "action": "使用对应临时角色连续登录两次并查询。",
-        "expected": "实际挑战序列与 HBA／密码存储组合一致。",
+        "expected": "两次均登录到指定角色、返回 1；实际挑战序列与 HBA／密码存储组合一致。",
         "mode": "common"
       }
     ]
@@ -27,22 +20,15 @@
     "category": "SCRAM、MD5、Cleartext、trust 与拒绝规则",
     "input": "密码认证策略；错误、缺失和空密码；适用模式：mysql／oracle／sqlserver",
     "action": "对每种凭证发起真实连接并观察报文。",
-    "expected_result": "均抛 InvalidPasswordError／28P01；未出现认证成功消息，不能绕过校验。",
+    "expected_result": "均抛 InvalidPasswordError／28P01；未出现认证成功消息，不能绕过校验",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "均抛 InvalidPasswordError／28P01",
+        "name": "均抛 InvalidPasswordError／28P01；未出现认证成功消息，不能绕过校验",
         "input": "密码认证策略；错误、缺失和空密码；适用模式：mysql／oracle／sqlserver",
         "action": "对每种凭证发起真实连接并观察报文。",
-        "expected": "均抛 InvalidPasswordError／28P01",
-        "mode": "common"
-      },
-      {
-        "name": "未出现认证成功消息，不能绕过校验",
-        "input": "密码认证策略；错误、缺失和空密码；适用模式：mysql／oracle／sqlserver",
-        "action": "对每种凭证发起真实连接并观察报文。",
-        "expected": "未出现认证成功消息，不能绕过校验。",
+        "expected": "均抛 InvalidPasswordError／28P01；未出现认证成功消息，不能绕过校验。",
         "mode": "common"
       }
     ]
@@ -51,7 +37,7 @@
     "category": "SCRAM、MD5、Cleartext、trust 与拒绝规则",
     "input": "HBA reject；正确账号密码；适用模式：mysql／oracle／sqlserver",
     "action": "命中 reject 规则后尝试连接。",
-    "expected_result": "抛 InvalidAuthorizationSpecificationError，不建立已认证会话。",
+    "expected_result": "抛 InvalidAuthorizationSpecificationError，不建立已认证会话",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -68,22 +54,15 @@
     "category": "SCRAM、MD5、Cleartext、trust 与拒绝规则",
     "input": "HBA trust；无数据库密码；适用模式：mysql／oracle／sqlserver",
     "action": "观察连接认证交换并执行查询。",
-    "expected_result": "无密码挑战，只有认证成功消息 0；查询返回 1，不宣称验证了密码算法。",
+    "expected_result": "无密码挑战，只有认证成功消息 0；查询返回 1，不宣称验证了密码算法",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "无密码挑战，只有认证成功消息 0",
+        "name": "无密码挑战，只有认证成功消息 0；查询返回 1，不宣称验证了密码算法",
         "input": "HBA trust；无数据库密码；适用模式：mysql／oracle／sqlserver",
         "action": "观察连接认证交换并执行查询。",
-        "expected": "无密码挑战，只有认证成功消息 0",
-        "mode": "common"
-      },
-      {
-        "name": "查询返回 1，不宣称验证了密码算法",
-        "input": "HBA trust；无数据库密码；适用模式：mysql／oracle／sqlserver",
-        "action": "观察连接认证交换并执行查询。",
-        "expected": "查询返回 1，不宣称验证了密码算法。",
+        "expected": "无密码挑战，只有认证成功消息 0；查询返回 1，不宣称验证了密码算法。",
         "mode": "common"
       }
     ]
@@ -92,7 +71,7 @@
     "category": "密码回调、密码文件与池连接认证",
     "input": "各密码策略；同步／异步密码回调；适用模式：mysql／oracle／sqlserver",
     "action": "用回调取得密码并连接。",
-    "expected_result": "每连接仅调用回调一次，握手算法正确，查询返回 1。",
+    "expected_result": "每连接仅调用回调一次，握手算法正确，查询返回 1",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -109,7 +88,7 @@
     "category": "密码回调、密码文件与池连接认证",
     "input": "密码文件；含转义字符及 Unicode 的真实密码；适用模式：mysql／oracle／sqlserver",
     "action": "从 passfile 获取密码后登录。",
-    "expected_result": "密码被正确还原并用于真实认证，查询返回 1，算法符合策略。",
+    "expected_result": "密码被正确还原并用于真实认证，查询返回 1，算法符合策略",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -126,22 +105,15 @@
     "category": "密码回调、密码文件与池连接认证",
     "input": "认证策略；并发池连接及 expire_connections；适用模式：mysql／oracle／sqlserver",
     "action": "同时借出两个连接，过期后再新建连接。",
-    "expected_result": "前两条连接 PID 不同；共三次物理连接分别完成真实认证，查询均正常。",
+    "expected_result": "前两条连接 PID 不同；共三次物理连接分别完成真实认证，查询均正常",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "前两条连接 PID 不同",
+        "name": "前两条连接 PID 不同；共三次物理连接分别完成真实认证，查询均正常",
         "input": "认证策略；并发池连接及 expire_connections；适用模式：mysql／oracle／sqlserver",
         "action": "同时借出两个连接，过期后再新建连接。",
-        "expected": "前两条连接 PID 不同",
-        "mode": "common"
-      },
-      {
-        "name": "共三次物理连接分别完成真实认证，查询均正常",
-        "input": "认证策略；并发池连接及 expire_connections；适用模式：mysql／oracle／sqlserver",
-        "action": "同时借出两个连接，过期后再新建连接。",
-        "expected": "共三次物理连接分别完成真实认证，查询均正常。",
+        "expected": "前两条连接 PID 不同；共三次物理连接分别完成真实认证，查询均正常。",
         "mode": "common"
       }
     ]
@@ -150,7 +122,7 @@
     "category": "SCRAM、MD5、Cleartext、trust 与拒绝规则",
     "input": "SCRAM 服务端签名、nonce、SASL 机制被篡改；适用模式：mysql／oracle／sqlserver",
     "action": "在真实 KES 握手中逐项注入错误。",
-    "expected_result": "伪签名及未知机制抛 InterfaceError，nonce 错误抛规定的 InternalClientError，均不接受伪造服务端认证。",
+    "expected_result": "伪签名及未知机制抛 InterfaceError，nonce 错误抛规定的 InternalClientError，均不接受伪造服务端认证",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -167,22 +139,15 @@
     "category": "证书、peer、LDAP、RADIUS 与 ident",
     "input": "隔离 LDAP／RADIUS 服务；正确与错误密码；适用模式：mysql／oracle／sqlserver",
     "action": "由真实 KES 向临时认证服务转发密码。",
-    "expected_result": "正确密码登录并查询 1，错误密码拒绝；服务收到一次对应请求，认证报文与结果一致。",
+    "expected_result": "正确密码登录并查询 1，错误密码拒绝；服务收到一次对应请求，认证报文与结果一致",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "正确密码登录并查询 1，错误密码拒绝",
+        "name": "正确密码登录并查询 1，错误密码拒绝；服务收到一次对应请求，认证报文与结果一致",
         "input": "隔离 LDAP／RADIUS 服务；正确与错误密码；适用模式：mysql／oracle／sqlserver",
         "action": "由真实 KES 向临时认证服务转发密码。",
-        "expected": "正确密码登录并查询 1，错误密码拒绝",
-        "mode": "common"
-      },
-      {
-        "name": "服务收到一次对应请求，认证报文与结果一致",
-        "input": "隔离 LDAP／RADIUS 服务；正确与错误密码；适用模式：mysql／oracle／sqlserver",
-        "action": "由真实 KES 向临时认证服务转发密码。",
-        "expected": "服务收到一次对应请求，认证报文与结果一致。",
+        "expected": "正确密码登录并查询 1，错误密码拒绝；服务收到一次对应请求，认证报文与结果一致。",
         "mode": "common"
       }
     ]
@@ -191,22 +156,15 @@
     "category": "证书、peer、LDAP、RADIUS 与 ident",
     "input": "临时 CA、合法客户端证书、错误身份及缺证书；适用模式：mysql／oracle／sqlserver",
     "action": "通过 TLS 分别尝试 cert 登录。",
-    "expected_result": "合法证书可登录，连接启用 SSL；错误身份或缺证书抛 InvalidAuthorizationSpecificationError。",
+    "expected_result": "合法证书可登录，连接启用 SSL；错误身份或缺证书抛 InvalidAuthorizationSpecificationError",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "合法证书可登录，连接启用 SSL",
+        "name": "合法证书可登录，连接启用 SSL；错误身份或缺证书抛 InvalidAuthorizationSpecificationError",
         "input": "临时 CA、合法客户端证书、错误身份及缺证书；适用模式：mysql／oracle／sqlserver",
         "action": "通过 TLS 分别尝试 cert 登录。",
-        "expected": "合法证书可登录，连接启用 SSL",
-        "mode": "common"
-      },
-      {
-        "name": "错误身份或缺证书抛 InvalidAuthorizationSpecificationError",
-        "input": "临时 CA、合法客户端证书、错误身份及缺证书；适用模式：mysql／oracle／sqlserver",
-        "action": "通过 TLS 分别尝试 cert 登录。",
-        "expected": "错误身份或缺证书抛 InvalidAuthorizationSpecificationError。",
+        "expected": "合法证书可登录，连接启用 SSL；错误身份或缺证书抛 InvalidAuthorizationSpecificationError。",
         "mode": "common"
       }
     ]
@@ -215,22 +173,15 @@
     "category": "证书、peer、LDAP、RADIUS 与 ident",
     "input": "Unix socket；操作系统同名用户与不匹配用户；适用模式：mysql／oracle／sqlserver",
     "action": "使用 peer 发起连接。",
-    "expected_result": "同名身份登录后的 current_user 正确；不匹配身份拒绝，不依赖密码。",
+    "expected_result": "同名身份登录后的 current_user 正确；不匹配身份拒绝，不依赖密码",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "同名身份登录后的 current_user 正确",
+        "name": "同名身份登录后的 current_user 正确；不匹配身份拒绝，不依赖密码",
         "input": "Unix socket；操作系统同名用户与不匹配用户；适用模式：mysql／oracle／sqlserver",
         "action": "使用 peer 发起连接。",
-        "expected": "同名身份登录后的 current_user 正确",
-        "mode": "common"
-      },
-      {
-        "name": "不匹配身份拒绝，不依赖密码",
-        "input": "Unix socket；操作系统同名用户与不匹配用户；适用模式：mysql／oracle／sqlserver",
-        "action": "使用 peer 发起连接。",
-        "expected": "不匹配身份拒绝，不依赖密码。",
+        "expected": "同名身份登录后的 current_user 正确；不匹配身份拒绝，不依赖密码。",
         "mode": "common"
       }
     ]
@@ -239,29 +190,15 @@
     "category": "证书、peer、LDAP、RADIUS 与 ident",
     "input": "临时 TCP ident 服务；匹配与不匹配身份；适用模式：mysql／oracle／sqlserver",
     "action": "发起连接，让服务返回指定身份。",
-    "expected_result": "匹配身份查询返回 1；不匹配身份拒绝；服务收到一次身份请求。",
+    "expected_result": "匹配身份查询返回 1；不匹配身份拒绝；服务收到一次身份请求",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "匹配身份查询返回 1",
+        "name": "匹配身份查询返回 1；不匹配身份拒绝；服务收到一次身份请求",
         "input": "临时 TCP ident 服务；匹配与不匹配身份；适用模式：mysql／oracle／sqlserver",
         "action": "发起连接，让服务返回指定身份。",
-        "expected": "匹配身份查询返回 1",
-        "mode": "common"
-      },
-      {
-        "name": "不匹配身份拒绝",
-        "input": "临时 TCP ident 服务；匹配与不匹配身份；适用模式：mysql／oracle／sqlserver",
-        "action": "发起连接，让服务返回指定身份。",
-        "expected": "不匹配身份拒绝",
-        "mode": "common"
-      },
-      {
-        "name": "服务收到一次身份请求",
-        "input": "临时 TCP ident 服务；匹配与不匹配身份；适用模式：mysql／oracle／sqlserver",
-        "action": "发起连接，让服务返回指定身份。",
-        "expected": "服务收到一次身份请求。",
+        "expected": "匹配身份查询返回 1；不匹配身份拒绝；服务收到一次身份请求。",
         "mode": "common"
       }
     ]
@@ -270,29 +207,15 @@
     "category": "客户端 MAC 发现、上传与白名单校验",
     "input": "HBA MAC 限制；回环 MAC 00:00:00:00:00:00；匹配／不匹配；适用模式：mysql／oracle／sqlserver",
     "action": "连接时上传实际接口 MAC，并继续密码认证。",
-    "expected_result": "匹配时消息为 19→10→11→12→0且查询成功；不匹配时拒绝；实际上传回环 MAC，不把 MAC 视为独立密码认证算法。",
+    "expected_result": "匹配时消息为 19→10→11→12→0且查询成功；不匹配时拒绝；实际上传回环 MAC，不把 MAC 视为独立密码认证算法",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "匹配时消息为 19→10→11→12→0且查询成功",
+        "name": "匹配时消息为 19→10→11→12→0且查询成功；不匹配时拒绝；实际上传回环 MAC，不把 MAC 视为独立密码认证算法",
         "input": "HBA MAC 限制；回环 MAC 00:00:00:00:00:00；匹配／不匹配；适用模式：mysql／oracle／sqlserver",
         "action": "连接时上传实际接口 MAC，并继续密码认证。",
-        "expected": "匹配时消息为 19→10→11→12→0且查询成功",
-        "mode": "common"
-      },
-      {
-        "name": "不匹配时拒绝",
-        "input": "HBA MAC 限制；回环 MAC 00:00:00:00:00:00；匹配／不匹配；适用模式：mysql／oracle／sqlserver",
-        "action": "连接时上传实际接口 MAC，并继续密码认证。",
-        "expected": "不匹配时拒绝",
-        "mode": "common"
-      },
-      {
-        "name": "实际上传回环 MAC，不把 MAC 视为独立密码认证算法",
-        "input": "HBA MAC 限制；回环 MAC 00:00:00:00:00:00；匹配／不匹配；适用模式：mysql／oracle／sqlserver",
-        "action": "连接时上传实际接口 MAC，并继续密码认证。",
-        "expected": "实际上传回环 MAC，不把 MAC 视为独立密码认证算法。",
+        "expected": "匹配时消息为 19→10→11→12→0且查询成功；不匹配时拒绝；实际上传回环 MAC，不把 MAC 视为独立密码认证算法。",
         "mode": "common"
       }
     ]
@@ -301,7 +224,7 @@
     "category": "客户端 MAC 发现、上传与白名单校验",
     "input": "内核路由选定的实际出站接口",
     "action": "获取接口 MAC 并与 sysfs 比较。",
-    "expected_result": "返回值与实际接口 MAC 一致，不误取回环或其他接口。",
+    "expected_result": "返回值与实际接口 MAC 一致，不误取回环或其他接口",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -318,36 +241,15 @@
     "category": "客户端 MAC 发现、上传与白名单校验",
     "input": "sso 白名单 limited_info；正确 MAC、错误 MAC、错误密码；适用模式：mysql／oracle／sqlserver",
     "action": "添加规则后连接，观察 MAC 及认证交换，再移除规则。",
-    "expected_result": "正确 MAC＋密码放行；错误 MAC 拒绝；正确 MAC 不能绕过错误密码；规则最终删除。",
+    "expected_result": "正确 MAC＋密码放行；错误 MAC 拒绝；正确 MAC 不能绕过错误密码；规则最终删除",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "正确 MAC＋密码放行",
+        "name": "正确 MAC＋密码放行；错误 MAC 拒绝；正确 MAC 不能绕过错误密码；规则最终删除",
         "input": "sso 白名单 limited_info；正确 MAC、错误 MAC、错误密码；适用模式：mysql／oracle／sqlserver",
         "action": "添加规则后连接，观察 MAC 及认证交换，再移除规则。",
-        "expected": "正确 MAC＋密码放行",
-        "mode": "common"
-      },
-      {
-        "name": "错误 MAC 拒绝",
-        "input": "sso 白名单 limited_info；正确 MAC、错误 MAC、错误密码；适用模式：mysql／oracle／sqlserver",
-        "action": "添加规则后连接，观察 MAC 及认证交换，再移除规则。",
-        "expected": "错误 MAC 拒绝",
-        "mode": "common"
-      },
-      {
-        "name": "正确 MAC 不能绕过错误密码",
-        "input": "sso 白名单 limited_info；正确 MAC、错误 MAC、错误密码；适用模式：mysql／oracle／sqlserver",
-        "action": "添加规则后连接，观察 MAC 及认证交换，再移除规则。",
-        "expected": "正确 MAC 不能绕过错误密码",
-        "mode": "common"
-      },
-      {
-        "name": "规则最终删除",
-        "input": "sso 白名单 limited_info；正确 MAC、错误 MAC、错误密码；适用模式：mysql／oracle／sqlserver",
-        "action": "添加规则后连接，观察 MAC 及认证交换，再移除规则。",
-        "expected": "规则最终删除。",
+        "expected": "正确 MAC＋密码放行；错误 MAC 拒绝；正确 MAC 不能绕过错误密码；规则最终删除。",
         "mode": "common"
       }
     ]
@@ -356,7 +258,7 @@
     "category": "模式识别与参数优先级",
     "input": "三模式；不传 kes_mode；适用模式：mysql／oracle／sqlserver",
     "action": "分别建立连接，读取模式并执行基础查询。",
-    "expected_result": "get_kes_mode() 与实际实例模式一致，基础查询返回 1。",
+    "expected_result": "get_kes_mode() 与实际实例模式一致，基础查询返回 1",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -373,7 +275,7 @@
     "category": "模式识别与参数优先级",
     "input": "service file、passfile；target_session_attrs=primary；环境变量连接入口；适用模式：mysql／oracle／sqlserver",
     "action": "分别通过显式配置及环境变量发起连接。",
-    "expected_result": "地址及端口指向目标实例，模式正确，查询返回 1。",
+    "expected_result": "地址及端口指向目标实例，模式正确，查询返回 1",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -445,29 +347,15 @@
     "category": "查询接口、Record 与异步 CRUD",
     "input": "有数据和空结果的预编译查询；游标 prefetch 正常及零值；适用模式：mysql／oracle／sqlserver",
     "action": "调用 fetchrow／fetchval／explain，并在事务内外迭代游标。",
-    "expected_result": "单行和指定列正确；空结果返回 None／[]；游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错。",
+    "expected_result": "单行和指定列正确；空结果返回 None／[]；游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "单行和指定列正确",
+        "name": "单行和指定列正确；空结果返回 None／[]；游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错",
         "input": "有数据和空结果的预编译查询；游标 prefetch 正常及零值；适用模式：mysql／oracle／sqlserver",
         "action": "调用 fetchrow／fetchval／explain，并在事务内外迭代游标。",
-        "expected": "单行和指定列正确",
-        "mode": "common"
-      },
-      {
-        "name": "空结果返回 None／[]",
-        "input": "有数据和空结果的预编译查询；游标 prefetch 正常及零值；适用模式：mysql／oracle／sqlserver",
-        "action": "调用 fetchrow／fetchval／explain，并在事务内外迭代游标。",
-        "expected": "空结果返回 None／[]",
-        "mode": "common"
-      },
-      {
-        "name": "游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错",
-        "input": "有数据和空结果的预编译查询；游标 prefetch 正常及零值；适用模式：mysql／oracle／sqlserver",
-        "action": "调用 fetchrow／fetchval／explain，并在事务内外迭代游标。",
-        "expected": "游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错。",
+        "expected": "单行和指定列正确；空结果返回 None／[]；游标得到 [1,2,3,4,5]，无事务及非法 prefetch 报错。",
         "mode": "common"
       }
     ]
@@ -476,7 +364,7 @@
     "category": "查询接口、Record 与异步 CRUD",
     "input": "正在执行查询的连接；close() 与 terminate()；适用模式：mysql／oracle／sqlserver",
     "action": "分别在活动查询期间优雅关闭或强制终止。",
-    "expected_result": "活动查询按对应路径抛不同的规定异常，最终连接关闭。",
+    "expected_result": "活动查询按对应路径抛不同的规定异常，最终连接关闭",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -493,22 +381,15 @@
     "category": "查询接口、Record 与异步 CRUD",
     "input": "同一连接的活动查询及第二个并发操作；适用模式：mysql／oracle／sqlserver",
     "action": "启动慢查询后再发起查询，随后取消首个任务。",
-    "expected_result": "并发操作抛 InterfaceError；首任务取消后后续查询返回 1。",
+    "expected_result": "并发操作抛 InterfaceError；首任务取消后后续查询返回 1",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "并发操作抛 InterfaceError",
+        "name": "并发操作抛 InterfaceError；首任务取消后后续查询返回 1",
         "input": "同一连接的活动查询及第二个并发操作；适用模式：mysql／oracle／sqlserver",
         "action": "启动慢查询后再发起查询，随后取消首个任务。",
-        "expected": "并发操作抛 InterfaceError",
-        "mode": "common"
-      },
-      {
-        "name": "首任务取消后后续查询返回 1",
-        "input": "同一连接的活动查询及第二个并发操作；适用模式：mysql／oracle／sqlserver",
-        "action": "启动慢查询后再发起查询，随后取消首个任务。",
-        "expected": "首任务取消后后续查询返回 1。",
+        "expected": "并发操作抛 InterfaceError；首任务取消后后续查询返回 1。",
         "mode": "common"
       }
     ]
@@ -517,22 +398,15 @@
     "category": "批量原子性与脚本执行边界",
     "input": "批量 INSERT 含重复主键；适用模式：mysql／oracle／sqlserver",
     "action": "执行 executemany()，检查失败后数据，再执行合法批次。",
-    "expected_result": "抛 UniqueViolationError；失败批次写入为 0，合法批次写入 2 行。",
+    "expected_result": "抛 UniqueViolationError；失败批次写入为 0，合法批次写入 2 行",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "抛 UniqueViolationError",
+        "name": "抛 UniqueViolationError；失败批次写入为 0，合法批次写入 2 行",
         "input": "批量 INSERT 含重复主键；适用模式：mysql／oracle／sqlserver",
         "action": "执行 executemany()，检查失败后数据，再执行合法批次。",
-        "expected": "抛 UniqueViolationError",
-        "mode": "common"
-      },
-      {
-        "name": "失败批次写入为 0，合法批次写入 2 行",
-        "input": "批量 INSERT 含重复主键；适用模式：mysql／oracle／sqlserver",
-        "action": "执行 executemany()，检查失败后数据，再执行合法批次。",
-        "expected": "失败批次写入为 0，合法批次写入 2 行。",
+        "expected": "抛 UniqueViolationError；失败批次写入为 0，合法批次写入 2 行。",
         "mode": "common"
       }
     ]
@@ -541,7 +415,7 @@
     "category": "批量原子性与脚本执行边界",
     "input": "部分产生参数后抛异常的客户端迭代器；适用模式：mysql／oracle／sqlserver",
     "action": "用该迭代器执行 executemany()。",
-    "expected_result": "抛原 RuntimeError，表内记录数为 0，后续查询正常。",
+    "expected_result": "抛原 RuntimeError，表内记录数为 0，后续查询正常",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -558,22 +432,15 @@
     "category": "预编译缓存、命名语句与资源回收",
     "input": "statement_cache_size=0；长度超过缓存上限的 SQL；适用模式：mysql／oracle／sqlserver",
     "action": "对比短 SQL、长 SQL 和禁用缓存的执行。",
-    "expected_result": "结果均正确；短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0。",
+    "expected_result": "结果均正确；短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "结果均正确",
+        "name": "结果均正确；短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0",
         "input": "statement_cache_size=0；长度超过缓存上限的 SQL；适用模式：mysql／oracle／sqlserver",
         "action": "对比短 SQL、长 SQL 和禁用缓存的执行。",
-        "expected": "结果均正确",
-        "mode": "common"
-      },
-      {
-        "name": "短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0",
-        "input": "statement_cache_size=0；长度超过缓存上限的 SQL；适用模式：mysql／oracle／sqlserver",
-        "action": "对比短 SQL、长 SQL 和禁用缓存的执行。",
-        "expected": "短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0。",
+        "expected": "结果均正确；短 SQL 入缓存，超长 SQL 不入缓存，禁用时缓存长度为 0。",
         "mode": "common"
       }
     ]
@@ -582,22 +449,15 @@
     "category": "预编译缓存、命名语句与资源回收",
     "input": "MySQL 单条 DEALLOCATE 和 DEALLOCATE ALL；适用模式：mysql",
     "action": "释放语句后尝试使用旧对象，再同名 prepare。",
-    "expected_result": "旧对象抛 InterfaceError；重建后分别得到 2、3，本地与服务端状态同步。",
+    "expected_result": "旧对象抛 InterfaceError；重建后分别得到 2、3，本地与服务端状态同步",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "旧对象抛 InterfaceError",
+        "name": "旧对象抛 InterfaceError；重建后分别得到 2、3，本地与服务端状态同步",
         "input": "MySQL 单条 DEALLOCATE 和 DEALLOCATE ALL；适用模式：mysql",
         "action": "释放语句后尝试使用旧对象，再同名 prepare。",
-        "expected": "旧对象抛 InterfaceError",
-        "mode": "mysql"
-      },
-      {
-        "name": "重建后分别得到 2、3，本地与服务端状态同步",
-        "input": "MySQL 单条 DEALLOCATE 和 DEALLOCATE ALL；适用模式：mysql",
-        "action": "释放语句后尝试使用旧对象，再同名 prepare。",
-        "expected": "重建后分别得到 2、3，本地与服务端状态同步。",
+        "expected": "旧对象抛 InterfaceError；重建后分别得到 2、3，本地与服务端状态同步。",
         "mode": "mysql"
       }
     ]
@@ -606,7 +466,7 @@
     "category": "预编译缓存、命名语句与资源回收",
     "input": "MySQL 同名替代语句；延迟回收的旧对象；适用模式：mysql",
     "action": "重建同名语句后触发旧对象 GC。",
-    "expected_result": "新对象仍可执行并返回 2，不被旧对象清理误关闭。",
+    "expected_result": "新对象仍可执行并返回 2，不被旧对象清理误关闭",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -623,7 +483,7 @@
     "category": "预编译缓存、命名语句与资源回收",
     "input": "三模式；仍有效的同名命名语句；适用模式：mysql／oracle／sqlserver",
     "action": "再次 prepare 同名语句，再执行原语句。",
-    "expected_result": "重复创建抛 DuplicatePreparedStatementError，原语句仍返回 1。",
+    "expected_result": "重复创建抛 DuplicatePreparedStatementError，原语句仍返回 1",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -638,24 +498,17 @@
   },
   "KB-EXEC-016": {
     "category": "预编译缓存、命名语句与资源回收",
-    "input": "多语句或尾注释内的 DEALLOCATE；三模式同名重建；适用模式：mysql／oracle／sqlserver",
-    "action": "执行非独立释放语句，重新 prepare 并触发旧对象回收。",
-    "expected_result": "旧对象失效，新对象返回 2；服务端释放状态能被后续重建识别。",
+    "input": "DEALLOCATE name／ALL 后接 SELECT 或尾注释；三模式同名重建；适用模式：mysql／oracle／sqlserver",
+    "action": "分别执行 DEALLOCATE name; SELECT ...、DEALLOCATE ALL; SELECT ... 和带尾注释的释放语句，再重新 prepare。",
+    "expected_result": "驱动仅在 DEALLOCATE 成功后失效对应本地命名语句；ALL 同步清理全部缓存；旧对象失效，新对象可执行并返回 2",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "旧对象失效，新对象返回 2",
-        "input": "多语句或尾注释内的 DEALLOCATE；三模式同名重建；适用模式：mysql／oracle／sqlserver",
-        "action": "执行非独立释放语句，重新 prepare 并触发旧对象回收。",
-        "expected": "旧对象失效，新对象返回 2",
-        "mode": "common"
-      },
-      {
-        "name": "服务端释放状态能被后续重建识别",
-        "input": "多语句或尾注释内的 DEALLOCATE；三模式同名重建；适用模式：mysql／oracle／sqlserver",
-        "action": "执行非独立释放语句，重新 prepare 并触发旧对象回收。",
-        "expected": "服务端释放状态能被后续重建识别。",
+        "name": "驱动仅在 DEALLOCATE 成功后失效对应本地命名语句；ALL 同步清理全部缓存；旧对象失效，新对象可执行并返回 2",
+        "input": "DEALLOCATE name／ALL 后接 SELECT 或尾注释；三模式同名重建；适用模式：mysql／oracle／sqlserver",
+        "action": "分别执行 DEALLOCATE name; SELECT ...、DEALLOCATE ALL; SELECT ... 和带尾注释的释放语句，再重新 prepare。",
+        "expected": "驱动仅在 DEALLOCATE 成功后失效对应本地命名语句；ALL 同步清理全部缓存；旧对象失效，新对象可执行并返回 2。",
         "mode": "common"
       }
     ]
@@ -664,22 +517,15 @@
     "category": "批量原子性与脚本执行边界",
     "input": "包含 DDL 和后续错误的 SQL 脚本；适用模式：mysql／oracle／sqlserver",
     "action": "执行多语句脚本并查询目标表是否存在。",
-    "expected_result": "抛 UndefinedTableError；表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论。",
+    "expected_result": "抛 UndefinedTableError；表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "抛 UndefinedTableError",
+        "name": "抛 UndefinedTableError；表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论",
         "input": "包含 DDL 和后续错误的 SQL 脚本；适用模式：mysql／oracle／sqlserver",
         "action": "执行多语句脚本并查询目标表是否存在。",
-        "expected": "抛 UndefinedTableError",
-        "mode": "common"
-      },
-      {
-        "name": "表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论",
-        "input": "包含 DDL 和后续错误的 SQL 脚本；适用模式：mysql／oracle／sqlserver",
-        "action": "执行多语句脚本并查询目标表是否存在。",
-        "expected": "表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论。",
+        "expected": "抛 UndefinedTableError；表存在性符合当前模式 DDL 原子性，而非统一套用 PG 结论。",
         "mode": "common"
       }
     ]
@@ -688,22 +534,15 @@
     "category": "批量执行、错误原子性与模式差异",
     "input": "不允许带参数多命令的输入形式；前置建表 SQL；适用模式：mysql／oracle／sqlserver",
     "action": "尝试参数化 execute()，随后检查表是否存在。",
-    "expected_result": "按模式抛用例规定异常，前置 DDL 未执行，表不存在；不外推为所有 SQL Server 批次均不可用。",
+    "expected_result": "按模式抛用例规定异常，前置 DDL 未执行，表不存在；不外推为所有 SQL Server 批次均不可用",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "按模式抛用例规定异常，前置 DDL 未执行，表不存在",
+        "name": "按模式抛用例规定异常，前置 DDL 未执行，表不存在；不外推为所有 SQL Server 批次均不可用",
         "input": "不允许带参数多命令的输入形式；前置建表 SQL；适用模式：mysql／oracle／sqlserver",
         "action": "尝试参数化 execute()，随后检查表是否存在。",
-        "expected": "按模式抛用例规定异常，前置 DDL 未执行，表不存在",
-        "mode": "common"
-      },
-      {
-        "name": "不外推为所有 SQL Server 批次均不可用",
-        "input": "不允许带参数多命令的输入形式；前置建表 SQL；适用模式：mysql／oracle／sqlserver",
-        "action": "尝试参数化 execute()，随后检查表是否存在。",
-        "expected": "不外推为所有 SQL Server 批次均不可用。",
+        "expected": "按模式抛用例规定异常，前置 DDL 未执行，表不存在；不外推为所有 SQL Server 批次均不可用。",
         "mode": "common"
       }
     ]
@@ -720,105 +559,105 @@
         "name": "IN／INOUT／OUT 首次调用",
         "input": "CALL proc($1,$2,$3)；parameter_modes=('in','inout','out')；(2,5,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(7,'done')",
+        "expected": "(7,'done')。",
         "mode": "mysql"
       },
       {
         "name": "重复调用",
         "input": "同一预编译对象；(3,10,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(13,'done')",
+        "expected": "(13,'done')。",
         "mode": "mysql"
       },
       {
         "name": "INOUT 为 NULL",
         "input": "同一预编译对象；(1,None,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(None,'done')",
+        "expected": "(None,'done')。",
         "mode": "mysql"
       },
       {
         "name": "批量输出参数",
         "input": "fetchmany([(1,20,None),(2,30,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "尾两列依次为 (21,'done')、(32,'done')",
+        "expected": "尾两列依次为 (21,'done')、(32,'done')。",
         "mode": "mysql"
       },
       {
         "name": "executemany 调用",
         "input": "executemany([(1,1,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "命令完成，后续 SELECT 987 返回 987",
+        "expected": "命令完成，后续 SELECT 987 返回 987。",
         "mode": "mysql"
       },
       {
         "name": "IN／INOUT／OUT 首次调用",
         "input": "CALL proc($1,$2,$3)；parameter_modes=('in','inout','out')；(2,5,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(7,'done')",
+        "expected": "(7,'done')。",
         "mode": "oracle"
       },
       {
         "name": "重复调用",
         "input": "同一预编译对象；(3,10,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(13,'done')",
+        "expected": "(13,'done')。",
         "mode": "oracle"
       },
       {
         "name": "INOUT 为 NULL",
         "input": "同一预编译对象；(1,None,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(None,'done')",
+        "expected": "(None,'done')。",
         "mode": "oracle"
       },
       {
         "name": "批量输出参数",
         "input": "fetchmany([(1,20,None),(2,30,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "尾两列依次为 (21,'done')、(32,'done')",
+        "expected": "尾两列依次为 (21,'done')、(32,'done')。",
         "mode": "oracle"
       },
       {
         "name": "executemany 调用",
         "input": "executemany([(1,1,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "命令完成，后续 SELECT 987 返回 987",
+        "expected": "命令完成，后续 SELECT 987 返回 987。",
         "mode": "oracle"
       },
       {
         "name": "IN／INOUT／OUT 首次调用",
         "input": "CALL proc($1,$2,$3)；parameter_modes=('in','inout','out')；(2,5,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(0, 7,'done')",
+        "expected": "(0, 7,'done')。",
         "mode": "sqlserver"
       },
       {
         "name": "重复调用",
         "input": "同一预编译对象；(3,10,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(0, 13,'done')",
+        "expected": "(0, 13,'done')。",
         "mode": "sqlserver"
       },
       {
         "name": "INOUT 为 NULL",
         "input": "同一预编译对象；(1,None,None)；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "(0, None,'done')",
+        "expected": "(0, None,'done')。",
         "mode": "sqlserver"
       },
       {
         "name": "批量输出参数",
         "input": "fetchmany([(1,20,None),(2,30,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "尾两列依次为 (21,'done')、(32,'done')",
+        "expected": "尾两列依次为 (21,'done')、(32,'done')。",
         "mode": "sqlserver"
       },
       {
         "name": "executemany 调用",
         "input": "executemany([(1,1,None)])；缓存 0／100",
         "action": "按当前模式定义过程，再通过预编译接口执行。",
-        "expected": "命令完成，后续 SELECT 987 返回 987",
+        "expected": "命令完成，后续 SELECT 987 返回 987。",
         "mode": "sqlserver"
       },
       {
@@ -834,7 +673,7 @@
     "category": "过程、函数与 IN／INOUT／OUT 参数",
     "input": "非法 parameter_modes、方向长度或执行参数数量；适用模式：mysql／oracle／sqlserver",
     "action": "准备或执行带方向语句，再检查业务表。",
-    "expected_result": "抛 InterfaceError，表内记录数保持 0，后续查询 987 正常。",
+    "expected_result": "抛 InterfaceError，表内记录数保持 0，后续查询 987 正常",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -851,29 +690,15 @@
     "category": "Oracle DML RETURNING INTO 输出绑定",
     "input": "Oracle RETURNING INTO；Decimal('123.45')、时间戳、NULL、零行及多行；适用模式：oracle",
     "action": "在匿名块中绑定输出，并触发零行／多行场景。",
-    "expected_result": "数值与时间无损，NULL 返回 None；零行抛 NoDataFoundError，多行抛 TooManyRowsError；表数据及连接可恢复。",
+    "expected_result": "数值与时间无损，NULL 返回 None；零行抛 NoDataFoundError，多行抛 TooManyRowsError；表数据及连接可恢复",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "数值与时间无损，NULL 返回 None",
+        "name": "数值与时间无损，NULL 返回 None；零行抛 NoDataFoundError，多行抛 TooManyRowsError；表数据及连接可恢复",
         "input": "Oracle RETURNING INTO；Decimal('123.45')、时间戳、NULL、零行及多行；适用模式：oracle",
         "action": "在匿名块中绑定输出，并触发零行／多行场景。",
-        "expected": "数值与时间无损，NULL 返回 None",
-        "mode": "oracle"
-      },
-      {
-        "name": "零行抛 NoDataFoundError，多行抛 TooManyRowsError",
-        "input": "Oracle RETURNING INTO；Decimal('123.45')、时间戳、NULL、零行及多行；适用模式：oracle",
-        "action": "在匿名块中绑定输出，并触发零行／多行场景。",
-        "expected": "零行抛 NoDataFoundError，多行抛 TooManyRowsError",
-        "mode": "oracle"
-      },
-      {
-        "name": "表数据及连接可恢复",
-        "input": "Oracle RETURNING INTO；Decimal('123.45')、时间戳、NULL、零行及多行；适用模式：oracle",
-        "action": "在匿名块中绑定输出，并触发零行／多行场景。",
-        "expected": "表数据及连接可恢复。",
+        "expected": "数值与时间无损，NULL 返回 None；零行抛 NoDataFoundError，多行抛 TooManyRowsError；表数据及连接可恢复。",
         "mode": "oracle"
       }
     ]
@@ -882,22 +707,15 @@
     "category": "Oracle DML RETURNING INTO 输出绑定",
     "input": "Oracle 独立 INSERT RETURNING INTO；普通 INSERT RETURNING；适用模式：oracle",
     "action": "执行限制语句后检查数据，再执行普通 RETURNING。",
-    "expected_result": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据；普通 RETURNING 正确返回 42。",
+    "expected_result": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据；普通 RETURNING 正确返回 42",
     "kind": "场景限制验证",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据",
+        "name": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据；普通 RETURNING 正确返回 42",
         "input": "Oracle 独立 INSERT RETURNING INTO；普通 INSERT RETURNING；适用模式：oracle",
         "action": "执行限制语句后检查数据，再执行普通 RETURNING。",
-        "expected": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据",
-        "mode": "oracle"
-      },
-      {
-        "name": "普通 RETURNING 正确返回 42",
-        "input": "Oracle 独立 INSERT RETURNING INTO；普通 INSERT RETURNING；适用模式：oracle",
-        "action": "执行限制语句后检查数据，再执行普通 RETURNING。",
-        "expected": "普通 RETURNING 正确返回 42。",
+        "expected": "独立 INTO 抛 PostgresSyntaxError／42601且不插入数据；普通 RETURNING 正确返回 42。",
         "mode": "oracle"
       }
     ]
@@ -906,22 +724,15 @@
     "category": "过程、函数与 IN／INOUT／OUT 参数",
     "input": "Oracle CALL(IN,INOUT,OUT)；自动方向识别；重复和批量；适用模式：oracle",
     "action": "通过 Connection、PreparedStatement 及 fetchmany 执行。",
-    "expected_result": "首次返回 (7,'done')，后续计算结果正确；参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL。",
+    "expected_result": "首次返回 (7,'done')，后续计算结果正确；参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "首次返回 (7,'done')，后续计算结果正确",
+        "name": "首次返回 (7,'done')，后续计算结果正确；参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL",
         "input": "Oracle CALL(IN,INOUT,OUT)；自动方向识别；重复和批量；适用模式：oracle",
         "action": "通过 Connection、PreparedStatement 及 fetchmany 执行。",
-        "expected": "首次返回 (7,'done')，后续计算结果正确",
-        "mode": "oracle"
-      },
-      {
-        "name": "参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL",
-        "input": "Oracle CALL(IN,INOUT,OUT)；自动方向识别；重复和批量；适用模式：oracle",
-        "action": "通过 Connection、PreparedStatement 及 fetchmany 执行。",
-        "expected": "参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL。",
+        "expected": "首次返回 (7,'done')，后续计算结果正确；参数类型为 numeric/numeric/varchar，INOUT 为 NULL 时保持 NULL。",
         "mode": "oracle"
       }
     ]
@@ -930,22 +741,15 @@
     "category": "过程、函数与 IN／INOUT／OUT 参数",
     "input": "Oracle 纯 OUT 过程；命名语句；事务回滚及重复键；适用模式：oracle",
     "action": "读取输出，再回滚过程写入，并触发失败后重试。",
-    "expected_result": "输出为 (42,None)，回滚后记录数为 0；重复键报错后仍可继续查询和调用。",
+    "expected_result": "输出为 (42,None)，回滚后记录数为 0；重复键报错后仍可继续查询和调用",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "输出为 (42,None)，回滚后记录数为 0",
+        "name": "输出为 (42,None)，回滚后记录数为 0；重复键报错后仍可继续查询和调用",
         "input": "Oracle 纯 OUT 过程；命名语句；事务回滚及重复键；适用模式：oracle",
         "action": "读取输出，再回滚过程写入，并触发失败后重试。",
-        "expected": "输出为 (42,None)，回滚后记录数为 0",
-        "mode": "oracle"
-      },
-      {
-        "name": "重复键报错后仍可继续查询和调用",
-        "input": "Oracle 纯 OUT 过程；命名语句；事务回滚及重复键；适用模式：oracle",
-        "action": "读取输出，再回滚过程写入，并触发失败后重试。",
-        "expected": "重复键报错后仍可继续查询和调用。",
+        "expected": "输出为 (42,None)，回滚后记录数为 0；重复键报错后仍可继续查询和调用。",
         "mode": "oracle"
       }
     ]
@@ -954,46 +758,77 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "Oracle 过程返回多组不同字段的查询行；适用模式：oracle",
     "action": "执行并重复调用，检查每行值和列名。",
-    "expected_result": "查询行按顺序合并，各行保留 first_id、second_text、amount 等本行列名；不提供结果集边界。",
+    "expected_result": "fetch 等单结果接口遇到第二个结果集时抛出 UnsupportedClientFeatureError，不返回合并行；后续查询正常；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987",
     "kind": "场景限制验证",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "查询行按顺序合并，各行保留 first_id、second_text、amount 等本行列名",
+        "name": "fetch 等单结果接口遇到第二个结果集时抛出 UnsupportedClientFeatureError，不返回合并行；后续查询正常",
         "input": "Oracle 过程返回多组不同字段的查询行；适用模式：oracle",
         "action": "执行并重复调用，检查每行值和列名。",
-        "expected": "查询行按顺序合并，各行保留 first_id、second_text、amount 等本行列名",
+        "expected": "fetch 等单结果接口遇到第二个结果集时抛出 UnsupportedClientFeatureError，不返回合并行；后续查询正常。",
         "mode": "oracle"
       },
       {
-        "name": "不提供结果集边界",
-        "input": "Oracle 过程返回多组不同字段的查询行；适用模式：oracle",
-        "action": "执行并重复调用，检查每行值和列名。",
-        "expected": "不提供结果集边界。",
+        "name": "首结果集为空",
+        "input": "Oracle 过程内依次返回空集、非空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "oracle"
+      },
+      {
+        "name": "中间结果集为空",
+        "input": "Oracle 过程内依次返回订单行、空集、金额行",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "oracle"
+      },
+      {
+        "name": "末结果集为空",
+        "input": "Oracle 过程内依次返回非空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "oracle"
+      },
+      {
+        "name": "全部结果集为空",
+        "input": "Oracle 过程内依次返回空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "oracle"
+      },
+      {
+        "name": "结果集列数不同",
+        "input": "Oracle 过程内依次返回一列结果、两列结果",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "oracle"
+      },
+      {
+        "name": "结果集类型不同",
+        "input": "Oracle 过程内依次返回整数和文本、整数和 Decimal",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
         "mode": "oracle"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_routine_result_set_boundaries"
     ]
   },
   "KB-EXEC-029": {
     "category": "过程、函数与 IN／INOUT／OUT 参数",
     "input": "Oracle OUT SYS_REFCURSOR；事务内游标；适用模式：oracle",
     "action": "调用过程获取匿名 portal 名，再执行 FETCH。",
-    "expected_result": "事务内读取到 [(101,'ref-cursor-row')]；不据此声称通用多结果集遍历可用。",
+    "expected_result": "事务内读取到 [(101,'ref-cursor-row')]；不据此声称通用多结果集遍历可用",
     "kind": "场景限制验证",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "事务内读取到 [(101,'ref-cursor-row')]",
+        "name": "事务内读取到 [(101,'ref-cursor-row')]；不据此声称通用多结果集遍历可用",
         "input": "Oracle OUT SYS_REFCURSOR；事务内游标；适用模式：oracle",
         "action": "调用过程获取匿名 portal 名，再执行 FETCH。",
-        "expected": "事务内读取到 [(101,'ref-cursor-row')]",
-        "mode": "oracle"
-      },
-      {
-        "name": "不据此声称通用多结果集遍历可用",
-        "input": "Oracle OUT SYS_REFCURSOR；事务内游标；适用模式：oracle",
-        "action": "调用过程获取匿名 portal 名，再执行 FETCH。",
-        "expected": "不据此声称通用多结果集遍历可用。",
+        "expected": "事务内读取到 [(101,'ref-cursor-row')]；不据此声称通用多结果集遍历可用。",
         "mode": "oracle"
       }
     ]
@@ -1002,22 +837,15 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "SQL Server 带 IN 参数的 CALL／EXEC；嵌套过程；适用模式：sqlserver",
     "action": "经直接、预编译及重复调用读取内外层查询行。",
-    "expected_result": "返回外层 1、内层输入值、'inside'、外层 3，保留各行列名；后续查询正常，不保留分组边界。",
+    "expected_result": "单结果接口遇到嵌套过程的多个结果集时抛出 UnsupportedClientFeatureError，不返回跨结果集合并行；后续查询正常",
     "kind": "场景限制验证",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "返回外层 1、内层输入值、'inside'、外层 3，保留各行列名",
+        "name": "单结果接口遇到嵌套过程的多个结果集时抛出 UnsupportedClientFeatureError，不返回跨结果集合并行；后续查询正常",
         "input": "SQL Server 带 IN 参数的 CALL／EXEC；嵌套过程；适用模式：sqlserver",
         "action": "经直接、预编译及重复调用读取内外层查询行。",
-        "expected": "返回外层 1、内层输入值、'inside'、外层 3，保留各行列名",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "后续查询正常，不保留分组边界",
-        "input": "SQL Server 带 IN 参数的 CALL／EXEC；嵌套过程；适用模式：sqlserver",
-        "action": "经直接、预编译及重复调用读取内外层查询行。",
-        "expected": "后续查询正常，不保留分组边界。",
+        "expected": "单结果接口遇到嵌套过程的多个结果集时抛出 UnsupportedClientFeatureError，不返回跨结果集合并行；后续查询正常。",
         "mode": "sqlserver"
       }
     ]
@@ -1026,22 +854,15 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "SQL Server 两条带参数 SELECT；数值和文本；适用模式：sqlserver",
     "action": "经 fetch、prepare、重复及 fetchmany 执行。",
-    "expected_result": "依次得到整数与文本两行，批量顺序正确；服务端推导参数类型，连接可继续查询。",
+    "expected_result": "SQL Server 单结果接口不支持读取多语句的多个结果集，fetch／预编译 fetch 抛出 UnsupportedClientFeatureError；后续查询正常",
     "kind": "场景限制验证",
-    "test_group": "正常功能验证",
+    "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "依次得到整数与文本两行，批量顺序正确",
+        "name": "SQL Server 单结果接口不支持读取多语句的多个结果集，fetch／预编译 fetch 抛出 UnsupportedClientFeatureError；后续查询正常",
         "input": "SQL Server 两条带参数 SELECT；数值和文本；适用模式：sqlserver",
         "action": "经 fetch、prepare、重复及 fetchmany 执行。",
-        "expected": "依次得到整数与文本两行，批量顺序正确",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "服务端推导参数类型，连接可继续查询",
-        "input": "SQL Server 两条带参数 SELECT；数值和文本；适用模式：sqlserver",
-        "action": "经 fetch、prepare、重复及 fetchmany 执行。",
-        "expected": "服务端推导参数类型，连接可继续查询。",
+        "expected": "SQL Server 单结果接口不支持读取多语句的多个结果集，fetch／预编译 fetch 抛出 UnsupportedClientFeatureError；后续查询正常。",
         "mode": "sqlserver"
       }
     ]
@@ -1050,29 +871,15 @@
     "category": "批量原子性与脚本执行边界",
     "input": "SQL Server 参数化 INSERT／UPDATE 批次；NULL、重复键及业务异常；适用模式：sqlserver",
     "action": "执行批次并检查命令状态、提交及回滚后的数据。",
-    "expected_result": "execute 返回 ANONYMOUS BLOCK；NULL 保留，错误或业务回滚不留下部分写入；最终四行数据符合预期。",
+    "expected_result": "execute 返回 ANONYMOUS BLOCK；NULL 保留，错误或业务回滚不留下部分写入；最终四行数据符合预期",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "execute 返回 ANONYMOUS BLOCK",
+        "name": "execute 返回 ANONYMOUS BLOCK；NULL 保留，错误或业务回滚不留下部分写入；最终四行数据符合预期",
         "input": "SQL Server 参数化 INSERT／UPDATE 批次；NULL、重复键及业务异常；适用模式：sqlserver",
         "action": "执行批次并检查命令状态、提交及回滚后的数据。",
-        "expected": "execute 返回 ANONYMOUS BLOCK",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "NULL 保留，错误或业务回滚不留下部分写入",
-        "input": "SQL Server 参数化 INSERT／UPDATE 批次；NULL、重复键及业务异常；适用模式：sqlserver",
-        "action": "执行批次并检查命令状态、提交及回滚后的数据。",
-        "expected": "NULL 保留，错误或业务回滚不留下部分写入",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "最终四行数据符合预期",
-        "input": "SQL Server 参数化 INSERT／UPDATE 批次；NULL、重复键及业务异常；适用模式：sqlserver",
-        "action": "执行批次并检查命令状态、提交及回滚后的数据。",
-        "expected": "最终四行数据符合预期。",
+        "expected": "execute 返回 ANONYMOUS BLOCK；NULL 保留，错误或业务回滚不留下部分写入；最终四行数据符合预期。",
         "mode": "sqlserver"
       }
     ]
@@ -1081,7 +888,7 @@
     "category": "批量原子性与脚本执行边界",
     "input": "SQL Server 批次字符串及列名含 $8／$9；真实 $1=7；适用模式：sqlserver",
     "action": "执行含伪占位符文本的批次。",
-    "expected_result": "字符串及列名原样返回，真实绑定行 id=7，不因伪标记多要求参数。",
+    "expected_result": "字符串及列名原样返回，真实绑定行 id=7，不因伪标记多要求参数",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -1098,7 +905,7 @@
     "category": "批量原子性与脚本执行边界",
     "input": "SQL Server 外层事务已写入 id=100；批次重复键或大参数迭代器中途异常；executemany／fetchmany／预编译语句；事务对象及手动事务",
     "action": "捕获批次异常后核对表数据和事务状态；事务对象提交，手动事务回滚。",
-    "expected_result": "抛 UniqueViolationError；失败批次不留下 id=2；外层 id=100 在提交后保留、回滚后撤销；重新抛出同一异常对象；无保存点错误；失败批次全部撤销；外层此前写入及事务状态保留，最终提交／回滚正确",
+    "expected_result": "抛 UniqueViolationError；失败批次不留下 id=2；外层 id=100 在提交后保留、回滚后撤销；重新抛出同一异常对象；无保存点错误；失败批次全部撤销；外层此前写入及事务状态保留，最终提交／回滚正确；保留原异常，失败批次不留数据；外层原数据保留，连接可复用；收尾超时撤销失败批次；恢复超时关闭连接，不覆盖原超时或取消异常",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -1115,14 +922,33 @@
         "action": "三种 API 及两种事务入口；捕获原异常，核对数据，再提交或回滚。",
         "expected": "重新抛出同一异常对象；无保存点错误；失败批次全部撤销；外层此前写入及事务状态保留，最终提交／回滚正确。",
         "mode": "sqlserver"
+      },
+      {
+        "name": "批量执行中超时与取消",
+        "input": "SQL Server；三种批量 API；事务内外；已写入数据后等待",
+        "action": "触发超时或取消，查询表数据、事务状态，再提交外层事务。",
+        "expected": "保留原异常，失败批次不留数据；外层原数据保留，连接可复用。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "事务收尾与恢复超时",
+        "input": "SQL Server；提交或释放保存点前超时；恢复阶段超时",
+        "action": "核对数据回滚及异常身份，恢复失败时检查连接终止。",
+        "expected": "收尾超时撤销失败批次；恢复超时关闭连接，不覆盖原超时或取消异常。",
+        "mode": "sqlserver"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_batch_execution_interruptions_preserve_rows",
+      "tests/review/test_review_regressions.py::test_batch_finalize_timeout_rolls_back_written_rows",
+      "tests/review/test_review_regressions.py::test_batch_recovery_timeout_terminates_without_masking_error"
     ]
   },
   "KB-EXEC-035": {
     "category": "查询接口、Record 与异步 CRUD",
     "input": "MySQL 预编译查询返回多行；fetchval／fetchrow；适用模式：mysql",
     "action": "依次读取单值、状态及第一行。",
-    "expected_result": "fetchval 返回 1，fetchrow 返回 (1,)，状态未被多余服务端行破坏。",
+    "expected_result": "fetchval 返回 1，fetchrow 返回 (1,)，状态未被多余服务端行破坏",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -1139,22 +965,15 @@
     "category": "查询接口、Record 与异步 CRUD",
     "input": "Oracle INSERT RETURNING、fetchmany、游标及类型参数；适用模式：oracle",
     "action": "插入带数值／二进制／间隔的记录，再通过游标读取。",
-    "expected_result": "RETURNING 和批量返回正确 id；Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期。",
+    "expected_result": "RETURNING 和批量返回正确 id；Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "RETURNING 和批量返回正确 id",
+        "name": "RETURNING 和批量返回正确 id；Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期",
         "input": "Oracle INSERT RETURNING、fetchmany、游标及类型参数；适用模式：oracle",
         "action": "插入带数值／二进制／间隔的记录，再通过游标读取。",
-        "expected": "RETURNING 和批量返回正确 id",
-        "mode": "oracle"
-      },
-      {
-        "name": "Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期",
-        "input": "Oracle INSERT RETURNING、fetchmany、游标及类型参数；适用模式：oracle",
-        "action": "插入带数值／二进制／间隔的记录，再通过游标读取。",
-        "expected": "Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期。",
+        "expected": "RETURNING 和批量返回正确 id；Decimal、bytes 及两类 INTERVAL 正确，参数元信息和游标推进符合预期。",
         "mode": "oracle"
       }
     ]
@@ -1163,31 +982,34 @@
     "category": "事务状态、隔离级别与嵌套保存点",
     "input": "异步事务中抛模拟业务异常，再发起正常事务；适用模式：mysql／oracle／sqlserver",
     "action": "第一个事务写入后异常退出，第二个正常提交。",
-    "expected_result": "首事务写入全部回滚、行数为 0；第二次可读到 committed-user。",
+    "expected_result": "首事务写入全部回滚、行数为 0；第二次可读到 committed-user；启动失败不遗留事务状态；后续提交的数据保留，回滚的数据撤销",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "首事务写入全部回滚、行数为 0",
+        "name": "首事务写入全部回滚、行数为 0；第二次可读到 committed-user",
         "input": "异步事务中抛模拟业务异常，再发起正常事务；适用模式：mysql／oracle／sqlserver",
         "action": "第一个事务写入后异常退出，第二个正常提交。",
-        "expected": "首事务写入全部回滚、行数为 0",
+        "expected": "首事务写入全部回滚、行数为 0；第二次可读到 committed-user。",
         "mode": "common"
       },
       {
-        "name": "第二次可读到 committed-user",
-        "input": "异步事务中抛模拟业务异常，再发起正常事务；适用模式：mysql／oracle／sqlserver",
-        "action": "第一个事务写入后异常退出，第二个正常提交。",
-        "expected": "第二次可读到 committed-user。",
+        "name": "事务启动失败后的状态恢复",
+        "input": "服务端拒绝 BEGIN 命令",
+        "action": "检查内部事务引用清空，再分别执行提交和回滚。",
+        "expected": "启动失败不遗留事务状态；后续提交的数据保留，回滚的数据撤销。",
         "mode": "common"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_transaction_start_failure_recovers_on_live_connection"
     ]
   },
   "KB-EXEC-043": {
     "category": "事务状态、隔离级别与嵌套保存点",
     "input": "单槽连接池；执行中的异步写入事务；适用模式：mysql／oracle／sqlserver",
     "action": "取消事务任务，再借用同一池槽查询。",
-    "expected_result": "抛 CancelledError，事务写入回滚、表内为 0，池空闲槽数恢复为 1。",
+    "expected_result": "抛 CancelledError，事务写入回滚、表内为 0，池空闲槽数恢复为 1",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -1204,22 +1026,15 @@
     "category": "事务状态、隔离级别与嵌套保存点",
     "input": "三模式隔离级别、readonly、deferrable 及会话默认值；适用模式：mysql／oracle／sqlserver",
     "action": "开启带选项事务，结束后再读取默认设置。",
-    "expected_result": "当前事务选项生效；退出后 is_in_transaction() 为假，下一事务默认值未被永久修改。",
+    "expected_result": "当前事务选项生效；退出后 is_in_transaction() 为假，下一事务默认值未被永久修改",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "当前事务选项生效",
+        "name": "当前事务选项生效；退出后 is_in_transaction() 为假，下一事务默认值未被永久修改",
         "input": "三模式隔离级别、readonly、deferrable 及会话默认值；适用模式：mysql／oracle／sqlserver",
         "action": "开启带选项事务，结束后再读取默认设置。",
-        "expected": "当前事务选项生效",
-        "mode": "common"
-      },
-      {
-        "name": "退出后 is_in_transaction() 为假，下一事务默认值未被永久修改",
-        "input": "三模式隔离级别、readonly、deferrable 及会话默认值；适用模式：mysql／oracle／sqlserver",
-        "action": "开启带选项事务，结束后再读取默认设置。",
-        "expected": "退出后 is_in_transaction() 为假，下一事务默认值未被永久修改。",
+        "expected": "当前事务选项生效；退出后 is_in_transaction() 为假，下一事务默认值未被永久修改。",
         "mode": "common"
       }
     ]
@@ -1228,36 +1043,15 @@
     "category": "事务状态、隔离级别与嵌套保存点",
     "input": "三模式外层事务及三次嵌套保存点；观察连接；适用模式：mysql／oracle／sqlserver",
     "action": "内层提交／回滚，再核对外部可见性及实际 SQL。",
-    "expected_result": "外层提交前其他连接不可见；提交后只有 id=1、4；创建 3 次保存点、释放 2 次、回滚 1 次；命令复用 PG 保存点语义。",
+    "expected_result": "外层提交前其他连接不可见；提交后只有 id=1、4；创建 3 次保存点、释放 2 次、回滚 1 次；命令复用 PG 保存点语义",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "外层提交前其他连接不可见",
+        "name": "外层提交前其他连接不可见；提交后只有 id=1、4；创建 3 次保存点、释放 2 次、回滚 1 次；命令复用 PG 保存点语义",
         "input": "三模式外层事务及三次嵌套保存点；观察连接；适用模式：mysql／oracle／sqlserver",
         "action": "内层提交／回滚，再核对外部可见性及实际 SQL。",
-        "expected": "外层提交前其他连接不可见",
-        "mode": "common"
-      },
-      {
-        "name": "提交后只有 id=1、4",
-        "input": "三模式外层事务及三次嵌套保存点；观察连接；适用模式：mysql／oracle／sqlserver",
-        "action": "内层提交／回滚，再核对外部可见性及实际 SQL。",
-        "expected": "提交后只有 id=1、4",
-        "mode": "common"
-      },
-      {
-        "name": "创建 3 次保存点、释放 2 次、回滚 1 次",
-        "input": "三模式外层事务及三次嵌套保存点；观察连接；适用模式：mysql／oracle／sqlserver",
-        "action": "内层提交／回滚，再核对外部可见性及实际 SQL。",
-        "expected": "创建 3 次保存点、释放 2 次、回滚 1 次",
-        "mode": "common"
-      },
-      {
-        "name": "命令复用 PG 保存点语义",
-        "input": "三模式外层事务及三次嵌套保存点；观察连接；适用模式：mysql／oracle／sqlserver",
-        "action": "内层提交／回滚，再核对外部可见性及实际 SQL。",
-        "expected": "命令复用 PG 保存点语义。",
+        "expected": "外层提交前其他连接不可见；提交后只有 id=1、4；创建 3 次保存点、释放 2 次、回滚 1 次；命令复用 PG 保存点语义。",
         "mode": "common"
       }
     ]
@@ -1266,22 +1060,15 @@
     "category": "事务状态、隔离级别与嵌套保存点",
     "input": "双连接；各支持的隔离级别；并发 UPDATE 提交；适用模式：mysql／oracle／sqlserver",
     "action": "读取初值 1，让另一连接提交值 2，再重复读取。",
-    "expected_result": "事务中可见性符合指定隔离级别；退出事务后读到 2。",
+    "expected_result": "事务中可见性符合指定隔离级别；退出事务后读到 2",
     "kind": "原有能力回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "事务中可见性符合指定隔离级别",
+        "name": "事务中可见性符合指定隔离级别；退出事务后读到 2",
         "input": "双连接；各支持的隔离级别；并发 UPDATE 提交；适用模式：mysql／oracle／sqlserver",
         "action": "读取初值 1，让另一连接提交值 2，再重复读取。",
-        "expected": "事务中可见性符合指定隔离级别",
-        "mode": "common"
-      },
-      {
-        "name": "退出事务后读到 2",
-        "input": "双连接；各支持的隔离级别；并发 UPDATE 提交；适用模式：mysql／oracle／sqlserver",
-        "action": "读取初值 1，让另一连接提交值 2，再重复读取。",
-        "expected": "退出事务后读到 2。",
+        "expected": "事务中可见性符合指定隔离级别；退出事务后读到 2。",
         "mode": "common"
       }
     ]
@@ -1290,22 +1077,15 @@
     "category": "连接复用、模式切换与失效重建",
     "input": "未提交事务的连接归还；过期重连；适用模式：mysql／oracle／sqlserver",
     "action": "归还连接后再借用，检查数据并查询模式类型。",
-    "expected_result": "未提交写入回滚；重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确。",
+    "expected_result": "未提交写入回滚；重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确",
     "kind": "修改路径回归",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "未提交写入回滚",
+        "name": "未提交写入回滚；重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确",
         "input": "未提交事务的连接归还；过期重连；适用模式：mysql／oracle／sqlserver",
         "action": "归还连接后再借用，检查数据并查询模式类型。",
-        "expected": "未提交写入回滚",
-        "mode": "common"
-      },
-      {
-        "name": "重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确",
-        "input": "未提交事务的连接归还；过期重连；适用模式：mysql／oracle／sqlserver",
-        "action": "归还连接后再借用，检查数据并查询模式类型。",
-        "expected": "重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确。",
+        "expected": "未提交写入回滚；重连 PID 改变，各模式 DATE／INTERVAL／VARBINARY 正确。",
         "mode": "common"
       }
     ]
@@ -1314,7 +1094,7 @@
     "category": "初始化、借用与归还回调",
     "input": "init／setup／reset 回调；同一连接借用两次；适用模式：mysql／oracle／sqlserver",
     "action": "记录连接 PID 和回调执行顺序。",
-    "expected_result": "复用同一 PID，顺序为 init、setup、reset、setup、reset，模式及查询正常。",
+    "expected_result": "复用同一 PID，顺序为 init、setup、reset、setup、reset，模式及查询正常",
     "kind": "修改路径回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -1329,26 +1109,36 @@
   },
   "KB-POOL-007": {
     "category": "初始化、借用与归还回调",
-    "input": "连接池部分物理连接已建立，后续初始化失败；适用模式：mysql／oracle／sqlserver",
-    "action": "在初始化中注入异常。",
-    "expected_result": "抛原 RuntimeError，所有已建立连接均关闭，不泄漏会话。",
+    "input": "连接池部分物理连接已建立，后续初始化失败或初始化任务被取消；适用模式：mysql／oracle／sqlserver",
+    "action": "先确认一个 KES 物理连接已建立，再让后续连接失败或阻塞；分别注入 RuntimeError 和取消初始化任务。",
+    "expected_result": "失败时传播原 RuntimeError；取消时传播 CancelledError；两种路径均关闭已经建立的连接并清理服务端会话；首次抛 InterfaceError，错误连接关闭且会话消失；再次连接查询正常",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "抛原 RuntimeError，所有已建立连接均关闭，不泄漏会话",
-        "input": "连接池部分物理连接已建立，后续初始化失败；适用模式：mysql／oracle／sqlserver",
-        "action": "在初始化中注入异常。",
-        "expected": "抛原 RuntimeError，所有已建立连接均关闭，不泄漏会话。",
+        "name": "失败时传播原 RuntimeError；取消时传播 CancelledError；两种路径均关闭已经建立的连接并清理服务端会话",
+        "input": "连接池部分物理连接已建立，后续初始化失败或初始化任务被取消；适用模式：mysql／oracle／sqlserver",
+        "action": "先确认一个 KES 物理连接已建立，再让后续连接失败或阻塞；分别注入 RuntimeError 和取消初始化任务。",
+        "expected": "失败时传播原 RuntimeError；取消时传播 CancelledError；两种路径均关闭已经建立的连接并清理服务端会话。",
+        "mode": "common"
+      },
+      {
+        "name": "错误连接类型的客户端与服务端清理",
+        "input": "回调先返回错误 Connection 子类，再返回正确子类",
+        "action": "获取连接，观察错误连接和服务端 PID，再次获取连接。",
+        "expected": "首次抛 InterfaceError，错误连接关闭且会话消失；再次连接查询正常。",
         "mode": "common"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_pool_wrong_live_connection_type_is_closed_on_server"
     ]
   },
   "KB-POOL-009": {
     "category": "初始化、借用与归还回调",
     "input": "setup 回调首次失败、后续成功；适用模式：mysql／oracle／sqlserver",
     "action": "第一次 acquire 失败后再次借用。",
-    "expected_result": "失败连接被关闭，第二次新建连接可查询，物理连接创建数为 2。",
+    "expected_result": "失败连接被关闭，第二次新建连接可查询，物理连接创建数为 2",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -1365,7 +1155,7 @@
     "category": "初始化、借用与归还回调",
     "input": "reset 回调首次失败、后续成功；适用模式：mysql／oracle／sqlserver",
     "action": "归还失败后再次借用。",
-    "expected_result": "抛原 RuntimeError 并丢弃故障连接，后续新连接正常，物理连接创建数为 2。",
+    "expected_result": "抛原 RuntimeError 并丢弃故障连接，后续新连接正常，物理连接创建数为 2",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -1382,7 +1172,7 @@
     "category": "连接复用、模式切换与失效重建",
     "input": "max_queries 与 max_inactive_connection_lifetime；适用模式：mysql／oracle／sqlserver",
     "action": "达到查询数上限或等待空闲期限，再借用。",
-    "expected_result": "两类回收均更换 PID，新物理连接重新加载 KES Codec，返回值不变。",
+    "expected_result": "两类回收均更换 PID，新物理连接重新加载 KES Codec，返回值不变",
     "kind": "修改路径回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -1399,7 +1189,7 @@
     "category": "取消清理与连接池关闭",
     "input": "release 正在执行受保护的 reset；适用模式：mysql／oracle／sqlserver",
     "action": "取消 release 任务，再等待清理并重新借用。",
-    "expected_result": "调用方收到 CancelledError，但 reset／归还最终完成，新借用连接可查询。",
+    "expected_result": "调用方收到 CancelledError，但 reset／归还最终完成，新借用连接可查询",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -1416,22 +1206,15 @@
     "category": "取消清理与连接池关闭",
     "input": "正在查询的池连接；取消任务后立即 release；适用模式：mysql／oracle／sqlserver",
     "action": "归还时等待协议取消清理，再重新 acquire。",
-    "expected_result": "取消异常正确；池恢复 size=idle_size=1，后续查询不受污染。",
+    "expected_result": "取消异常正确；池恢复 size=idle_size=1，后续查询不受污染",
     "kind": "原有能力回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "取消异常正确",
+        "name": "取消异常正确；池恢复 size=idle_size=1，后续查询不受污染",
         "input": "正在查询的池连接；取消任务后立即 release；适用模式：mysql／oracle／sqlserver",
         "action": "归还时等待协议取消清理，再重新 acquire。",
-        "expected": "取消异常正确",
-        "mode": "common"
-      },
-      {
-        "name": "池恢复 size=idle_size=1，后续查询不受污染",
-        "input": "正在查询的池连接；取消任务后立即 release；适用模式：mysql／oracle／sqlserver",
-        "action": "归还时等待协议取消清理，再重新 acquire。",
-        "expected": "池恢复 size=idle_size=1，后续查询不受污染。",
+        "expected": "取消异常正确；池恢复 size=idle_size=1，后续查询不受污染。",
         "mode": "common"
       }
     ]
@@ -1440,7 +1223,7 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "SQL Server ZIP：select 1; select 2; 和 select 1 select 2；execute／fetch／prepare；适用模式：sqlserver",
     "action": "分别经简单与扩展查询接口执行两种原写法。",
-    "expected_result": "返回命令状态 SELECT 1，不返回行。后续查询返回 987；返回 [(1,),(2,)]，不保留分组。后续查询返回 987；返回 [(1,),(2,)]，不保留分组。后续查询返回 987；返回命令状态 SELECT 1，不返回行。后续查询返回 987；返回 [(1,),(2,)]，不保留分组。后续查询返回 987；返回 [(1,),(2,)]，不保留分组。后续查询返回 987",
+    "expected_result": "返回命令状态 SELECT 1，不返回行。后续查询返回 987；抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987；抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987；返回命令状态 SELECT 1，不返回行。后续查询返回 987；抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987；抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987",
     "kind": "场景限制验证",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -1455,14 +1238,14 @@
         "name": "fetch / select 1; select 2;",
         "input": "select 1; select 2;",
         "action": "通过 fetch 执行原 ZIP SQL，再执行 SELECT 987。",
-        "expected": "返回 [(1,),(2,)]，不保留分组。后续查询返回 987。",
+        "expected": "抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987。",
         "mode": "sqlserver"
       },
       {
         "name": "prepare().fetch / select 1; select 2;",
         "input": "select 1; select 2;",
         "action": "通过 prepare().fetch 执行原 ZIP SQL，再执行 SELECT 987。",
-        "expected": "返回 [(1,),(2,)]，不保留分组。后续查询返回 987。",
+        "expected": "抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987。",
         "mode": "sqlserver"
       },
       {
@@ -1476,14 +1259,14 @@
         "name": "fetch / select 1 select 2",
         "input": "select 1 select 2",
         "action": "通过 fetch 执行原 ZIP SQL，再执行 SELECT 987。",
-        "expected": "返回 [(1,),(2,)]，不保留分组。后续查询返回 987。",
+        "expected": "抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987。",
         "mode": "sqlserver"
       },
       {
         "name": "prepare().fetch / select 1 select 2",
         "input": "select 1 select 2",
         "action": "通过 prepare().fetch 执行原 ZIP SQL，再执行 SELECT 987。",
-        "expected": "返回 [(1,),(2,)]，不保留分组。后续查询返回 987。",
+        "expected": "抛 UnsupportedClientFeatureError，不返回跨结果集合并行。后续查询返回 987。",
         "mode": "sqlserver"
       }
     ]
@@ -1692,26 +1475,64 @@
   },
   "KB-EXEC-052": {
     "category": "多语句、过程结果行及结果集边界",
-    "input": "SQL Server 首查询、中间空查询、末查询；适用模式：sqlserver",
-    "action": "一次 fetch 整个批次。",
-    "expected_result": "只返回 first_value=1 与 last_value='last' 两行；空结果集边界不暴露，连接仍可用。",
+    "input": "SQL Server 结果集依次为 [(101, '订单A')]、[]、[(101, 500.00)]；适用模式：sqlserver",
+    "action": "一次 fetch 整个批次；首末结果集列数相同但数据类型不同，中间结果集为空。",
+    "expected_result": "fetch 抛出 UnsupportedClientFeatureError，不跨结果集拼接行；错误后连接可复用；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987",
     "kind": "场景限制验证",
-    "test_group": "正常功能验证",
+    "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "只返回 first_value=1 与 last_value='last' 两行",
-        "input": "SQL Server 首查询、中间空查询、末查询；适用模式：sqlserver",
-        "action": "一次 fetch 整个批次。",
-        "expected": "只返回 first_value=1 与 last_value='last' 两行",
+        "name": "fetch 抛出 UnsupportedClientFeatureError，不跨结果集拼接行；错误后连接可复用",
+        "input": "SQL Server 结果集依次为 [(101, '订单A')]、[]、[(101, 500.00)]；适用模式：sqlserver",
+        "action": "一次 fetch 整个批次；首末结果集列数相同但数据类型不同，中间结果集为空。",
+        "expected": "fetch 抛出 UnsupportedClientFeatureError，不跨结果集拼接行；错误后连接可复用。",
         "mode": "sqlserver"
       },
       {
-        "name": "空结果集边界不暴露，连接仍可用",
-        "input": "SQL Server 首查询、中间空查询、末查询；适用模式：sqlserver",
-        "action": "一次 fetch 整个批次。",
-        "expected": "空结果集边界不暴露，连接仍可用。",
+        "name": "首结果集为空",
+        "input": "SQL Server 过程内依次返回空集、非空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "中间结果集为空",
+        "input": "SQL Server 过程内依次返回订单行、空集、金额行",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "末结果集为空",
+        "input": "SQL Server 过程内依次返回非空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "全部结果集为空",
+        "input": "SQL Server 过程内依次返回空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "结果集列数不同",
+        "input": "SQL Server 过程内依次返回一列结果、两列结果",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "sqlserver"
+      },
+      {
+        "name": "结果集类型不同",
+        "input": "SQL Server 过程内依次返回整数和文本、整数和 Decimal",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
         "mode": "sqlserver"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_routine_result_set_boundaries"
     ]
   },
   "KB-EXEC-053": {
@@ -1726,63 +1547,63 @@
         "name": "纯 OUT 与 NULL",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchrow(None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "mysql"
       },
       {
         "name": "纯 OUT 重复调用",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "同一对象再次 fetchrow(None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "mysql"
       },
       {
         "name": "纯 OUT 批量",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchmany 两组 (None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "mysql"
       },
       {
         "name": "纯 OUT 与 NULL",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchrow(None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "oracle"
       },
       {
         "name": "纯 OUT 重复调用",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "同一对象再次 fetchrow(None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "oracle"
       },
       {
         "name": "纯 OUT 批量",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchmany 两组 (None,None)",
-        "expected": "每次返回 (42,None)",
+        "expected": "每次返回 (42,None)。",
         "mode": "oracle"
       },
       {
         "name": "纯 OUT 与 NULL",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchrow(None,None)",
-        "expected": "每次返回 (0,42,None)",
+        "expected": "每次返回 (0,42,None)。",
         "mode": "sqlserver"
       },
       {
         "name": "纯 OUT 重复调用",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "同一对象再次 fetchrow(None,None)",
-        "expected": "每次返回 (0,42,None)",
+        "expected": "每次返回 (0,42,None)。",
         "mode": "sqlserver"
       },
       {
         "name": "纯 OUT 批量",
         "input": "两个纯 OUT；缓存 0／100；声明 ('out','out')",
         "action": "fetchmany 两组 (None,None)",
-        "expected": "每次返回 (0,42,None)",
+        "expected": "每次返回 (0,42,None)。",
         "mode": "sqlserver"
       }
     ]
@@ -1822,197 +1643,71 @@
     "category": "过程、函数与 IN／INOUT／OUT 参数",
     "input": "三模式标量函数；41、7、NULL；SELECT 与 CALL；显式 IN；适用模式：mysql／oracle／sqlserver",
     "action": "分别经 SELECT 和 CALL 重复读取函数结果。",
-    "expected_result": "返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；CALL 返回 []；SELECT 返回 42；CALL 返回 []；SELECT 返回 8；CALL 返回 []；SELECT 返回 None；CALL 返回 []；SELECT 返回 42；CALL 返回 []；SELECT 返回 8；CALL 返回 []；SELECT 返回 None",
+    "expected_result": "返回 42；返回 8；返回 None；返回 42；返回 8；返回 None；返回 42；CALL 返回 []；SELECT 返回 42；返回 8；CALL 返回 []；SELECT 返回 8；返回 None；CALL 返回 []；SELECT 返回 None",
     "kind": "场景限制验证",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "SELECT 输入 41",
+        "name": "SELECT 输入 41；CALL 输入 41；CALL-explicit-IN 输入 41",
         "input": "函数返回输入加 1；输入 41",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
+        "expected": "返回 42。",
         "mode": "mysql"
       },
       {
-        "name": "SELECT 输入 7",
+        "name": "SELECT 输入 7；CALL 输入 7；CALL-explicit-IN 输入 7",
         "input": "函数返回输入加 1；输入 7",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
+        "expected": "返回 8。",
         "mode": "mysql"
       },
       {
-        "name": "SELECT 输入 None",
+        "name": "SELECT 输入 None；CALL 输入 None；CALL-explicit-IN 输入 None",
         "input": "函数返回输入加 1；输入 None",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
+        "expected": "返回 None。",
         "mode": "mysql"
       },
       {
-        "name": "CALL 输入 41",
+        "name": "SELECT 输入 41；CALL 输入 41；CALL-explicit-IN 输入 41",
         "input": "函数返回输入加 1；输入 41",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
-        "mode": "mysql"
+        "expected": "返回 42。",
+        "mode": "oracle"
       },
       {
-        "name": "CALL 输入 7",
+        "name": "SELECT 输入 7；CALL 输入 7；CALL-explicit-IN 输入 7",
         "input": "函数返回输入加 1；输入 7",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
-        "mode": "mysql"
+        "expected": "返回 8。",
+        "mode": "oracle"
       },
       {
-        "name": "CALL 输入 None",
+        "name": "SELECT 输入 None；CALL 输入 None；CALL-explicit-IN 输入 None",
         "input": "函数返回输入加 1；输入 None",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "mysql"
+        "expected": "返回 None。",
+        "mode": "oracle"
       },
       {
-        "name": "CALL-explicit-IN 输入 41",
+        "name": "SELECT 输入 41；CALL 输入 41；CALL-explicit-IN 输入 41",
         "input": "函数返回输入加 1；输入 41",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
-        "mode": "mysql"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
-        "mode": "mysql"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "mysql"
-      },
-      {
-        "name": "SELECT 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
-        "mode": "oracle"
-      },
-      {
-        "name": "SELECT 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
-        "mode": "oracle"
-      },
-      {
-        "name": "SELECT 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
-        "mode": "oracle"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "oracle"
-      },
-      {
-        "name": "SELECT 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 42",
+        "expected": "返回 42；CALL 返回 []；SELECT 返回 42。",
         "mode": "sqlserver"
       },
       {
-        "name": "SELECT 输入 7",
+        "name": "SELECT 输入 7；CALL 输入 7；CALL-explicit-IN 输入 7",
         "input": "函数返回输入加 1；输入 7",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 8",
+        "expected": "返回 8；CALL 返回 []；SELECT 返回 8。",
         "mode": "sqlserver"
       },
       {
-        "name": "SELECT 输入 None",
+        "name": "SELECT 输入 None；CALL 输入 None；CALL-explicit-IN 输入 None",
         "input": "函数返回输入加 1；输入 None",
         "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "返回 None",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 42",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 8",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 None",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 41",
-        "input": "函数返回输入加 1；输入 41",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 42",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 7",
-        "input": "函数返回输入加 1；输入 7",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 8",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "CALL-explicit-IN 输入 None",
-        "input": "函数返回输入加 1；输入 None",
-        "action": "准备并执行函数调用；SQL Server CALL 同时对比字面量和 SELECT。",
-        "expected": "CALL 返回 []；SELECT 返回 None",
+        "expected": "返回 None；CALL 返回 []；SELECT 返回 None。",
         "mode": "sqlserver"
       }
     ]
@@ -2021,29 +1716,29 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "三模式；同时返回两组查询行与 INOUT／OUT；缓存 0／100；适用模式：mysql／oracle／sqlserver",
     "action": "显式声明参数方向，执行 stmt.fetch(2,5,None)。",
-    "expected_result": "当前 ProtocolError：实际 2 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证；当前 ProtocolError：实际 2 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证；当前 ProtocolError：实际 3 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证",
+    "expected_result": "每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力；每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力；每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力",
     "kind": "场景限制验证",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
         "name": "OUT 与两组查询同时返回",
-        "input": "CALL proc($1,$2,$3)；(2,5,None)；缓存 0／100",
-        "action": "显式 in、inout、out；首次调用 stmt.fetch。",
-        "expected": "当前 ProtocolError：实际 2 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证。",
+        "input": "IN／INOUT／OUT；首次输入 2、5、NULL；重复输入 3、10、NULL 和 1、NULL、NULL；缓存 0／100",
+        "action": "显式声明参数方向，首次、重复及 NULL 输入分别执行；每次异常后查询常量 987。",
+        "expected": "每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力。",
         "mode": "mysql"
       },
       {
         "name": "OUT 与两组查询同时返回",
-        "input": "CALL proc($1,$2,$3)；(2,5,None)；缓存 0／100",
-        "action": "显式 in、inout、out；首次调用 stmt.fetch。",
-        "expected": "当前 ProtocolError：实际 2 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证。",
+        "input": "IN／INOUT／OUT；首次输入 2、5、NULL；重复输入 3、10、NULL 和 1、NULL、NULL；缓存 0／100",
+        "action": "显式声明参数方向，首次、重复及 NULL 输入分别执行；每次异常后查询常量 987。",
+        "expected": "每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力。",
         "mode": "oracle"
       },
       {
         "name": "OUT 与两组查询同时返回",
-        "input": "CALL proc($1,$2,$3)；(2,5,None)；缓存 0／100",
-        "action": "显式 in、inout、out；首次调用 stmt.fetch。",
-        "expected": "当前 ProtocolError：实际 3 列，描述 1 列；严格预期失败，不计支持。首次失败后的 NULL／重复分支未验证。",
+        "input": "IN／INOUT／OUT；首次输入 2、5、NULL；重复输入 3、10、NULL 和 1、NULL、NULL；缓存 0／100",
+        "action": "显式声明参数方向，首次、重复及 NULL 输入分别执行；每次异常后查询常量 987。",
+        "expected": "每次均抛 UnsupportedClientFeatureError，不返回跨结果集合并行；随后查询返回 987，连接可继续使用。该组合不作为支持能力。",
         "mode": "sqlserver"
       }
     ]
@@ -2052,24 +1747,62 @@
     "category": "多语句、过程结果行及结果集边界",
     "input": "MySQL 内外层过程；不同列数与类型；中间空结果；适用模式：mysql",
     "action": "调用嵌套过程并检查逐行字段。",
-    "expected_result": "返回 before_id=1、内层 id/label、after_id=3，行顺序和字段正确；不保留空结果集边界。",
+    "expected_result": "MySQL 嵌套过程含异构及空结果集时，单结果接口抛出 UnsupportedClientFeatureError，不合并结果行；后续查询正常；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987；抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987",
     "kind": "场景限制验证",
-    "test_group": "正常功能验证",
+    "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "返回 before_id=1、内层 id/label、after_id=3，行顺序和字段正确",
+        "name": "MySQL 嵌套过程含异构及空结果集时，单结果接口抛出 UnsupportedClientFeatureError，不合并结果行；后续查询正常",
         "input": "MySQL 内外层过程；不同列数与类型；中间空结果；适用模式：mysql",
         "action": "调用嵌套过程并检查逐行字段。",
-        "expected": "返回 before_id=1、内层 id/label、after_id=3，行顺序和字段正确",
+        "expected": "MySQL 嵌套过程含异构及空结果集时，单结果接口抛出 UnsupportedClientFeatureError，不合并结果行；后续查询正常。",
         "mode": "mysql"
       },
       {
-        "name": "不保留空结果集边界",
-        "input": "MySQL 内外层过程；不同列数与类型；中间空结果；适用模式：mysql",
-        "action": "调用嵌套过程并检查逐行字段。",
-        "expected": "不保留空结果集边界。",
+        "name": "首结果集为空",
+        "input": "MySQL 过程内依次返回空集、非空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "mysql"
+      },
+      {
+        "name": "中间结果集为空",
+        "input": "MySQL 过程内依次返回订单行、空集、金额行",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "mysql"
+      },
+      {
+        "name": "末结果集为空",
+        "input": "MySQL 过程内依次返回非空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "mysql"
+      },
+      {
+        "name": "全部结果集为空",
+        "input": "MySQL 过程内依次返回空集、空集",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "mysql"
+      },
+      {
+        "name": "结果集列数不同",
+        "input": "MySQL 过程内依次返回一列结果、两列结果",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
+        "mode": "mysql"
+      },
+      {
+        "name": "结果集类型不同",
+        "input": "MySQL 过程内依次返回整数和文本、整数和 Decimal",
+        "action": "分别通过直接行接口和预编译行接口调用；异常后执行基础查询。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并业务行；后续查询返回 987。",
         "mode": "mysql"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_routine_result_set_boundaries"
     ]
   },
   "KB-PROTO-001": {
@@ -2084,28 +1817,28 @@
         "name": "/* x */ CALL demo($2, $1, NULL)",
         "input": "/* x */ CALL demo($2, $1, NULL)",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('CALL', None, 'demo', (2, 1, None))",
+        "expected": "内部识别结果为 ('CALL', None, 'demo', (2, 1, None))。",
         "mode": "oracle"
       },
       {
         "name": "EXEC \"My Schema\".[My Proc] $1, $2",
         "input": "EXEC \"My Schema\".[My Proc] $1, $2",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('EXEC', 'My Schema', 'My Proc', (1, 2))",
+        "expected": "内部识别结果为 ('EXEC', 'My Schema', 'My Proc', (1, 2))。",
         "mode": "sqlserver"
       },
       {
         "name": "SELECT public.demo($1) AS answer",
         "input": "SELECT public.demo($1) AS answer",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('SELECT', 'public', 'demo', (1,))",
+        "expected": "内部识别结果为 ('SELECT', 'public', 'demo', (1,))。",
         "mode": "sqlserver"
       },
       {
         "name": "select public.demo($1) as \"Answer\";",
         "input": "select public.demo($1) as \"Answer\";",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('SELECT', 'public', 'demo', (1,))",
+        "expected": "内部识别结果为 ('SELECT', 'public', 'demo', (1,))。",
         "mode": "sqlserver"
       },
       {
@@ -2147,28 +1880,28 @@
         "name": "CALL demo(?, ?) # 返回写入 $9",
         "input": "CALL demo(?, ?) # 返回写入 $9\n",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('CALL', None, 'demo', (1, 2))",
+        "expected": "内部识别结果为 ('CALL', None, 'demo', (1, 2))。",
         "mode": "mysql"
       },
       {
         "name": "CALL demo($2, $1)",
         "input": "CALL demo($2, $1)",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('CALL', None, 'demo', (2, 1))",
+        "expected": "内部识别结果为 ('CALL', None, 'demo', (2, 1))。",
         "mode": "mysql"
       },
       {
         "name": "CALL demo(:second, :first)",
         "input": "CALL demo(:second, :first)",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('CALL', None, 'demo', (1, 2))",
+        "expected": "内部识别结果为 ('CALL', None, 'demo', (1, 2))。",
         "mode": "oracle"
       },
       {
         "name": "EXEC demo @second, @first",
         "input": "EXEC demo @second, @first",
         "action": "先改写占位符，再识别内部例程签名；此步骤不执行 SQL。",
-        "expected": "内部识别结果为 ('EXEC', None, 'demo', (1, 2))",
+        "expected": "内部识别结果为 ('EXEC', None, 'demo', (1, 2))。",
         "mode": "sqlserver"
       }
     ]
@@ -2185,84 +1918,84 @@
         "name": "SELECT ?, ?",
         "input": "SELECT ?, ?",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $2",
+        "expected": "SELECT $1, $2。",
         "mode": "mysql"
       },
       {
         "name": "SELECT :2, :1, :2",
         "input": "SELECT :2, :1, :2",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $2, $1, $2",
+        "expected": "SELECT $2, $1, $2。",
         "mode": "oracle"
       },
       {
         "name": "SELECT :label, :LABEL, :other",
         "input": "SELECT :label, :LABEL, :other",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $2, $3",
+        "expected": "SELECT $1, $2, $3。",
         "mode": "oracle"
       },
       {
         "name": "SELECT :name, :1, $2, :NAME, :next",
         "input": "SELECT :name, :1, $2, :NAME, :next",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $3, $1, $2, $4, $5",
+        "expected": "SELECT $3, $1, $2, $4, $5。",
         "mode": "oracle"
       },
       {
         "name": "SELECT @name, @name, @Name",
         "input": "SELECT @name, @name, @Name",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $1, $2",
+        "expected": "SELECT $1, $1, $2。",
         "mode": "sqlserver"
       },
       {
         "name": "SELECT @value, $1, @other",
         "input": "SELECT @value, $1, @other",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $2, $1, $3",
+        "expected": "SELECT $2, $1, $3。",
         "mode": "sqlserver"
       },
       {
         "name": "SELECT ?, :name, @name, $1",
         "input": "SELECT ?, :name, @name, $1",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT ?, :name, @name, $1",
+        "expected": "SELECT ?, :name, @name, $1。",
         "mode": "common"
       },
       {
         "name": "SELECT $1::int, :value, x := 1",
         "input": "SELECT $1::int, :value, x := 1",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1::int, $2, x := 1",
+        "expected": "SELECT $1::int, $2, x := 1。",
         "mode": "oracle"
       },
       {
         "name": "SELECT data ?? 'key', data ?| array['a'], ?",
         "input": "SELECT data ?? 'key', data ?| array['a'], ?",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT data ? 'key', data ?| array['a'], $1",
+        "expected": "SELECT data ? 'key', data ?| array['a'], $1。",
         "mode": "mysql"
       },
       {
         "name": "SELECT foo$1, :name, :2, :NAME",
         "input": "SELECT foo$1, :name, :2, :NAME",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT foo$1, $1, $2, $3",
+        "expected": "SELECT foo$1, $1, $2, $3。",
         "mode": "oracle"
       },
       {
         "name": "DECLARE @x INT=@input; SELECT @X, @input",
         "input": "DECLARE @x INT=@input; SELECT @X, @input",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "DECLARE @x INT=$1; SELECT @X, $1",
+        "expected": "DECLARE @x INT=$1; SELECT @X, $1。",
         "mode": "sqlserver"
       },
       {
         "name": "DECLARE @ret INT; EXEC @ret=demo @formal=@value",
         "input": "DECLARE @ret INT; EXEC @ret=demo @formal=@value",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "DECLARE @ret INT; EXEC @ret=demo @formal=$1",
+        "expected": "DECLARE @ret INT; EXEC @ret=demo @formal=$1。",
         "mode": "sqlserver"
       }
     ]
@@ -2271,7 +2004,7 @@
     "category": "占位符编号与语义保护",
     "input": "引号字符串、标识符、Dollar 引号、嵌套注释中的绑定标记；适用模式：mysql／oracle／sqlserver",
     "action": "在受保护文本外增加一个真实参数并改写。",
-    "expected_result": "受保护文本逐字不变，仅真实参数被转换为 $1。",
+    "expected_result": "受保护文本逐字不变，仅真实参数被转换为 $1",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2303,42 +2036,42 @@
         "name": "反引号与行注释保护",
         "input": "SELECT `?``?`, ? # ?\n, ?",
         "action": "改写 MySQL 参数。",
-        "expected": "SELECT `?``?`, $1 # ?\n, $2",
+        "expected": "SELECT `?``?`, $1 # ?\n, $2。",
         "mode": "mysql"
       },
       {
         "name": "Oracle q 方括号引号",
         "input": "SELECT q'[a :x ' :x]', :x",
         "action": "改写 Oracle 参数。",
-        "expected": "SELECT q'[a :x ' :x]', $1",
+        "expected": "SELECT q'[a :x ' :x]', $1。",
         "mode": "oracle"
       },
       {
         "name": "Oracle q 自定义分隔符",
         "input": "SELECT q'!a :x ' :x!', :x",
         "action": "改写 Oracle 参数。",
-        "expected": "SELECT q'!a :x ' :x!', $1",
+        "expected": "SELECT q'!a :x ' :x!', $1。",
         "mode": "oracle"
       },
       {
         "name": "SQL Server 方括号及系统变量",
         "input": "SELECT [@x]]@x], @@ROWCOUNT, @x",
         "action": "改写 SQL Server 参数。",
-        "expected": "SELECT [@x]]@x], @@ROWCOUNT, $1",
+        "expected": "SELECT [@x]]@x], @@ROWCOUNT, $1。",
         "mode": "sqlserver"
       },
       {
         "name": "E 字符串转义",
         "input": "SELECT E'it\\'s :x', :x",
         "action": "改写 Oracle 参数。",
-        "expected": "SELECT E'it\\'s :x', $1",
+        "expected": "SELECT E'it\\'s :x', $1。",
         "mode": "oracle"
       },
       {
         "name": "关闭 standard_conforming_strings",
         "input": "SELECT 'it\\'s ?', ?",
         "action": "按反斜杠转义规则改写。",
-        "expected": "SELECT 'it\\'s ?', $1",
+        "expected": "SELECT 'it\\'s ?', $1。",
         "mode": "mysql"
       }
     ]
@@ -2347,22 +2080,15 @@
     "category": "占位符编号与语义保护",
     "input": "DECLARE 局部变量、EXEC @formal=@value、重复具名参数",
     "action": "改写 SQL Server 变量及调用语句。",
-    "expected_result": "局部变量和形参标签不改写；EXEC 的外部实参转换为 $n，重复实参复用位置。",
+    "expected_result": "局部变量和形参标签不改写；EXEC 的外部实参转换为 $n，重复实参复用位置",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "局部变量和形参标签不改写",
+        "name": "局部变量和形参标签不改写；EXEC 的外部实参转换为 $n，重复实参复用位置",
         "input": "DECLARE 局部变量、EXEC @formal=@value、重复具名参数",
         "action": "改写 SQL Server 变量及调用语句。",
-        "expected": "局部变量和形参标签不改写",
-        "mode": "common"
-      },
-      {
-        "name": "EXEC 的外部实参转换为 $n，重复实参复用位置",
-        "input": "DECLARE 局部变量、EXEC @formal=@value、重复具名参数",
-        "action": "改写 SQL Server 变量及调用语句。",
-        "expected": "EXEC 的外部实参转换为 $n，重复实参复用位置。",
+        "expected": "局部变量和形参标签不改写；EXEC 的外部实参转换为 $n，重复实参复用位置。",
         "mode": "common"
       }
     ]
@@ -2461,36 +2187,15 @@
     "category": "参数绑定接口与缓存复用",
     "input": "三模式原生占位符；查询值 1、2、3；缓存 0／100；含注入文本；适用模式：mysql／oracle／sqlserver",
     "action": "依次执行查询、prepare、批量和游标，注入参数错误后再次查询。",
-    "expected_result": "对应读取 one、two、three；游标得到 [2,3,4]；业务文本不作为 SQL 执行；错误后查询 987 正常。",
+    "expected_result": "对应读取 one、two、three；游标得到 [2,3,4]；业务文本不作为 SQL 执行；错误后查询 987 正常",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "对应读取 one、two、three",
+        "name": "对应读取 one、two、three；游标得到 [2,3,4]；业务文本不作为 SQL 执行；错误后查询 987 正常",
         "input": "三模式原生占位符；查询值 1、2、3；缓存 0／100；含注入文本；适用模式：mysql／oracle／sqlserver",
         "action": "依次执行查询、prepare、批量和游标，注入参数错误后再次查询。",
-        "expected": "对应读取 one、two、three",
-        "mode": "common"
-      },
-      {
-        "name": "游标得到 [2,3,4]",
-        "input": "三模式原生占位符；查询值 1、2、3；缓存 0／100；含注入文本；适用模式：mysql／oracle／sqlserver",
-        "action": "依次执行查询、prepare、批量和游标，注入参数错误后再次查询。",
-        "expected": "游标得到 [2,3,4]",
-        "mode": "common"
-      },
-      {
-        "name": "业务文本不作为 SQL 执行",
-        "input": "三模式原生占位符；查询值 1、2、3；缓存 0／100；含注入文本；适用模式：mysql／oracle／sqlserver",
-        "action": "依次执行查询、prepare、批量和游标，注入参数错误后再次查询。",
-        "expected": "业务文本不作为 SQL 执行",
-        "mode": "common"
-      },
-      {
-        "name": "错误后查询 987 正常",
-        "input": "三模式原生占位符；查询值 1、2、3；缓存 0／100；含注入文本；适用模式：mysql／oracle／sqlserver",
-        "action": "依次执行查询、prepare、批量和游标，注入参数错误后再次查询。",
-        "expected": "错误后查询 987 正常。",
+        "expected": "对应读取 one、two、three；游标得到 [2,3,4]；业务文本不作为 SQL 执行；错误后查询 987 正常。",
         "mode": "common"
       }
     ]
@@ -2499,29 +2204,15 @@
     "category": "参数绑定接口与缓存复用",
     "input": "字符串 '? :name @name $9'；注释；整数 42、NULL 及非法类型；适用模式：mysql／oracle／sqlserver",
     "action": "执行零参数 SQL 及带参数预编译查询。",
-    "expected_result": "字符串原样返回，execute 状态为 SELECT 1；42 和 NULL 正确返回；非法类型抛 DataError 后可继续执行。",
+    "expected_result": "字符串原样返回，execute 状态为 SELECT 1；42 和 NULL 正确返回；非法类型抛 DataError 后可继续执行",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "字符串原样返回，execute 状态为 SELECT 1",
+        "name": "字符串原样返回，execute 状态为 SELECT 1；42 和 NULL 正确返回；非法类型抛 DataError 后可继续执行",
         "input": "字符串 '? :name @name $9'；注释；整数 42、NULL 及非法类型；适用模式：mysql／oracle／sqlserver",
         "action": "执行零参数 SQL 及带参数预编译查询。",
-        "expected": "字符串原样返回，execute 状态为 SELECT 1",
-        "mode": "common"
-      },
-      {
-        "name": "42 和 NULL 正确返回",
-        "input": "字符串 '? :name @name $9'；注释；整数 42、NULL 及非法类型；适用模式：mysql／oracle／sqlserver",
-        "action": "执行零参数 SQL 及带参数预编译查询。",
-        "expected": "42 和 NULL 正确返回",
-        "mode": "common"
-      },
-      {
-        "name": "非法类型抛 DataError 后可继续执行",
-        "input": "字符串 '? :name @name $9'；注释；整数 42、NULL 及非法类型；适用模式：mysql／oracle／sqlserver",
-        "action": "执行零参数 SQL 及带参数预编译查询。",
-        "expected": "非法类型抛 DataError 后可继续执行。",
+        "expected": "字符串原样返回，execute 状态为 SELECT 1；42 和 NULL 正确返回；非法类型抛 DataError 后可继续执行。",
         "mode": "common"
       }
     ]
@@ -2530,29 +2221,15 @@
     "category": "参数绑定接口与缓存复用",
     "input": "SQL Server 局部变量、具名 EXEC、位置 CALL 及歧义赋值；适用模式：sqlserver",
     "action": "分别执行服务端限制语句与可用绑定形式。",
-    "expected_result": "限制形式报告 42P02 或 42601；位置调用可返回整数 42；歧义赋值由驱动拒绝，后续查询正常。",
+    "expected_result": "限制形式报告 42P02 或 42601；位置调用可返回整数 42；歧义赋值由驱动拒绝，后续查询正常",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "限制形式报告 42P02 或 42601",
+        "name": "限制形式报告 42P02 或 42601；位置调用可返回整数 42；歧义赋值由驱动拒绝，后续查询正常",
         "input": "SQL Server 局部变量、具名 EXEC、位置 CALL 及歧义赋值；适用模式：sqlserver",
         "action": "分别执行服务端限制语句与可用绑定形式。",
-        "expected": "限制形式报告 42P02 或 42601",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "位置调用可返回整数 42",
-        "input": "SQL Server 局部变量、具名 EXEC、位置 CALL 及歧义赋值；适用模式：sqlserver",
-        "action": "分别执行服务端限制语句与可用绑定形式。",
-        "expected": "位置调用可返回整数 42",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "歧义赋值由驱动拒绝，后续查询正常",
-        "input": "SQL Server 局部变量、具名 EXEC、位置 CALL 及歧义赋值；适用模式：sqlserver",
-        "action": "分别执行服务端限制语句与可用绑定形式。",
-        "expected": "歧义赋值由驱动拒绝，后续查询正常。",
+        "expected": "限制形式报告 42P02 或 42601；位置调用可返回整数 42；歧义赋值由驱动拒绝，后续查询正常。",
         "mode": "sqlserver"
       }
     ]
@@ -2606,22 +2283,15 @@
     "category": "参数绑定接口与缓存复用",
     "input": "已缓存的改写 SQL；事务内游标；输入 42、7、99；适用模式：mysql／oracle／sqlserver",
     "action": "先执行并缓存，再迭代游标、清理并重新执行。",
-    "expected_result": "三次分别得到 42、7、99；服务端缓存语句名称未被游标清理误关闭。",
+    "expected_result": "三次分别得到 42、7、99；服务端缓存语句名称未被游标清理误关闭",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "三次分别得到 42、7、99",
+        "name": "三次分别得到 42、7、99；服务端缓存语句名称未被游标清理误关闭",
         "input": "已缓存的改写 SQL；事务内游标；输入 42、7、99；适用模式：mysql／oracle／sqlserver",
         "action": "先执行并缓存，再迭代游标、清理并重新执行。",
-        "expected": "三次分别得到 42、7、99",
-        "mode": "common"
-      },
-      {
-        "name": "服务端缓存语句名称未被游标清理误关闭",
-        "input": "已缓存的改写 SQL；事务内游标；输入 42、7、99；适用模式：mysql／oracle／sqlserver",
-        "action": "先执行并缓存，再迭代游标、清理并重新执行。",
-        "expected": "服务端缓存语句名称未被游标清理误关闭。",
+        "expected": "三次分别得到 42、7、99；服务端缓存语句名称未被游标清理误关闭。",
         "mode": "common"
       }
     ]
@@ -2630,7 +2300,7 @@
     "category": "握手、模式校验与地址回退",
     "input": "显式 kes_mode 与实际实例模式不同；适用模式：mysql／oracle／sqlserver",
     "action": "尝试建立连接。",
-    "expected_result": "抛 ClientConfigurationError，错误信息说明模式不匹配。",
+    "expected_result": "抛 ClientConfigurationError，错误信息说明模式不匹配",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2647,7 +2317,7 @@
     "category": "握手、模式校验与地址回退",
     "input": "错误模式及唯一 application_name；观察连接；适用模式：mysql／oracle／sqlserver",
     "action": "触发模式初始化失败后查询服务端活动会话。",
-    "expected_result": "连接报 ClientConfigurationError，同名服务端会话数归零。",
+    "expected_result": "连接报 ClientConfigurationError，同名服务端会话数归零",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2664,7 +2334,7 @@
     "category": "COPY 格式与异步数据链路",
     "input": "内存 bytes CSV 与 bytes 类型的文件路径；适用模式：mysql／oracle／sqlserver",
     "action": "分别执行 copy_to_table()。",
-    "expected_result": "各返回 COPY 1，表中得到 (1,'inline') 和 (2,'file-path')。",
+    "expected_result": "各返回 COPY 1，表中得到 (1,'inline') 和 (2,'file-path')",
     "kind": "修改路径回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2681,7 +2351,7 @@
     "category": "COPY 格式与异步数据链路",
     "input": "内存 bytes；文件路径探测产生异常；适用模式：mysql／oracle／sqlserver",
     "action": "模拟路径探测错误后继续 COPY。",
-    "expected_result": "仍按内存数据导入，返回 COPY 1，表内得到 (1,'inline')。",
+    "expected_result": "仍按内存数据导入，返回 COPY 1，表内得到 (1,'inline')",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2698,22 +2368,15 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "小结果 COPY；输出回调抛 RuntimeError；适用模式：mysql／oracle／sqlserver",
     "action": "COPY 完成后让输出回调失败，再执行查询。",
-    "expected_result": "原回调错误被抛出；不出现无限取消等待，2 秒内后续查询返回 1。",
+    "expected_result": "原回调错误被抛出；不出现无限取消等待，2 秒内后续查询返回 1",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "原回调错误被抛出",
+        "name": "原回调错误被抛出；不出现无限取消等待，2 秒内后续查询返回 1",
         "input": "小结果 COPY；输出回调抛 RuntimeError；适用模式：mysql／oracle／sqlserver",
         "action": "COPY 完成后让输出回调失败，再执行查询。",
-        "expected": "原回调错误被抛出",
-        "mode": "common"
-      },
-      {
-        "name": "不出现无限取消等待，2 秒内后续查询返回 1",
-        "input": "小结果 COPY；输出回调抛 RuntimeError；适用模式：mysql／oracle／sqlserver",
-        "action": "COPY 完成后让输出回调失败，再执行查询。",
-        "expected": "不出现无限取消等待，2 秒内后续查询返回 1。",
+        "expected": "原回调错误被抛出；不出现无限取消等待，2 秒内后续查询返回 1。",
         "mode": "common"
       }
     ]
@@ -2722,7 +2385,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "大结果 COPY；传输中输出回调抛 RuntimeError；适用模式：mysql／oracle／sqlserver",
     "action": "导出期间触发回调异常并再次查询。",
-    "expected_result": "原回调错误被抛出，2 秒内连接可复用，原表记录数不变。",
+    "expected_result": "原回调错误被抛出，2 秒内连接可复用，原表记录数不变",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2739,7 +2402,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "异步输入源在首次或部分发送后抛异常；适用模式：mysql／oracle／sqlserver",
     "action": "执行 COPY 并检查数据及后续查询。",
-    "expected_result": "抛指定 RuntimeError，目标表记录数为 0，连接可继续查询。",
+    "expected_result": "抛指定 RuntimeError，目标表记录数为 0，连接可继续查询",
     "kind": "修改路径回归",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2756,7 +2419,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "异步输入源延迟超过 COPY timeout；适用模式：mysql／oracle／sqlserver",
     "action": "触发输入超时并检查目标表。",
-    "expected_result": "抛 TimeoutError，未留下部分数据，后续查询返回 1。",
+    "expected_result": "抛 TimeoutError，未留下部分数据，后续查询返回 1",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2773,7 +2436,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "服务端先拒绝数据，输入源稍后抛异常；适用模式：mysql／oracle／sqlserver",
     "action": "构造服务端错误与延迟输入异常时序。",
-    "expected_result": "抛用例规定的 late source failure，表内无部分数据，连接不被错误取消。",
+    "expected_result": "抛用例规定的 late source failure，表内无部分数据，连接不被错误取消",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2790,22 +2453,15 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "COPY 服务端错误与输入源超时同时发生；适用模式：mysql／oracle／sqlserver",
     "action": "重复触发竞态并查询连接。",
-    "expected_result": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError；表内无部分数据，连接可复用。",
+    "expected_result": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError；表内无部分数据，连接可复用",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError",
+        "name": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError；表内无部分数据，连接可复用",
         "input": "COPY 服务端错误与输入源超时同时发生；适用模式：mysql／oracle／sqlserver",
         "action": "重复触发竞态并查询连接。",
-        "expected": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError",
-        "mode": "common"
-      },
-      {
-        "name": "表内无部分数据，连接可复用",
-        "input": "COPY 服务端错误与输入源超时同时发生；适用模式：mysql／oracle／sqlserver",
-        "action": "重复触发竞态并查询连接。",
-        "expected": "表内无部分数据，连接可复用。",
+        "expected": "允许 TimeoutError 或数据库错误，但不允许 InternalClientError；表内无部分数据，连接可复用。",
         "mode": "common"
       }
     ]
@@ -2814,7 +2470,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "小结果 COPY 已结束；输出回调超时；适用模式：mysql／oracle／sqlserver",
     "action": "完成传输后让输出处理超时。",
-    "expected_result": "抛 TimeoutError，不取消已空闲连接，2 秒内后续查询返回 1。",
+    "expected_result": "抛 TimeoutError，不取消已空闲连接，2 秒内后续查询返回 1",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2831,7 +2487,7 @@
     "category": "COPY 异常、超时与取消恢复",
     "input": "COPY 服务端先报错；随后取消输入任务；适用模式：mysql／oracle／sqlserver",
     "action": "按指定时序触发服务端错误与任务取消。",
-    "expected_result": "抛 CancelledError，目标表为空，后续查询不阻塞。",
+    "expected_result": "抛 CancelledError，目标表为空，后续查询不阻塞",
     "kind": "修改路径回归",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -2848,7 +2504,7 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "SQL Server 整数、NUMERIC(20,4)、NVARCHAR(30)、DATE、时间精度 3；适用模式：sqlserver",
     "action": "从当前 KES 系统目录反射表列。",
-    "expected_result": "名称及顺序正确，数值精度 20/4、字符长度 30、日期与时间精度 3 正确。",
+    "expected_result": "名称及顺序正确，数值精度 20/4、字符长度 30、日期与时间精度 3 正确",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2865,7 +2521,7 @@
     "category": "统一入口、模式选择与连接参数",
     "input": "三模式统一 URL kingbase+asynckb；整数参数 9；适用模式：mysql／oracle／sqlserver",
     "action": "首次连接自动选择方言，再编译并执行绑定查询。",
-    "expected_result": "实际模式和方言类匹配，使用 $1 参数，返回 9。",
+    "expected_result": "实际模式和方言类匹配，使用 $1 参数，返回 9",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2882,15 +2538,29 @@
     "category": "统一入口、模式选择与连接参数",
     "input": "URL 中 SSL、statement_cache_size=2、command_timeout=5；适用模式：mysql／oracle／sqlserver",
     "action": "通过 URL 创建引擎并读取底层连接配置。",
-    "expected_result": "参数传给 asynckb 并正确归一化，模式正确，查询返回 1。",
+    "expected_result": "抛 TimeoutError，不建立可用数据库连接；抛 TimeoutError；回滚后查询返回 1；缓存只保留两条，首条被淘汰；有效期结束后缓存清空",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "参数传给 asynckb 并正确归一化，模式正确，查询返回 1",
-        "input": "URL 中 SSL、statement_cache_size=2、command_timeout=5；适用模式：mysql／oracle／sqlserver",
-        "action": "通过 URL 创建引擎并读取底层连接配置。",
-        "expected": "参数传给 asynckb 并正确归一化，模式正确，查询返回 1。",
+        "name": "连接超时生效",
+        "input": "URL 设置连接超时 0.1 秒；握手服务不响应",
+        "action": "通过 SQLAlchemy 建立连接，核对超时及服务端收到连接。",
+        "expected": "抛 TimeoutError，不建立可用数据库连接。",
+        "mode": "common"
+      },
+      {
+        "name": "命令超时与恢复",
+        "input": "URL 设置命令超时 0.1 秒；执行 1 秒等待",
+        "action": "执行等待查询，捕获超时并回滚，再执行基础查询。",
+        "expected": "抛 TimeoutError；回滚后查询返回 1。",
+        "mode": "common"
+      },
+      {
+        "name": "缓存容量与有效期生效",
+        "input": "驱动缓存容量 2；有效期 0.2 秒；三条不同查询",
+        "action": "依次执行查询，再等待超过有效期。",
+        "expected": "缓存只保留两条，首条被淘汰；有效期结束后缓存清空。",
         "mode": "common"
       }
     ]
@@ -2899,7 +2569,7 @@
     "category": "事务、连接探活与语句缓存",
     "input": "AUTOCOMMIT；skip_autocommit_rollback 选项；适用模式：mysql／oracle／sqlserver",
     "action": "获取连接、查询并归还。",
-    "expected_result": "查询返回 1，自动提交路径不发生无效回滚错误。",
+    "expected_result": "查询返回 1，自动提交路径不发生无效回滚错误",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2916,7 +2586,7 @@
     "category": "事务、连接探活与语句缓存",
     "input": "会话隔离级别 SERIALIZABLE；适用模式：mysql／oracle／sqlserver",
     "action": "通过 SQLAlchemy 查询当前隔离级别。",
-    "expected_result": "get_isolation_level() 返回 SERIALIZABLE，而非硬编码默认值。",
+    "expected_result": "get_isolation_level() 返回 SERIALIZABLE，而非硬编码默认值",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2931,34 +2601,51 @@
   },
   "KB-SA-009": {
     "category": "事务、连接探活与语句缓存",
-    "input": "pool_pre_ping=True；终止已归还连接的服务端 PID；适用模式：mysql／oracle／sqlserver",
-    "action": "杀死旧会话后重新借用。",
-    "expected_result": "检测失效并新建不同 PID，查询返回 1。",
+    "input": "pool_pre_ping 重建；首个主机不可达、第二主机连接当前模式的 KES；适用模式：mysql／oracle／sqlserver",
+    "action": "验证失效连接重建及多主机回退后，读取 PID、驱动模式、Engine 方言模式并执行 DATE Codec 查询。",
+    "expected_result": "重建连接 PID 改变；不可达首地址回退到有效地址；驱动与 Engine 模式一致；Oracle DATE 返回 datetime，其余模式返回 date；Engine 方言类不变；异模式连接拒绝且关闭，原连接查询正常",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "检测失效并新建不同 PID，查询返回 1",
-        "input": "pool_pre_ping=True；终止已归还连接的服务端 PID；适用模式：mysql／oracle／sqlserver",
-        "action": "杀死旧会话后重新借用。",
-        "expected": "检测失效并新建不同 PID，查询返回 1。",
+        "name": "连接探活重建与多主机回退",
+        "input": "pool_pre_ping 重建；首个主机不可达、第二主机连接当前模式的 KES；适用模式：mysql／oracle／sqlserver",
+        "action": "验证失效连接重建及多主机回退后，读取 PID、驱动模式、Engine 方言模式并执行 DATE Codec 查询。",
+        "expected": "重建连接 PID 改变；不可达首地址回退到有效地址；驱动与 Engine 模式一致；Oracle DATE 返回 datetime，其余模式返回 date。",
+        "mode": "common"
+      },
+      {
+        "name": "引擎重连模式一致性",
+        "input": "同一 Engine 先后连接不同兼容模式实例",
+        "action": "核对方言类身份；第二条连接必须拒绝并关闭，原连接继续查询。",
+        "expected": "Engine 方言类不变；异模式连接拒绝且关闭，原连接查询正常。",
         "mode": "common"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_engine_keeps_dialect_identity_and_rejects_mode_changes"
     ]
   },
   "KB-SA-010": {
     "category": "事务、连接探活与语句缓存",
-    "input": "SQLAlchemy 与 asynckb 两层语句缓存；DEALLOCATE ALL；适用模式：mysql／oracle／sqlserver",
-    "action": "先缓存查询，再执行全量释放并重查。",
-    "expected_result": "两层缓存均能失效重建，查询结果始终正确。",
+    "input": "SQLAlchemy 与 asynckb 两层语句缓存；DEALLOCATE ALL；单语句及后接 SELECT；适用模式：mysql／oracle／sqlserver",
+    "action": "先缓存查询，执行 DEALLOCATE ALL 及 DEALLOCATE ALL; SELECT ...，分别检查缓存失效并重新执行查询。",
+    "expected_result": "驱动旧语句关闭，SQLAlchemy 缓存清空；重执行使用新语句且结果正确；抛 ProgrammingError，释放命令未执行；两层缓存不误清理，后续查询正确",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "两层缓存均能失效重建，查询结果始终正确",
-        "input": "SQLAlchemy 与 asynckb 两层语句缓存；DEALLOCATE ALL；适用模式：mysql／oracle／sqlserver",
-        "action": "先缓存查询，再执行全量释放并重查。",
-        "expected": "两层缓存均能失效重建，查询结果始终正确。",
+        "name": "带注释释放双层缓存",
+        "input": "两层均已缓存查询；释放命令后带行注释",
+        "action": "执行释放后直接重执行原查询，检查对象身份和关闭状态。",
+        "expected": "驱动旧语句关闭，SQLAlchemy 缓存清空；重执行使用新语句且结果正确。",
+        "mode": "common"
+      },
+      {
+        "name": "扩展协议拒绝释放与查询批次",
+        "input": "SQLAlchemy 同时提交释放命令和查询",
+        "action": "捕获准备阶段错误，核对旧缓存仍有效；回滚后重执行原查询。",
+        "expected": "抛 ProgrammingError，释放命令未执行；两层缓存不误清理，后续查询正确。",
         "mode": "common"
       }
     ]
@@ -2967,7 +2654,7 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "普通视图、表及 SQLAlchemy 2 批量反射；适用模式：mysql／oracle／sqlserver",
     "action": "查询视图列表／定义和批量列／主键信息。",
-    "expected_result": "视图发现、定义和存在性正确，列及主键匹配，视图返回 (1,'view-row')。",
+    "expected_result": "视图发现、定义和存在性正确，列及主键匹配，视图返回 (1,'view-row')",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -2984,29 +2671,15 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "引号标识符、保留字列名、注释／索引／序列；嵌套事务；适用模式：mysql／oracle／sqlserver",
     "action": "创建并反射对象，执行保存点提交和回滚。",
-    "expected_result": "标识符及注释保留；约束索引正确；最终仅保留预期已提交行。",
+    "expected_result": "标识符及注释保留；约束索引正确；最终仅保留预期已提交行",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "标识符及注释保留",
+        "name": "标识符及注释保留；约束索引正确；最终仅保留预期已提交行",
         "input": "引号标识符、保留字列名、注释／索引／序列；嵌套事务；适用模式：mysql／oracle／sqlserver",
         "action": "创建并反射对象，执行保存点提交和回滚。",
-        "expected": "标识符及注释保留",
-        "mode": "common"
-      },
-      {
-        "name": "约束索引正确",
-        "input": "引号标识符、保留字列名、注释／索引／序列；嵌套事务；适用模式：mysql／oracle／sqlserver",
-        "action": "创建并反射对象，执行保存点提交和回滚。",
-        "expected": "约束索引正确",
-        "mode": "common"
-      },
-      {
-        "name": "最终仅保留预期已提交行",
-        "input": "引号标识符、保留字列名、注释／索引／序列；嵌套事务；适用模式：mysql／oracle／sqlserver",
-        "action": "创建并反射对象，执行保存点提交和回滚。",
-        "expected": "最终仅保留预期已提交行。",
+        "expected": "标识符及注释保留；约束索引正确；最终仅保留预期已提交行。",
         "mode": "common"
       }
     ]
@@ -3015,86 +2688,112 @@
     "category": "三模式 CRUD、分页、流式读取与编译",
     "input": "MySQL 自增、upsert、分页、流式读取及专有列类型；适用模式：mysql",
     "action": "创建 CRUD／约束对象，查询并完整反射。",
-    "expected_result": "自增主键、upsert、分页和流读取正确；ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确。",
+    "expected_result": "自增主键、upsert、分页和流读取正确；ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确；所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换；时间值、正负号、时长和 Python 类型一致，不重复转换",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "自增主键、upsert、分页和流读取正确",
+        "name": "自增主键、upsert、分页和流读取正确；ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确",
         "input": "MySQL 自增、upsert、分页、流式读取及专有列类型；适用模式：mysql",
         "action": "创建 CRUD／约束对象，查询并完整反射。",
-        "expected": "自增主键、upsert、分页和流读取正确",
+        "expected": "自增主键、upsert、分页和流读取正确；ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确。",
         "mode": "mysql"
       },
       {
-        "name": "ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确",
-        "input": "MySQL 自增、upsert、分页、流式读取及专有列类型；适用模式：mysql",
-        "action": "创建 CRUD／约束对象，查询并完整反射。",
-        "expected": "ENUM／SET／BIT、默认值、外键、索引及生成列元信息正确。",
+        "name": "Decimal 精度及双向交叉读写",
+        "input": "NUMERIC(18,2)、(20,4)、(20,18)、(38,18)；包含大整数、小数尾数及负值",
+        "action": "执行单条插入、更新和批量插入；原生驱动与 SQLAlchemy 双向读写并反射列类型。",
+        "expected": "所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换。",
+        "mode": "mysql"
+      },
+      {
+        "name": "TIME 双向交叉读写",
+        "input": "普通时间、零值、超过 24 小时、负时间、微秒及 NULL",
+        "action": "SQLAlchemy 写入原生读取，再反向写入和读取。",
+        "expected": "时间值、正负号、时长和 Python 类型一致，不重复转换。",
         "mode": "mysql"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_sqlalchemy_high_precision_numeric_round_trip",
+      "tests/review/test_review_regressions.py::test_sqlalchemy_native_time_and_uuid_round_trip"
     ]
   },
   "KB-SA-014": {
     "category": "三模式 CRUD、分页、流式读取与编译",
     "input": "SQL Server identity、数值列、RETURNING、分页与目录对象；适用模式：sqlserver",
     "action": "执行 CRUD、流读取和反射。",
-    "expected_result": "返回主键及更新／删除输出正确；分页行符合预期；列类型、约束、索引与注释完整。",
+    "expected_result": "返回主键及更新／删除输出正确；分页行符合预期；列类型、约束、索引与注释完整；所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换；BIT 返回 bool，标识符返回 UUID；布尔值不转成 int，UUID 不重复解码",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "返回主键及更新／删除输出正确",
+        "name": "返回主键及更新／删除输出正确；分页行符合预期；列类型、约束、索引与注释完整",
         "input": "SQL Server identity、数值列、RETURNING、分页与目录对象；适用模式：sqlserver",
         "action": "执行 CRUD、流读取和反射。",
-        "expected": "返回主键及更新／删除输出正确",
+        "expected": "返回主键及更新／删除输出正确；分页行符合预期；列类型、约束、索引与注释完整。",
         "mode": "sqlserver"
       },
       {
-        "name": "分页行符合预期",
-        "input": "SQL Server identity、数值列、RETURNING、分页与目录对象；适用模式：sqlserver",
-        "action": "执行 CRUD、流读取和反射。",
-        "expected": "分页行符合预期",
+        "name": "Decimal 精度及双向交叉读写",
+        "input": "NUMERIC(18,2)、(20,4)、(20,18)、(38,18)；包含大整数、小数尾数及负值",
+        "action": "执行单条插入、更新和批量插入；原生驱动与 SQLAlchemy 双向读写并反射列类型。",
+        "expected": "所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换。",
         "mode": "sqlserver"
       },
       {
-        "name": "列类型、约束、索引与注释完整",
-        "input": "SQL Server identity、数值列、RETURNING、分页与目录对象；适用模式：sqlserver",
-        "action": "执行 CRUD、流读取和反射。",
-        "expected": "列类型、约束、索引与注释完整。",
+        "name": "BIT 与 UUID 双向交叉读写",
+        "input": "True、False 及 UUID 对象",
+        "action": "经 SQLAlchemy 与原生驱动分别绑定并互读。",
+        "expected": "BIT 返回 bool，标识符返回 UUID；布尔值不转成 int，UUID 不重复解码。",
         "mode": "sqlserver"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_sqlalchemy_high_precision_numeric_round_trip",
+      "tests/review/test_review_regressions.py::test_sqlalchemy_sqlserver_bit_and_uuid_bind_result_types"
     ]
   },
   "KB-SA-015": {
     "category": "三模式 CRUD、分页、流式读取与编译",
     "input": "Oracle identity、sequence、RETURNING、计算列及约束；适用模式：oracle",
     "action": "执行单条／批量 CRUD、序列、流读取与反射。",
-    "expected_result": "主键和返回值正确，计算列结果正确；identity、检查约束、外键、序列及注释元信息完整。",
+    "expected_result": "主键和返回值正确，计算列结果正确；identity、检查约束、外键、序列及注释元信息完整；所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换；字面量与表达式未截断，默认值及约束的实际行为正确",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "主键和返回值正确，计算列结果正确",
+        "name": "主键和返回值正确，计算列结果正确；identity、检查约束、外键、序列及注释元信息完整",
         "input": "Oracle identity、sequence、RETURNING、计算列及约束；适用模式：oracle",
         "action": "执行单条／批量 CRUD、序列、流读取与反射。",
-        "expected": "主键和返回值正确，计算列结果正确",
+        "expected": "主键和返回值正确，计算列结果正确；identity、检查约束、外键、序列及注释元信息完整。",
         "mode": "oracle"
       },
       {
-        "name": "identity、检查约束、外键、序列及注释元信息完整",
-        "input": "Oracle identity、sequence、RETURNING、计算列及约束；适用模式：oracle",
-        "action": "执行单条／批量 CRUD、序列、流读取与反射。",
-        "expected": "identity、检查约束、外键、序列及注释元信息完整。",
+        "name": "Decimal 精度及双向交叉读写",
+        "input": "NUMERIC(18,2)、(20,4)、(20,18)、(38,18)；包含大整数、小数尾数及负值",
+        "action": "执行单条插入、更新和批量插入；原生驱动与 SQLAlchemy 双向读写并反射列类型。",
+        "expected": "所有返回值逐位一致且为 Decimal；列精度和小数位符合定义，无 float 中间转换。",
+        "mode": "oracle"
+      },
+      {
+        "name": "默认值及约束表达式完整性",
+        "input": "含双冒号的字符串默认值、函数表达式和检查约束",
+        "action": "反射列与约束，并实际插入默认值数据。",
+        "expected": "字面量与表达式未截断，默认值及约束的实际行为正确。",
         "mode": "oracle"
       }
+    ],
+    "additional_sources": [
+      "tests/review/test_review_regressions.py::test_sqlalchemy_high_precision_numeric_round_trip",
+      "tests/review/test_review_regressions.py::test_oracle_reflected_default_preserves_double_colon_literal"
     ]
   },
   "KB-SA-016": {
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "Oracle CHAR(8)、NCHAR(9)、VARCHAR2(20)、NVARCHAR2(21)；适用模式：oracle",
     "action": "反射四类字符列长度。",
-    "expected_result": "长度分别为 8、9、20、21，不返回无效零长度。",
+    "expected_result": "长度分别为 8、9、20、21，不返回无效零长度",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3111,7 +2810,7 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "Oracle 另一个 owner 下的表与访问授权；适用模式：oracle",
     "action": "发现 schema，按 owner 反射并查询。",
-    "expected_result": "schema 及表可发现，列为 id/name，返回 (1,'cross-owner')。",
+    "expected_result": "schema 及表可发现，列为 id/name，返回 (1,'cross-owner')",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3128,7 +2827,7 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "Oracle 引号混合大小写用户名及列 Id；适用模式：oracle",
     "action": "使用该用户连接，反射默认 owner 下的表。",
-    "expected_result": "精确匹配 owner，不错误大小写归一化，列 Id 可查询到 1。",
+    "expected_result": "精确匹配 owner，不错误大小写归一化，列 Id 可查询到 1",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3145,7 +2844,7 @@
     "category": "事务、连接探活与语句缓存",
     "input": "SQLAlchemy executemany 中途约束错误；适用模式：mysql／oracle／sqlserver",
     "action": "执行失败批次并回滚，再查询。",
-    "expected_result": "抛 DBAPIError，表内无部分写入，后续查询返回 1。",
+    "expected_result": "抛 DBAPIError，表内无部分写入，后续查询返回 1",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -3162,22 +2861,15 @@
     "category": "目录反射、类型及跨 schema 元信息",
     "input": "当前 schema、物化视图、不存在的对象；适用模式：mysql／oracle／sqlserver",
     "action": "调用 inspector 的各类边界反射接口。",
-    "expected_result": "正确列出 schema；不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据。",
+    "expected_result": "正确列出 schema；不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "正确列出 schema",
+        "name": "正确列出 schema；不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据",
         "input": "当前 schema、物化视图、不存在的对象；适用模式：mysql／oracle／sqlserver",
         "action": "调用 inspector 的各类边界反射接口。",
-        "expected": "正确列出 schema",
-        "mode": "common"
-      },
-      {
-        "name": "不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据",
-        "input": "当前 schema、物化视图、不存在的对象；适用模式：mysql／oracle／sqlserver",
-        "action": "调用 inspector 的各类边界反射接口。",
-        "expected": "不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据。",
+        "expected": "正确列出 schema；不存在对象按接口返回空列表或抛 NoSuchTableError，不伪造元数据。",
         "mode": "common"
       }
     ]
@@ -3186,22 +2878,15 @@
     "category": "统一入口、模式选择与连接参数",
     "input": "URL 中 SSL 别名、多主机、两层缓存、超时、direct_tls",
     "action": "解析 URL 并检查 connect 参数。",
-    "expected_result": "数字和布尔值正确转换、SSL 别名归一、多主机对应；不注入固定 kes_mode，fallback 选用对应连接池。",
+    "expected_result": "数字和布尔值正确转换、SSL 别名归一、多主机对应；不注入固定 kes_mode，fallback 选用对应连接池",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "数字和布尔值正确转换、SSL 别名归一、多主机对应",
+        "name": "数字和布尔值正确转换、SSL 别名归一、多主机对应；不注入固定 kes_mode，fallback 选用对应连接池",
         "input": "URL 中 SSL 别名、多主机、两层缓存、超时、direct_tls",
         "action": "解析 URL 并检查 connect 参数。",
-        "expected": "数字和布尔值正确转换、SSL 别名归一、多主机对应",
-        "mode": "common"
-      },
-      {
-        "name": "不注入固定 kes_mode，fallback 选用对应连接池",
-        "input": "URL 中 SSL 别名、多主机、两层缓存、超时、direct_tls",
-        "action": "解析 URL 并检查 connect 参数。",
-        "expected": "不注入固定 kes_mode，fallback 选用对应连接池。",
+        "expected": "数字和布尔值正确转换、SSL 别名归一、多主机对应；不注入固定 kes_mode，fallback 选用对应连接池。",
         "mode": "common"
       }
     ]
@@ -3210,22 +2895,15 @@
     "category": "统一入口、模式选择与连接参数",
     "input": "单主机／多主机 URL；缺失组合、SSL 参数冲突",
     "action": "解析合法 URL 和非法配置。",
-    "expected_result": "合法单主机可省略端口使用默认值；不完整多主机项及冲突 SSL 选项抛 ArgumentError。",
+    "expected_result": "合法单主机可省略端口使用默认值；不完整多主机项及冲突 SSL 选项抛 ArgumentError",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "合法单主机可省略端口使用默认值",
+        "name": "合法单主机可省略端口使用默认值；不完整多主机项及冲突 SSL 选项抛 ArgumentError",
         "input": "单主机／多主机 URL；缺失组合、SSL 参数冲突",
         "action": "解析合法 URL 和非法配置。",
-        "expected": "合法单主机可省略端口使用默认值",
-        "mode": "common"
-      },
-      {
-        "name": "不完整多主机项及冲突 SSL 选项抛 ArgumentError",
-        "input": "单主机／多主机 URL；缺失组合、SSL 参数冲突",
-        "action": "解析合法 URL 和非法配置。",
-        "expected": "不完整多主机项及冲突 SSL 选项抛 ArgumentError。",
+        "expected": "合法单主机可省略端口使用默认值；不完整多主机项及冲突 SSL 选项抛 ArgumentError。",
         "mode": "common"
       }
     ]
@@ -3234,7 +2912,7 @@
     "category": "事务、连接探活与语句缓存",
     "input": "已命名的缓存语句；SQLAlchemy 适配连接执行 DEALLOCATE",
     "action": "执行单条释放后检查两层缓存。",
-    "expected_result": "语句标记为关闭，驱动命名记录及适配层缓存均清理。",
+    "expected_result": "语句标记为关闭，驱动命名记录及适配层缓存均清理",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3251,7 +2929,7 @@
     "category": "独立发行包及方言入口",
     "input": "独立 asynckb 包及本包 C 扩展",
     "action": "导入驱动、protocol 和 pgproto 组件。",
-    "expected_result": "驱动及协议扩展来自 asynckb 命名空间，不依赖原 asyncpg 包。",
+    "expected_result": "驱动及协议扩展来自 asynckb 命名空间，不依赖原 asyncpg 包",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3268,7 +2946,7 @@
     "category": "独立发行包及方言入口",
     "input": "SQLAlchemy URL 入口 kingbase+asynckb",
     "action": "加载方言注册入口。",
-    "expected_result": "加载到 asynckb.dialects.sqlalchemy 中的方言，而非上游驱动入口。",
+    "expected_result": "加载到 asynckb.dialects.sqlalchemy 中的方言，而非上游驱动入口",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3285,7 +2963,7 @@
     "category": "独立发行包及方言入口",
     "input": "asynckb 的 PostgresError、InterfaceError 类型",
     "action": "检查 SQLAlchemy DBAPI 异常转换表。",
-    "expected_result": "两类驱动异常分别映射到 DBAPI Error、InterfaceError。",
+    "expected_result": "两类驱动异常分别映射到 DBAPI Error、InterfaceError",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3302,7 +2980,7 @@
     "category": "复杂类型、类型内省与 OID 发现",
     "input": "三模式 ENUM 标量、数组；自定义文本 Codec；适用模式：mysql／oracle／sqlserver",
     "action": "注册 Codec 后分别绑定 ENUM 值及数组。",
-    "expected_result": "标量返回 'enum: foo'，数组返回 ['enum: foo','enum: bar']，元素同样使用自定义 Codec。",
+    "expected_result": "标量返回 'enum: foo'，数组返回 ['enum: foo','enum: bar']，元素同样使用自定义 Codec",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3319,22 +2997,15 @@
     "category": "复杂类型、类型内省与 OID 发现",
     "input": "两层 DOMAIN 及其整数基类型；适用模式：mysql／oracle／sqlserver",
     "action": "准备并执行 DOMAIN 参数查询，再尝试注册 DOMAIN 自定义 Codec。",
-    "expected_result": "值 7 正常返回，元信息指向标量基类型；DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError。",
+    "expected_result": "值 7 正常返回，元信息指向标量基类型；DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "值 7 正常返回，元信息指向标量基类型",
+        "name": "值 7 正常返回，元信息指向标量基类型；DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError",
         "input": "两层 DOMAIN 及其整数基类型；适用模式：mysql／oracle／sqlserver",
         "action": "准备并执行 DOMAIN 参数查询，再尝试注册 DOMAIN 自定义 Codec。",
-        "expected": "值 7 正常返回，元信息指向标量基类型",
-        "mode": "common"
-      },
-      {
-        "name": "DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError",
-        "input": "两层 DOMAIN 及其整数基类型；适用模式：mysql／oracle／sqlserver",
-        "action": "准备并执行 DOMAIN 参数查询，再尝试注册 DOMAIN 自定义 Codec。",
-        "expected": "DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError。",
+        "expected": "值 7 正常返回，元信息指向标量基类型；DOMAIN 自定义 Codec 抛 UnsupportedClientFeatureError。",
         "mode": "common"
       }
     ]
@@ -3343,7 +3014,7 @@
     "category": "复杂类型、类型内省与 OID 发现",
     "input": "COMPOSITE 类型及映射输入；schema cache reload；适用模式：mysql／oracle／sqlserver",
     "action": "往返复合值、重载缓存，再次执行。",
-    "expected_result": "依次得到 (1,'first')、(2,'second')，元信息仍标识正确的 composite 类型。",
+    "expected_result": "依次得到 (1,'first')、(2,'second')，元信息仍标识正确的 composite 类型",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3360,22 +3031,15 @@
     "category": "复杂类型、类型内省与 OID 发现",
     "input": "RANGE 有界、无界及非法元素个数；适用模式：mysql／oracle／sqlserver",
     "action": "绑定范围并读取，再传入非法形状。",
-    "expected_result": "范围边界按数据库规则归一化，无界结果正确；非法输入抛 DataError。",
+    "expected_result": "范围边界按数据库规则归一化，无界结果正确；非法输入抛 DataError",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "范围边界按数据库规则归一化，无界结果正确",
+        "name": "范围边界按数据库规则归一化，无界结果正确；非法输入抛 DataError",
         "input": "RANGE 有界、无界及非法元素个数；适用模式：mysql／oracle／sqlserver",
         "action": "绑定范围并读取，再传入非法形状。",
-        "expected": "范围边界按数据库规则归一化，无界结果正确",
-        "mode": "common"
-      },
-      {
-        "name": "非法输入抛 DataError",
-        "input": "RANGE 有界、无界及非法元素个数；适用模式：mysql／oracle／sqlserver",
-        "action": "绑定范围并读取，再传入非法形状。",
-        "expected": "非法输入抛 DataError。",
+        "expected": "范围边界按数据库规则归一化，无界结果正确；非法输入抛 DataError。",
         "mode": "common"
       }
     ]
@@ -3384,7 +3048,7 @@
     "category": "三模式基础与专有类型往返",
     "input": "SQL Server SQL_VARIANT；整数 42、文本 hello、绑定文本；适用模式：sqlserver",
     "action": "分别读取异构 SQL_VARIANT 并绑定文本。",
-    "expected_result": "异构值按文本返回 '42'、'hello'，绑定文本 'bound-value' 原样返回。",
+    "expected_result": "异构值按文本返回 '42'、'hello'，绑定文本 'bound-value' 原样返回",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3401,22 +3065,15 @@
     "category": "类型相关约束、事务与错误恢复",
     "input": "Oracle 会话默认 SERIALIZABLE；嵌套事务使用不同隔离级别；适用模式：oracle",
     "action": "创建隐式外层事务，再请求冲突的内层隔离级别。",
-    "expected_result": "外层会话保持 serializable；内外隔离冲突抛 InterfaceError。",
+    "expected_result": "外层会话保持 serializable；内外隔离冲突抛 InterfaceError",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "外层会话保持 serializable",
+        "name": "外层会话保持 serializable；内外隔离冲突抛 InterfaceError",
         "input": "Oracle 会话默认 SERIALIZABLE；嵌套事务使用不同隔离级别；适用模式：oracle",
         "action": "创建隐式外层事务，再请求冲突的内层隔离级别。",
-        "expected": "外层会话保持 serializable",
-        "mode": "oracle"
-      },
-      {
-        "name": "内外隔离冲突抛 InterfaceError",
-        "input": "Oracle 会话默认 SERIALIZABLE；嵌套事务使用不同隔离级别；适用模式：oracle",
-        "action": "创建隐式外层事务，再请求冲突的内层隔离级别。",
-        "expected": "内外隔离冲突抛 InterfaceError。",
+        "expected": "外层会话保持 serializable；内外隔离冲突抛 InterfaceError。",
         "mode": "oracle"
       }
     ]
@@ -3425,7 +3082,7 @@
     "category": "自定义 Codec、别名与重置",
     "input": "MySQL TINYINT 等类型；自定义 Codec 及 builtin Codec；适用模式：mysql",
     "action": "注册、查询、reset，再重复查询。",
-    "expected_result": "自定义转换先生效，重置后恢复默认整数 7／8，而非残留字符串或元组。",
+    "expected_result": "自定义转换先生效，重置后恢复默认整数 7／8，而非残留字符串或元组",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3442,7 +3099,7 @@
     "category": "自定义 Codec、别名与重置",
     "input": "Oracle INTERVAL；自定义文本 Codec；适用模式：oracle",
     "action": "注册 Codec、查询、重置并重新查询。",
-    "expected_result": "自定义时返回标记元组，重置后恢复 '+01 02:03:04.000000'。",
+    "expected_result": "自定义时返回标记元组，重置后恢复 '+01 02:03:04.000000'",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3459,22 +3116,15 @@
     "category": "自定义 Codec、别名与重置",
     "input": "文本 wire 类型错误指定 binary builtin；合法文本及 bytes；适用模式：mysql／oracle／sqlserver",
     "action": "尝试错误注册，再验证默认、文本及二进制路径。",
-    "expected_result": "不兼容注册抛 UnsupportedClientFeatureError；合法查询、bytes 往返和后续连接使用不受影响。",
+    "expected_result": "不兼容注册抛 UnsupportedClientFeatureError；合法查询、bytes 往返和后续连接使用不受影响",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "不兼容注册抛 UnsupportedClientFeatureError",
+        "name": "不兼容注册抛 UnsupportedClientFeatureError；合法查询、bytes 往返和后续连接使用不受影响",
         "input": "文本 wire 类型错误指定 binary builtin；合法文本及 bytes；适用模式：mysql／oracle／sqlserver",
         "action": "尝试错误注册，再验证默认、文本及二进制路径。",
-        "expected": "不兼容注册抛 UnsupportedClientFeatureError",
-        "mode": "common"
-      },
-      {
-        "name": "合法查询、bytes 往返和后续连接使用不受影响",
-        "input": "文本 wire 类型错误指定 binary builtin；合法文本及 bytes；适用模式：mysql／oracle／sqlserver",
-        "action": "尝试错误注册，再验证默认、文本及二进制路径。",
-        "expected": "合法查询、bytes 往返和后续连接使用不受影响。",
+        "expected": "不兼容注册抛 UnsupportedClientFeatureError；合法查询、bytes 往返和后续连接使用不受影响。",
         "mode": "common"
       }
     ]
@@ -3483,22 +3133,15 @@
     "category": "自定义 Codec、别名与重置",
     "input": "Oracle DATE 标准 Codec 名称；tuple 值 (3,)；适用模式：oracle",
     "action": "注册 tuple Codec，绑定并查询文本和 tuple，再重置。",
-    "expected_result": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)；重置后 DATE 返回 datetime。",
+    "expected_result": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)；重置后 DATE 返回 datetime",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)",
+        "name": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)；重置后 DATE 返回 datetime",
         "input": "Oracle DATE 标准 Codec 名称；tuple 值 (3,)；适用模式：oracle",
         "action": "注册 tuple Codec，绑定并查询文本和 tuple，再重置。",
-        "expected": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)",
-        "mode": "oracle"
-      },
-      {
-        "name": "重置后 DATE 返回 datetime",
-        "input": "Oracle DATE 标准 Codec 名称；tuple 值 (3,)；适用模式：oracle",
-        "action": "注册 tuple Codec，绑定并查询文本和 tuple，再重置。",
-        "expected": "重置后 DATE 返回 datetime。",
+        "expected": "epoch 偏移 3 天对应 2000-01-04，tuple 返回 (3,)；重置后 DATE 返回 datetime。",
         "mode": "oracle"
       }
     ]
@@ -3507,29 +3150,15 @@
     "category": "自定义 Codec、别名与重置",
     "input": "MySQL pg_catalog.json；JSON 标量、数组及错误 Python 类型；适用模式：mysql",
     "action": "注册标准 JSON Codec，执行标量与数组绑定并重置。",
-    "expected_result": "标量和数组均使用新 Codec；错误 bytes／整数输入抛 DataError；重置后默认返回 JSON 文本。",
+    "expected_result": "标量和数组均使用新 Codec；错误 bytes／整数输入抛 DataError；重置后默认返回 JSON 文本",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "标量和数组均使用新 Codec",
+        "name": "标量和数组均使用新 Codec；错误 bytes／整数输入抛 DataError；重置后默认返回 JSON 文本",
         "input": "MySQL pg_catalog.json；JSON 标量、数组及错误 Python 类型；适用模式：mysql",
         "action": "注册标准 JSON Codec，执行标量与数组绑定并重置。",
-        "expected": "标量和数组均使用新 Codec",
-        "mode": "mysql"
-      },
-      {
-        "name": "错误 bytes／整数输入抛 DataError",
-        "input": "MySQL pg_catalog.json；JSON 标量、数组及错误 Python 类型；适用模式：mysql",
-        "action": "注册标准 JSON Codec，执行标量与数组绑定并重置。",
-        "expected": "错误 bytes／整数输入抛 DataError",
-        "mode": "mysql"
-      },
-      {
-        "name": "重置后默认返回 JSON 文本",
-        "input": "MySQL pg_catalog.json；JSON 标量、数组及错误 Python 类型；适用模式：mysql",
-        "action": "注册标准 JSON Codec，执行标量与数组绑定并重置。",
-        "expected": "重置后默认返回 JSON 文本。",
+        "expected": "标量和数组均使用新 Codec；错误 bytes／整数输入抛 DataError；重置后默认返回 JSON 文本。",
         "mode": "mysql"
       }
     ]
@@ -3538,22 +3167,15 @@
     "category": "自定义 Codec、别名与重置",
     "input": "MySQL JSON 基类型、DOMAIN 及数组；适用模式：mysql",
     "action": "更新 builtin Codec 后查询基类型和派生类型。",
-    "expected_result": "标量与数组元素均为正确 JSON 文本，可解析为预期对象；恢复后默认行为正常。",
+    "expected_result": "标量与数组元素均为正确 JSON 文本，可解析为预期对象；恢复后默认行为正常",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "标量与数组元素均为正确 JSON 文本，可解析为预期对象",
+        "name": "标量与数组元素均为正确 JSON 文本，可解析为预期对象；恢复后默认行为正常",
         "input": "MySQL JSON 基类型、DOMAIN 及数组；适用模式：mysql",
         "action": "更新 builtin Codec 后查询基类型和派生类型。",
-        "expected": "标量与数组元素均为正确 JSON 文本，可解析为预期对象",
-        "mode": "mysql"
-      },
-      {
-        "name": "恢复后默认行为正常",
-        "input": "MySQL JSON 基类型、DOMAIN 及数组；适用模式：mysql",
-        "action": "更新 builtin Codec 后查询基类型和派生类型。",
-        "expected": "恢复后默认行为正常。",
+        "expected": "标量与数组元素均为正确 JSON 文本，可解析为预期对象；恢复后默认行为正常。",
         "mode": "mysql"
       }
     ]
@@ -3562,22 +3184,15 @@
     "category": "自定义 Codec、别名与重置",
     "input": "MySQL 标准日期时间及 BIT 类型名称；适用模式：mysql",
     "action": "用标准名称注册自定义 Codec，再重置。",
-    "expected_result": "自定义标记生效；重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID。",
+    "expected_result": "自定义标记生效；重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "自定义标记生效",
+        "name": "自定义标记生效；重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID",
         "input": "MySQL 标准日期时间及 BIT 类型名称；适用模式：mysql",
         "action": "用标准名称注册自定义 Codec，再重置。",
-        "expected": "自定义标记生效",
-        "mode": "mysql"
-      },
-      {
-        "name": "重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID",
-        "input": "MySQL 标准日期时间及 BIT 类型名称；适用模式：mysql",
-        "action": "用标准名称注册自定义 Codec，再重置。",
-        "expected": "重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID。",
+        "expected": "自定义标记生效；重置后值恢复对应 KES 默认 Python 表示，别名匹配实际 OID。",
         "mode": "mysql"
       }
     ]
@@ -3586,7 +3201,7 @@
     "category": "自定义 Codec、别名与重置",
     "input": "MySQL 日期时间 tuple；PG epoch 偏移值；适用模式：mysql",
     "action": "注册 tuple Codec，分别读取文本及 tuple。",
-    "expected_result": "文本时间与偏移对应，tuple 原值往返，不因文本 wire 丢失 epoch 语义。",
+    "expected_result": "文本时间与偏移对应，tuple 原值往返，不因文本 wire 丢失 epoch 语义",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3603,22 +3218,15 @@
     "category": "三模式基础与专有类型往返",
     "input": "MySQL TIMESTAMP；date(2025,1,2)、字符串及带时区值；适用模式：mysql",
     "action": "分别绑定合法日期及非法时间输入。",
-    "expected_result": "date 转为 2025-01-02 00:00:00；字符串及有无时区混用抛 DataError。",
+    "expected_result": "date 转为 2025-01-02 00:00:00；字符串及有无时区混用抛 DataError",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "date 转为 2025-01-02 00:00:00",
+        "name": "date 转为 2025-01-02 00:00:00；字符串及有无时区混用抛 DataError",
         "input": "MySQL TIMESTAMP；date(2025,1,2)、字符串及带时区值；适用模式：mysql",
         "action": "分别绑定合法日期及非法时间输入。",
-        "expected": "date 转为 2025-01-02 00:00:00",
-        "mode": "mysql"
-      },
-      {
-        "name": "字符串及有无时区混用抛 DataError",
-        "input": "MySQL TIMESTAMP；date(2025,1,2)、字符串及带时区值；适用模式：mysql",
-        "action": "分别绑定合法日期及非法时间输入。",
-        "expected": "字符串及有无时区混用抛 DataError。",
+        "expected": "date 转为 2025-01-02 00:00:00；字符串及有无时区混用抛 DataError。",
         "mode": "mysql"
       }
     ]
@@ -3986,29 +3594,15 @@
     "category": "三模式基础与专有类型往返",
     "input": "SQL Server master 管理连接；唯一临时业务数据库；ROWVERSION 列；INSERT 和 UPDATE。测试账号需要创建及删除数据库权限。",
     "action": "从 master 创建唯一临时数据库，在其中创建 ROWVERSION 表，插入、查询，再更新、查询。",
-    "expected_result": "插入后返回 8 字节 bytes；更新后仍为 8 字节 bytes，且值与更新前不同；结束后关闭连接并删除本次临时数据库。",
+    "expected_result": "插入后返回 8 字节 bytes；更新后仍为 8 字节 bytes，且值与更新前不同；结束后关闭连接并删除本次临时数据库",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "插入后返回 8 字节 bytes",
+        "name": "插入后返回 8 字节 bytes；更新后仍为 8 字节 bytes，且值与更新前不同；结束后关闭连接并删除本次临时数据库",
         "input": "SQL Server master 管理连接；唯一临时业务数据库；ROWVERSION 列；INSERT 和 UPDATE。测试账号需要创建及删除数据库权限。",
         "action": "从 master 创建唯一临时数据库，在其中创建 ROWVERSION 表，插入、查询，再更新、查询。",
-        "expected": "插入后返回 8 字节 bytes",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "更新后仍为 8 字节 bytes，且值与更新前不同",
-        "input": "SQL Server master 管理连接；唯一临时业务数据库；ROWVERSION 列；INSERT 和 UPDATE。测试账号需要创建及删除数据库权限。",
-        "action": "从 master 创建唯一临时数据库，在其中创建 ROWVERSION 表，插入、查询，再更新、查询。",
-        "expected": "更新后仍为 8 字节 bytes，且值与更新前不同",
-        "mode": "sqlserver"
-      },
-      {
-        "name": "结束后关闭连接并删除本次临时数据库",
-        "input": "SQL Server master 管理连接；唯一临时业务数据库；ROWVERSION 列；INSERT 和 UPDATE。测试账号需要创建及删除数据库权限。",
-        "action": "从 master 创建唯一临时数据库，在其中创建 ROWVERSION 表，插入、查询，再更新、查询。",
-        "expected": "结束后关闭连接并删除本次临时数据库。",
+        "expected": "插入后返回 8 字节 bytes；更新后仍为 8 字节 bytes，且值与更新前不同；结束后关闭连接并删除本次临时数据库。",
         "mode": "sqlserver"
       }
     ]
@@ -4017,29 +3611,15 @@
     "category": "三模式基础与专有类型往返",
     "input": "MySQL 无符号整数最大值、ENUM／SET、含零字节 BINARY／VARBINARY；适用模式：mysql",
     "action": "插入边界值并读取，再传入越界或错误类型。",
-    "expected_result": "最大值 2^32-1、2^64-1 正确；零字节不丢失，ENUM／SET 正确；越界及错误输入明确报错。",
+    "expected_result": "最大值 2^32-1、2^64-1 正确；零字节不丢失，ENUM／SET 正确；越界及错误输入明确报错",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "最大值 2^32-1、2^64-1 正确",
+        "name": "最大值 2^32-1、2^64-1 正确；零字节不丢失，ENUM／SET 正确；越界及错误输入明确报错",
         "input": "MySQL 无符号整数最大值、ENUM／SET、含零字节 BINARY／VARBINARY；适用模式：mysql",
         "action": "插入边界值并读取，再传入越界或错误类型。",
-        "expected": "最大值 2^32-1、2^64-1 正确",
-        "mode": "mysql"
-      },
-      {
-        "name": "零字节不丢失，ENUM／SET 正确",
-        "input": "MySQL 无符号整数最大值、ENUM／SET、含零字节 BINARY／VARBINARY；适用模式：mysql",
-        "action": "插入边界值并读取，再传入越界或错误类型。",
-        "expected": "零字节不丢失，ENUM／SET 正确",
-        "mode": "mysql"
-      },
-      {
-        "name": "越界及错误输入明确报错",
-        "input": "MySQL 无符号整数最大值、ENUM／SET、含零字节 BINARY／VARBINARY；适用模式：mysql",
-        "action": "插入边界值并读取，再传入越界或错误类型。",
-        "expected": "越界及错误输入明确报错。",
+        "expected": "最大值 2^32-1、2^64-1 正确；零字节不丢失，ENUM／SET 正确；越界及错误输入明确报错。",
         "mode": "mysql"
       }
     ]
@@ -4048,22 +3628,15 @@
     "category": "三模式基础与专有类型往返",
     "input": "Oracle ROWID／UROWID、BFILE、BLOB、本地时区时间戳；适用模式：oracle",
     "action": "查询专有类型、元信息及异常二进制绑定。",
-    "expected_result": "二进制和时间戳按预期返回，元信息映射正确；错误的二进制输入被拒绝。",
+    "expected_result": "二进制和时间戳按预期返回，元信息映射正确；错误的二进制输入被拒绝",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "二进制和时间戳按预期返回，元信息映射正确",
+        "name": "二进制和时间戳按预期返回，元信息映射正确；错误的二进制输入被拒绝",
         "input": "Oracle ROWID／UROWID、BFILE、BLOB、本地时区时间戳；适用模式：oracle",
         "action": "查询专有类型、元信息及异常二进制绑定。",
-        "expected": "二进制和时间戳按预期返回，元信息映射正确",
-        "mode": "oracle"
-      },
-      {
-        "name": "错误的二进制输入被拒绝",
-        "input": "Oracle ROWID／UROWID、BFILE、BLOB、本地时区时间戳；适用模式：oracle",
-        "action": "查询专有类型、元信息及异常二进制绑定。",
-        "expected": "错误的二进制输入被拒绝。",
+        "expected": "二进制和时间戳按预期返回，元信息映射正确；错误的二进制输入被拒绝。",
         "mode": "oracle"
       }
     ]
@@ -4072,29 +3645,15 @@
     "category": "三模式基础与专有类型往返",
     "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
     "action": "查询间隔、做时间运算并执行事务。",
-    "expected_result": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常。",
+    "expected_result": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "间隔文本精度正确",
+        "name": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常",
         "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
         "action": "查询间隔、做时间运算并执行事务。",
-        "expected": "间隔文本精度正确",
-        "mode": "oracle"
-      },
-      {
-        "name": "负 1 微秒可参与运算",
-        "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
-        "action": "查询间隔、做时间运算并执行事务。",
-        "expected": "负 1 微秒可参与运算",
-        "mode": "oracle"
-      },
-      {
-        "name": "READ COMMITTED、SERIALIZABLE 事务正常",
-        "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
-        "action": "查询间隔、做时间运算并执行事务。",
-        "expected": "READ COMMITTED、SERIALIZABLE 事务正常。",
+        "expected": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常。",
         "mode": "oracle"
       }
     ]
@@ -4103,22 +3662,15 @@
     "category": "类型相关约束、事务与错误恢复",
     "input": "三模式只读事务；合法隔离级别；写入尝试；适用模式：mysql／oracle／sqlserver",
     "action": "开启只读事务后执行 INSERT，并回滚查询。",
-    "expected_result": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on；回滚后无新增数据，连接可复用。",
+    "expected_result": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on；回滚后无新增数据，连接可复用",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on",
+        "name": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on；回滚后无新增数据，连接可复用",
         "input": "三模式只读事务；合法隔离级别；写入尝试；适用模式：mysql／oracle／sqlserver",
         "action": "开启只读事务后执行 INSERT，并回滚查询。",
-        "expected": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on",
-        "mode": "common"
-      },
-      {
-        "name": "回滚后无新增数据，连接可复用",
-        "input": "三模式只读事务；合法隔离级别；写入尝试；适用模式：mysql／oracle／sqlserver",
-        "action": "开启只读事务后执行 INSERT，并回滚查询。",
-        "expected": "回滚后无新增数据，连接可复用。",
+        "expected": "写入抛 ReadOnlySQLTransactionError，事务只读标志为 on；回滚后无新增数据，连接可复用。",
         "mode": "common"
       }
     ]
@@ -4127,22 +3679,15 @@
     "category": "类型相关约束、事务与错误恢复",
     "input": "唯一、CHECK、外键、语法和不存在表错误；适用模式：mysql／oracle／sqlserver",
     "action": "逐项触发错误，每次错误后执行正常查询。",
-    "expected_result": "分别映射对应异常及 23505、23514、23503、42601、42P01；原数据不变，连接可复用。",
+    "expected_result": "分别映射对应异常及 23505、23514、23503、42601、42P01；原数据不变，连接可复用",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "分别映射对应异常及 23505、23514、23503、42601、42P01",
+        "name": "分别映射对应异常及 23505、23514、23503、42601、42P01；原数据不变，连接可复用",
         "input": "唯一、CHECK、外键、语法和不存在表错误；适用模式：mysql／oracle／sqlserver",
         "action": "逐项触发错误，每次错误后执行正常查询。",
-        "expected": "分别映射对应异常及 23505、23514、23503、42601、42P01",
-        "mode": "common"
-      },
-      {
-        "name": "原数据不变，连接可复用",
-        "input": "唯一、CHECK、外键、语法和不存在表错误；适用模式：mysql／oracle／sqlserver",
-        "action": "逐项触发错误，每次错误后执行正常查询。",
-        "expected": "原数据不变，连接可复用。",
+        "expected": "分别映射对应异常及 23505、23514、23503、42601、42P01；原数据不变，连接可复用。",
         "mode": "common"
       }
     ]
@@ -4151,7 +3696,7 @@
     "category": "自定义 Codec、别名与重置",
     "input": "KES 类型查询；schema reload；短语句 TTL；适用模式：mysql／oracle／sqlserver",
     "action": "重载 schema cache 并等待缓存语句到期，再次查询。",
-    "expected_result": "类型结果始终正确，到期条目及待关闭集合均清理，不丢失 KES Codec。",
+    "expected_result": "类型结果始终正确，到期条目及待关闭集合均清理，不丢失 KES Codec",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -4168,29 +3713,15 @@
     "category": "数值、时间及非法输入边界",
     "input": "MySQL 小数秒、正负 25 小时 TIME、timedelta",
     "action": "直接执行时间编解码。",
-    "expected_result": "小数秒补齐到微秒；超长及负 TIME 返回正确 timedelta；25 小时加 1 微秒编码无损。",
+    "expected_result": "小数秒补齐到微秒；超长及负 TIME 返回正确 timedelta；25 小时加 1 微秒编码无损",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "小数秒补齐到微秒",
+        "name": "小数秒补齐到微秒；超长及负 TIME 返回正确 timedelta；25 小时加 1 微秒编码无损",
         "input": "MySQL 小数秒、正负 25 小时 TIME、timedelta",
         "action": "直接执行时间编解码。",
-        "expected": "小数秒补齐到微秒",
-        "mode": "common"
-      },
-      {
-        "name": "超长及负 TIME 返回正确 timedelta",
-        "input": "MySQL 小数秒、正负 25 小时 TIME、timedelta",
-        "action": "直接执行时间编解码。",
-        "expected": "超长及负 TIME 返回正确 timedelta",
-        "mode": "common"
-      },
-      {
-        "name": "25 小时加 1 微秒编码无损",
-        "input": "MySQL 小数秒、正负 25 小时 TIME、timedelta",
-        "action": "直接执行时间编解码。",
-        "expected": "25 小时加 1 微秒编码无损。",
+        "expected": "小数秒补齐到微秒；超长及负 TIME 返回正确 timedelta；25 小时加 1 微秒编码无损。",
         "mode": "common"
       }
     ]
@@ -4199,7 +3730,7 @@
     "category": "数值、时间及非法输入边界",
     "input": "SQL Server DATETIME2(7) 文本 2026-01-02 03:04:05.1234567",
     "action": "执行日期时间解码。",
-    "expected_result": "返回 datetime，微秒为 123456，按 Python 六位精度截取。",
+    "expected_result": "返回 datetime，微秒为 123456，按 Python 六位精度截取",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -4216,22 +3747,15 @@
     "category": "数值、时间及非法输入边界",
     "input": "KES 整数、文本、二进制、带时区值和负间隔",
     "action": "执行合法转换及非法类型编码。",
-    "expected_result": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值。",
+    "expected_result": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "合法转换符合现有规则",
+        "name": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值",
         "input": "KES 整数、文本、二进制、带时区值和负间隔",
         "action": "执行合法转换及非法类型编码。",
-        "expected": "合法转换符合现有规则",
-        "mode": "common"
-      },
-      {
-        "name": "文本、二进制及有无时区错误明确拒绝，不静默改变业务值",
-        "input": "KES 整数、文本、二进制、带时区值和负间隔",
-        "action": "执行合法转换及非法类型编码。",
-        "expected": "文本、二进制及有无时区错误明确拒绝，不静默改变业务值。",
+        "expected": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值。",
         "mode": "common"
       }
     ]
@@ -4240,22 +3764,15 @@
     "category": "数值、时间及非法输入边界",
     "input": "日期时间 infinity、整数范围边界、错误 tuple 形状",
     "action": "对各类时间 Codec 执行编码与解码。",
-    "expected_result": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错。",
+    "expected_result": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "无穷值与规定整数哨兵互转",
+        "name": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错",
         "input": "日期时间 infinity、整数范围边界、错误 tuple 形状",
         "action": "对各类时间 Codec 执行编码与解码。",
-        "expected": "无穷值与规定整数哨兵互转",
-        "mode": "common"
-      },
-      {
-        "name": "非法形状、越界时间或错误类型明确报错",
-        "input": "日期时间 infinity、整数范围边界、错误 tuple 形状",
-        "action": "对各类时间 Codec 执行编码与解码。",
-        "expected": "非法形状、越界时间或错误类型明确报错。",
+        "expected": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错。",
         "mode": "common"
       }
     ]
@@ -4264,36 +3781,15 @@
     "category": "数值、时间及非法输入边界",
     "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
     "action": "分别执行标量编解码和非法输入校验。",
-    "expected_result": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝。",
+    "expected_result": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "False 编码为 '0'",
+        "name": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝",
         "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
         "action": "分别执行标量编解码和非法输入校验。",
-        "expected": "False 编码为 '0'",
-        "mode": "common"
-      },
-      {
-        "name": "Decimal／UUID 无损",
-        "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
-        "action": "分别执行标量编解码和非法输入校验。",
-        "expected": "Decimal／UUID 无损",
-        "mode": "common"
-      },
-      {
-        "name": "BIT 正确转 bytes／十六进制",
-        "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
-        "action": "分别执行标量编解码和非法输入校验。",
-        "expected": "BIT 正确转 bytes／十六进制",
-        "mode": "common"
-      },
-      {
-        "name": "负数和错误类型被拒绝",
-        "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
-        "action": "分别执行标量编解码和非法输入校验。",
-        "expected": "负数和错误类型被拒绝。",
+        "expected": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝。",
         "mode": "common"
       }
     ]
@@ -4302,29 +3798,15 @@
     "category": "复杂类型、类型内省与 OID 发现",
     "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
     "action": "注册 Codec 并检查别名与 wire format。",
-    "expected_result": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID。",
+    "expected_result": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "使用实际 OID 注册",
+        "name": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID",
         "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
         "action": "注册 Codec 并检查别名与 wire format。",
-        "expected": "使用实际 OID 注册",
-        "mode": "common"
-      },
-      {
-        "name": "按实际目录选择别名",
-        "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
-        "action": "注册 Codec 并检查别名与 wire format。",
-        "expected": "按实际目录选择别名",
-        "mode": "common"
-      },
-      {
-        "name": "模式标记缺失时明确失败，不套用猜测 OID",
-        "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
-        "action": "注册 Codec 并检查别名与 wire format。",
-        "expected": "模式标记缺失时明确失败，不套用猜测 OID。",
+        "expected": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID。",
         "mode": "common"
       }
     ]
@@ -4333,7 +3815,7 @@
     "category": "三模式基础与专有类型往返",
     "input": "SQL Server 多行查询；整数、Decimal、bytes 等值；适用模式：sqlserver",
     "action": "比较执行阶段结果描述及实际返回值。",
-    "expected_result": "两行值均与输入一致，每行 Python 类型与用例预期一致，未退化为通用字符串。",
+    "expected_result": "两行值均与输入一致，每行 Python 类型与用例预期一致，未退化为通用字符串",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -4350,85 +3832,85 @@
     "category": "三模式基础与专有类型往返",
     "input": "新版 SQL Server 原生标量、NULL、自定义 Codec 及 reset；适用模式：sqlserver",
     "action": "往返标量，读取真实类型信息，再重置 Codec。",
-    "expected_result": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值；值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值",
+    "expected_result": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None；自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
         "name": "SMALLINT 默认/NULL/重置",
         "input": "CAST($1 AS SMALLINT)；输入 -32768",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "INT 默认/NULL/重置",
         "input": "CAST($1 AS INT)；输入 2147483647",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "BIGINT 默认/NULL/重置",
         "input": "CAST($1 AS BIGINT)；输入 9223372036854775807",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "NUMERIC(20,4) 默认/NULL/重置",
         "input": "CAST($1 AS NUMERIC(20,4))；输入 Decimal('123456789.1250')",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "REAL 默认/NULL/重置",
         "input": "CAST($1 AS REAL)；输入 1.25",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "FLOAT 默认/NULL/重置",
         "input": "CAST($1 AS FLOAT)；输入 2.5",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "TEXT 默认/NULL/重置",
         "input": "CAST($1 AS TEXT)；输入 'large text'",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "NTEXT 默认/NULL/重置",
         "input": "CAST($1 AS NTEXT)；输入 '中文类型测试'",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "SYSNAME 默认/NULL/重置",
         "input": "CAST($1 AS SYSNAME)；输入 'object_name'",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "IMAGE 默认/NULL/重置",
         "input": "CAST($1 AS IMAGE)；输入 b'\\x00\\xffabc'",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       },
       {
         "name": "XML 默认/NULL/重置",
         "input": "CAST($1 AS XML)；输入 '<root>value</root>'",
-        "action": "读取值和 Python 类型，执行 NULL，再按实际 sys 类型名重置 Codec 并重查。",
-        "expected": "值及 Python 类型与输入一致；NULL 返回 None；sys 类型重置后恢复默认值。",
+        "action": "读取值和 Python 类型及 NULL；基础标量先注册自定义 Codec 并验证返回标记，再按实际 sys 类型名重置并重查；域和复合类型验证默认重置。",
+        "expected": "自定义基础标量先返回自定义标记，重置后恢复默认类型和值；域和复合类型默认重置不改变值；NULL 返回 None。",
         "mode": "sqlserver"
       }
     ]
@@ -4504,63 +3986,63 @@
         "name": "SELECT :1, :32767",
         "input": "SELECT :1, :32767",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $32767",
+        "expected": "SELECT $1, $32767。",
         "mode": "oracle"
       },
       {
         "name": "SELECT :0001, :1",
         "input": "SELECT :0001, :1",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $1",
+        "expected": "SELECT $1, $1。",
         "mode": "oracle"
       },
       {
         "name": "SELECT :Name, :name",
         "input": "SELECT :Name, :name",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $2",
+        "expected": "SELECT $1, $2。",
         "mode": "oracle"
       },
       {
         "name": "a = :ID AND b = :id",
         "input": "a = :ID AND b = :id",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "a = $1 AND b = $2",
+        "expected": "a = $1 AND b = $2。",
         "mode": "oracle"
       },
       {
         "name": "SELECT :ID, :ID, :id",
         "input": "SELECT :ID, :ID, :id",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $1, $2",
+        "expected": "SELECT $1, $1, $2。",
         "mode": "oracle"
       },
       {
         "name": "SELECT @Name, @name",
         "input": "SELECT @Name, @name",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1, $2",
+        "expected": "SELECT $1, $2。",
         "mode": "sqlserver"
       },
       {
         "name": "SELECT $32767, @name",
         "input": "SELECT $32767, @name",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $32767, $1",
+        "expected": "SELECT $32767, $1。",
         "mode": "sqlserver"
       },
       {
         "name": "SELECT ? -- ? $32768",
         "input": "SELECT ? -- ? $32768\n",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1 -- ? $32768\n",
+        "expected": "SELECT $1 -- ? $32768\n。",
         "mode": "mysql"
       },
       {
         "name": "SELECT :x /* :32768 $0 */",
         "input": "SELECT :x /* :32768 $0 */",
         "action": "比较改写后的完整 SQL；边界用例同时检查绑定位置计数。",
-        "expected": "SELECT $1 /* :32768 $0 */",
+        "expected": "SELECT $1 /* :32768 $0 */。",
         "mode": "oracle"
       }
     ]
@@ -4569,7 +4051,7 @@
     "category": "参数绑定接口与缓存复用",
     "input": "三模式原生占位符；算术表达式；带参数双 SELECT",
     "action": "实际连接数据库执行，并在错误后执行 SELECT 987。",
-    "expected_result": "返回 42；抛 PostgresSyntaxError，SQLSTATE 42601；后续查询返回 987；返回 42；抛 PostgresSyntaxError，SQLSTATE 42601；后续查询返回 987；返回 42；返回 [(7,),(9,)]；后续查询返回 987",
+    "expected_result": "返回 42；抛 PostgresSyntaxError，SQLSTATE 42601；后续查询返回 987；返回 42；抛 PostgresSyntaxError，SQLSTATE 42601；后续查询返回 987；返回 42；抛 UnsupportedClientFeatureError，不合并两个结果集；后续查询返回 987",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
@@ -4612,7 +4094,7 @@
         "name": "带参数双 SELECT",
         "input": "SELECT CAST(参数1 AS INT); SELECT CAST(参数2 AS INT)；args=(7,9)",
         "action": "通过 fetch 实际执行，随后执行 SELECT 987。",
-        "expected": "返回 [(7,),(9,)]；后续查询返回 987。",
+        "expected": "抛 UnsupportedClientFeatureError，不合并两个结果集；后续查询返回 987。",
         "mode": "sqlserver"
       }
     ]
