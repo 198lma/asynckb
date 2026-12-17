@@ -6,6 +6,10 @@ All notable changes to `asynckb` are documented in this file.
 
 ## Unreleased
 
+- Restrict the optional SQLAlchemy integration to `>=2.0,<2.1`, matching the
+  validated dialect API. SQLAlchemy 2.1 removed its fallback asyncpg adapter;
+  installing it previously prevented the KES dialect from importing. Apply
+  the same range to CI and documented installation commands.
 - Fix KES text codec boundaries: odd-length hexadecimal BIT/binary values,
   mixed-case SQL Server booleans, DATE values with a time suffix, and
   fractional seconds followed by a timezone offset or `Z` on Python 3.9+.

@@ -30,7 +30,7 @@ peer、Linux MAC 路由交叉检查、ident 及隔离外部认证不从 Linux �
 
 ```powershell
 python -m pip install --upgrade pip setuptools wheel
-python -m pip install pytest pytest-asyncio 'SQLAlchemy>=2.0' Cython
+python -m pip install pytest pytest-asyncio 'SQLAlchemy>=2.0,<2.1' Cython
 python -m pip install -v -e .
 python -c "import asynckb, asyncio; print(asynckb.__version__); print(type(asyncio.new_event_loop()).__name__)"
 python -X dev -W error::ResourceWarning -W error::RuntimeWarning -m pytest tests/kes --kes-mode all --ignore=tests/kes/authentication -q --assert=rewrite --tb=short -o junit_family=legacy --junitxml=windows-driver-results.xml

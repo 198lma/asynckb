@@ -138,7 +138,7 @@ Wheel 放入 ``wheelhouse`` 后执行：
    python -m pip install --no-index --find-links wheelhouse \
        wheelhouse/asynckb-0.31.0.post12-*.whl
    python -m pip install --no-index --find-links wheelhouse \
-       'SQLAlchemy>=2.0' 'alembic>=1.13'
+       'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
 
 发行包名和代码导入名都是 ``asynckb``。验证安装结果：
 
@@ -445,8 +445,8 @@ Pool 复用 asynckb 的 Holder、Proxy 和异步队列。同一事件循环中�
 
 ``prefetch`` 必须大于 0；小值增加网络往返，大值增加批次内存。
 
-接入 SQLAlchemy 2.x
--------------------
+接入 SQLAlchemy 2.0.x
+----------------------
 
 安装可选依赖：
 

@@ -126,7 +126,7 @@ translated.  See ``docs/kes-testing/PLACEHOLDER_RESULTS.md`` for tested limits.
 SQLAlchemy
 ----------
 
-The package registers one SQLAlchemy 2.x asynchronous dialect::
+The package registers one SQLAlchemy 2.0.x asynchronous dialect::
 
     kingbase+asynckb://user:password@host:port/database
 

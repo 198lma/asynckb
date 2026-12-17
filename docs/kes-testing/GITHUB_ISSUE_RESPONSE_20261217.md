@@ -39,3 +39,11 @@ Oracle `INTERVAL DAY TO SECOND` 由 `str` 改为 `datetime.timedelta`。
 完整三模式 JUnit：
 [github-issues-20261217.xml](../_static/kes-testing/github-issues-20261217.xml)。
 新增回归代码：`tests/review/test_issue_codecs.py`。原有历史证据保持原始内容。
+
+## CI 依赖修正
+
+提交 d3b6d51 的 CI 因安装 SQLAlchemy 2.1 导致 5 个方言相关单元测试导入失败；
+2.1 移除了现有适配器依赖的 `AsyncAdaptFallback_asyncpg_connection`。
+发行包可选依赖、CI、Windows 安装说明及手册统一限制为 `SQLAlchemy>=2.0,<2.1`，
+明确支持已验证的 2.0 系列。修正后本地原有单元测试 71 通过、评审单元测试 70 通过；
+安装依赖解析确认选择 SQLAlchemy 2.0.59。

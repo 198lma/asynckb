@@ -67,7 +67,7 @@ Oracle 或 SQL Server 兼容模式，并初始化对应 Codec。普通 PostgreSQ
 * Python 环境应包含 ``venv`` 和 ``pip``；Debian/Ubuntu 最小安装通常需要先安装
   ``python3-venv``，也可能要求与解释器一致的 ``python3.10-venv`` 等版本包。
 * 从源码构建时需要 C 编译器、Python 开发头文件和 Cython。
-* 使用 SQLAlchemy 时需要 SQLAlchemy 2.x；使用 Alembic 时建议 Alembic 1.13
+* 使用 SQLAlchemy 时需要 SQLAlchemy 2.0.x（``>=2.0,<2.1``）；使用 Alembic 时建议 Alembic 1.13
   或更高版本。
 
 以下端口是本项目测试环境的默认值，不是所有 KingbaseES 安装的固定端口：
@@ -191,7 +191,7 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
    python -m pip install --no-index --find-links wheelhouse \
        wheelhouse/asynckb-0.31.0.post12-*.whl
    python -m pip install --no-index --find-links wheelhouse \
-       'SQLAlchemy>=2.0' 'alembic>=1.13'
+       'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
 
 只有当断网机器的 Python 3.10 已经提供 pip 和全部运行依赖时，
 才可使用下列验收环境兜底方案：
@@ -235,8 +235,8 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
 
 .. code-block:: bash
 
-   python -m pip install 'SQLAlchemy>=2.0'
-   python -m pip install 'SQLAlchemy>=2.0' 'alembic>=1.13'
+   python -m pip install 'SQLAlchemy>=2.0,<2.1'
+   python -m pip install 'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
 
 离线环境应提前下载上述依赖及其传递依赖，或配置内部 Python 制品仓库。
 
@@ -1098,8 +1098,8 @@ KES 兼容类型使用文本 wire codec 时，``set_builtin_type_codec()`` 不�
 
 池中注册 codec 应使用 ``init`` 回调，确保新建和重建连接都执行注册。
 
-SQLAlchemy 2.x
---------------
+SQLAlchemy 2.0.x
+----------------
 
 创建 AsyncEngine
 ~~~~~~~~~~~~~~~~
@@ -1136,7 +1136,7 @@ SQLAlchemy 2.x
    :align: center
    :alt: SQLAlchemy asynckb 三种异步方言截图
 
-   图 5：SQLAlchemy 2.x 通过统一 ``kingbase+asynckb`` URL 建立连接，驱动
+   图 5：SQLAlchemy 2.0.x 通过统一 ``kingbase+asynckb`` URL 建立连接，驱动
    识别 KES 兼容模式后动态加载对应 SQL 编译和反射方言。
 
 三种模式使用同一 URL 格式：
