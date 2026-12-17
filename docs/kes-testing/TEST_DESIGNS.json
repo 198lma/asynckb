@@ -3097,17 +3097,17 @@
   },
   "KB-TYPE-009": {
     "category": "自定义 Codec、别名与重置",
-    "input": "Oracle INTERVAL；自定义文本 Codec；适用模式：oracle",
-    "action": "注册 Codec、查询、重置并重新查询。",
-    "expected_result": "自定义时返回标记元组，重置后恢复 '+01 02:03:04.000000'",
+    "input": "Oracle 日秒间隔；先设置自定义文本编解码器，再重置",
+    "action": "查询自定义结果，重置后再次查询并核对 Python 类型。",
+    "expected_result": "自定义时返回标记元组；重置后返回等值 timedelta，保留日、时、分、秒及微秒",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "自定义时返回标记元组，重置后恢复 '+01 02:03:04.000000'",
-        "input": "Oracle INTERVAL；自定义文本 Codec；适用模式：oracle",
-        "action": "注册 Codec、查询、重置并重新查询。",
-        "expected": "自定义时返回标记元组，重置后恢复 '+01 02:03:04.000000'。",
+        "name": "Oracle 间隔自定义编解码器重置",
+        "input": "Oracle 日秒间隔；先设置自定义文本编解码器，再重置",
+        "action": "查询自定义结果，重置后再次查询并核对 Python 类型。",
+        "expected": "自定义时返回标记元组；重置后返回等值 timedelta，保留日、时、分、秒及微秒。",
         "mode": "oracle"
       }
     ]
@@ -3357,7 +3357,7 @@
     "category": "三模式基础与专有类型往返",
     "input": "Oracle NUMBER、CHAR、LOB、BLOB、带时区时间及 INTERVAL；适用模式：oracle",
     "action": "执行表字段及参数往返。",
-    "expected_result": "返回 1；返回 Decimal('2.50')；返回 1.25；返回 2.5；返回 'c    '；返回 'n    '；返回 'v'；返回 'nv'；返回 'clob'；返回 'nclob'；返回 b'blob'；返回 b'var'；返回 保留时分秒的相同 datetime；返回 相同 datetime；返回 相同 UTC datetime；返回 '+01 00:00:02.000000'；返回 '+02-03'；返回 True",
+    "expected_result": "返回 1；返回 Decimal('2.50')；返回 1.25；返回 2.5；返回 'c    '；返回 'n    '；返回 'v'；返回 'nv'；返回 'clob'；返回 'nclob'；返回 b'blob'；返回 b'var'；返回 保留时分秒的相同 datetime；返回 相同 datetime；返回 相同 UTC datetime；返回 timedelta(days=1,seconds=2)；返回 '+02-03'；返回 True",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -3470,7 +3470,7 @@
         "name": "INTERVAL DAY TO SECOND 往返",
         "input": "列类型 INTERVAL DAY TO SECOND；输入 timedelta(days=1,seconds=2)",
         "action": "绑定插入模式专用类型表，读取该字段并对比。",
-        "expected": "返回 '+01 00:00:02.000000'。",
+        "expected": "返回 timedelta(days=1,seconds=2)。",
         "mode": "oracle"
       },
       {
@@ -3643,17 +3643,17 @@
   },
   "KB-TYPE-025": {
     "category": "三模式基础与专有类型往返",
-    "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
-    "action": "查询间隔、做时间运算并执行事务。",
-    "expected_result": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常",
+    "input": "Oracle 正、负、零、跨天及微秒日秒间隔；年月间隔；支持的隔离级别",
+    "action": "原生驱动与 SQLAlchemy 分别绑定并读取日秒间隔，执行时间运算和事务。",
+    "expected_result": "日秒间隔返回等值 timedelta，正负号正确，小数秒超过六位截断；年月间隔仍返回字符串；负一微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常",
-        "input": "Oracle 日秒／年月 INTERVAL、负 1 微秒及支持的隔离级别；适用模式：oracle",
-        "action": "查询间隔、做时间运算并执行事务。",
-        "expected": "间隔文本精度正确；负 1 微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常。",
+        "name": "Oracle 间隔往返及事务",
+        "input": "Oracle 正、负、零、跨天及微秒日秒间隔；年月间隔；支持的隔离级别",
+        "action": "原生驱动与 SQLAlchemy 分别绑定并读取日秒间隔，执行时间运算和事务。",
+        "expected": "日秒间隔返回等值 timedelta，正负号正确，小数秒超过六位截断；年月间隔仍返回字符串；负一微秒可参与运算；READ COMMITTED、SERIALIZABLE 事务正常。",
         "mode": "oracle"
       }
     ]
@@ -3728,85 +3728,85 @@
   },
   "KB-TYPE-032": {
     "category": "数值、时间及非法输入边界",
-    "input": "SQL Server DATETIME2(7) 文本 2026-01-02 03:04:05.1234567",
-    "action": "执行日期时间解码。",
-    "expected_result": "返回 datetime，微秒为 123456，按 Python 六位精度截取",
+    "input": "SQL Server DATETIME2 与 DATETIMEOFFSET；一位、七位小数秒；正八小时、负五小时三十分及 UTC 偏移",
+    "action": "解码日期时间文本；实例提供 DATETIMEOFFSET 时绑定带时区值往返。",
+    "expected_result": "不足六位的小数秒补齐，超过六位截断；DATETIME2 返回无时区 datetime；DATETIMEOFFSET 返回带时区 datetime，原偏移保留，UTC 的 Z 可解析",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "返回 datetime，微秒为 123456，按 Python 六位精度截取",
-        "input": "SQL Server DATETIME2(7) 文本 2026-01-02 03:04:05.1234567",
-        "action": "执行日期时间解码。",
-        "expected": "返回 datetime，微秒为 123456，按 Python 六位精度截取。",
+        "name": "SQL Server 日期时间精度及时区",
+        "input": "SQL Server DATETIME2 与 DATETIMEOFFSET；一位、七位小数秒；正八小时、负五小时三十分及 UTC 偏移",
+        "action": "解码日期时间文本；实例提供 DATETIMEOFFSET 时绑定带时区值往返。",
+        "expected": "不足六位的小数秒补齐，超过六位截断；DATETIME2 返回无时区 datetime；DATETIMEOFFSET 返回带时区 datetime，原偏移保留，UTC 的 Z 可解析。",
         "mode": "common"
       }
     ]
   },
   "KB-TYPE-033": {
     "category": "数值、时间及非法输入边界",
-    "input": "KES 整数、文本、二进制、带时区值和负间隔",
-    "action": "执行合法转换及非法类型编码。",
-    "expected_result": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值",
+    "input": "KES 整数、文本、二进制及负间隔；MySQL、SQL Server 无时区 TIME 绑定带时区 time",
+    "action": "执行合法转换和错误类型绑定，并核对异常。",
+    "expected_result": "合法转换符合既有规则；文本和二进制错误类型明确拒绝；无时区 TIME 不接受带有效时区偏移的 time，不静默丢失偏移",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值",
-        "input": "KES 整数、文本、二进制、带时区值和负间隔",
-        "action": "执行合法转换及非法类型编码。",
-        "expected": "合法转换符合现有规则；文本、二进制及有无时区错误明确拒绝，不静默改变业务值。",
+        "name": "标量类型错误及无时区时间保护",
+        "input": "KES 整数、文本、二进制及负间隔；MySQL、SQL Server 无时区 TIME 绑定带时区 time",
+        "action": "执行合法转换和错误类型绑定，并核对异常。",
+        "expected": "合法转换符合既有规则；文本和二进制错误类型明确拒绝；无时区 TIME 不接受带有效时区偏移的 time，不静默丢失偏移。",
         "mode": "common"
       }
     ]
   },
   "KB-TYPE-035": {
     "category": "数值、时间及非法输入边界",
-    "input": "日期时间 infinity、整数范围边界、错误 tuple 形状",
-    "action": "对各类时间 Codec 执行编码与解码。",
-    "expected_result": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错",
+    "input": "纯日期及带时间后缀的日期文本；日期时间无穷值；错误元组形状及越界时间",
+    "action": "分别执行标量和元组编解码，比较日期结果并验证错误输入。",
+    "expected_result": "两种日期解码均返回相同日期；无穷值与整数哨兵互转；非法形状、越界时间和非法日期文本明确报错",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错",
-        "input": "日期时间 infinity、整数范围边界、错误 tuple 形状",
-        "action": "对各类时间 Codec 执行编码与解码。",
-        "expected": "无穷值与规定整数哨兵互转；非法形状、越界时间或错误类型明确报错。",
+        "name": "日期解码一致性及时间边界",
+        "input": "纯日期及带时间后缀的日期文本；日期时间无穷值；错误元组形状及越界时间",
+        "action": "分别执行标量和元组编解码，比较日期结果并验证错误输入。",
+        "expected": "两种日期解码均返回相同日期；无穷值与整数哨兵互转；非法形状、越界时间和非法日期文本明确报错。",
         "mode": "common"
       }
     ]
   },
   "KB-TYPE-036": {
     "category": "数值、时间及非法输入边界",
-    "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
-    "action": "分别执行标量编解码和非法输入校验。",
-    "expected_result": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝",
+    "input": "SQL Server 大小写布尔文本、UUID 对象及标准／无连字符字符串；MySQL BIT 与 SQL Server 二进制的奇偶位十六进制；MONEY、SMALLMONEY 的正数、负数、零及最大值；C、英文、中文货币区域设置",
+    "action": "执行标量编解码；SQL Server 联库绑定 UUID 和货币值并读取；切换货币区域设置，核对数值及 Python 类型。",
+    "expected_result": "布尔忽略大小写和首尾空白，非法文本报错；UUID 合法字符串可绑定，返回 UUID，非法字符串及错误类型报错；奇数位十六进制左补零后返回 bytes，非法字符报错；货币在三种区域设置下均精确返回 Decimal；负 BIT 被拒绝",
     "kind": "适配修改项",
     "test_group": "错误及边界验证",
     "scenarios": [
       {
-        "name": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝",
-        "input": "False、Decimal、UUID、BIT 十六进制及负数反例",
-        "action": "分别执行标量编解码和非法输入校验。",
-        "expected": "False 编码为 '0'；Decimal／UUID 无损；BIT 正确转 bytes／十六进制；负数和错误类型被拒绝。",
+        "name": "布尔、UUID、BIT 与货币类型边界",
+        "input": "SQL Server 大小写布尔文本、UUID 对象及标准／无连字符字符串；MySQL BIT 与 SQL Server 二进制的奇偶位十六进制；MONEY、SMALLMONEY 的正数、负数、零及最大值；C、英文、中文货币区域设置",
+        "action": "执行标量编解码；SQL Server 联库绑定 UUID 和货币值并读取；切换货币区域设置，核对数值及 Python 类型。",
+        "expected": "布尔忽略大小写和首尾空白，非法文本报错；UUID 合法字符串可绑定，返回 UUID，非法字符串及错误类型报错；奇数位十六进制左补零后返回 bytes，非法字符报错；货币在三种区域设置下均精确返回 Decimal；负 BIT 被拒绝。",
         "mode": "common"
       }
     ]
   },
   "KB-TYPE-038": {
     "category": "复杂类型、类型内省与 OID 发现",
-    "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
-    "action": "注册 Codec 并检查别名与 wire format。",
-    "expected_result": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID",
+    "input": "服务端实际 OID、模式标记、旧新类型目录；SQL Server 实例提供的 DATETIMEOFFSET",
+    "action": "按类型发现结果注册编解码器，核对别名和线路格式。",
+    "expected_result": "使用实际 OID 注册，DATETIMEOFFSET 命中带时区编解码器；按目录选择别名；模式标记缺失时明确失败，不套用猜测 OID",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
       {
-        "name": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID",
-        "input": "服务端发现的动态 OID、模式标记、旧新类型目录",
-        "action": "注册 Codec 并检查别名与 wire format。",
-        "expected": "使用实际 OID 注册；按实际目录选择别名；模式标记缺失时明确失败，不套用猜测 OID。",
+        "name": "动态 OID 及编解码器注册",
+        "input": "服务端实际 OID、模式标记、旧新类型目录；SQL Server 实例提供的 DATETIMEOFFSET",
+        "action": "按类型发现结果注册编解码器，核对别名和线路格式。",
+        "expected": "使用实际 OID 注册，DATETIMEOFFSET 命中带时区编解码器；按目录选择别名；模式标记缺失时明确失败，不套用猜测 OID。",
         "mode": "common"
       }
     ]

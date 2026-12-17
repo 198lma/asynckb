@@ -83,7 +83,8 @@ def test_pool_release_rolls_back_transaction_and_reloads_kes_codecs(
                 elif kes_config.mode == "oracle":
                     assert await connection.fetchval(
                         "SELECT INTERVAL '1 02:03:04' DAY TO SECOND FROM dual"
-                    ) == "+01 02:03:04.000000"
+                    ) == datetime.timedelta(
+                        days=1, hours=2, minutes=3, seconds=4)
                 else:
                     assert await connection.fetchval(
                         "SELECT CAST(0x00ff AS VARBINARY(2))"
@@ -351,7 +352,7 @@ def test_pool_query_and_idle_recycling_reload_kes_codecs(
             else (
                 b"\x00\xff"
                 if kes_config.mode == "sqlserver"
-                else "+01 00:00:00.123456"
+                else datetime.timedelta(days=1, microseconds=123456)
             )
         )
         pool_options = kes_config.connection_kwargs()

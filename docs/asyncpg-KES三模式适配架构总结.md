@@ -249,7 +249,7 @@ WHERE n.nspname IN ('pg_catalog', 'sys')
       'binary', 'varbinary', 'tinyint', 'uint4', 'uint8',
       'bpcharbyte', 'varcharbyte', 'bit', 'json', 'mysql_json',
       'date', 'time', 'datetime', 'timestamp',
-      'datetime2', 'smalldatetime', 'uniqueidentifier',
+      'datetime2', 'datetimeoffset', 'smalldatetime', 'uniqueidentifier',
       'money', 'smallmoney', 'nchar', 'nvarchar', 'rowversion',
       'dsinterval', 'yminterval', 'rowid', 'urowid', 'bfile'
   )
@@ -311,7 +311,7 @@ MySQL 类型位置不是固定常量：驱动按连接发现结果兼容旧布�
 
 | KES 类型 | Python 类型 |
 | --- | --- |
-| `dsinterval` | `str` |
+| `dsinterval` | `datetime.timedelta`（微秒精度） |
 | `yminterval` | `str` |
 | `rowid` | `str` |
 | `urowid` | `str` |

@@ -644,7 +644,7 @@ def refine(designs, manifest):
                 (
                     "INTERVAL DAY TO SECOND",
                     "timedelta(days=1,seconds=2)",
-                    "'+01 00:00:02.000000'",
+                    "timedelta(days=1,seconds=2)",
                 ),
                 ("INTERVAL YEAR TO MONTH", "'+02-03'", "'+02-03'"),
                 ("BOOLEAN", "True", "True"),
@@ -840,6 +840,74 @@ def refine(designs, manifest):
         names = {s['name'] for s in more}
         put(identifier, [s for s in designs[identifier]['scenarios']
                          if s['name'] not in names] + more)
+
+    codec_review = {
+        "KB-TYPE-009": (
+            "Oracle 间隔自定义编解码器重置",
+            "Oracle 日秒间隔；先设置自定义文本编解码器，再重置",
+            "查询自定义结果，重置后再次查询并核对 Python 类型。",
+            "自定义时返回标记元组；重置后返回等值 timedelta，"
+            "保留日、时、分、秒及微秒。",
+        ),
+        "KB-TYPE-025": (
+            "Oracle 间隔往返及事务",
+            "Oracle 正、负、零、跨天及微秒日秒间隔；年月间隔；支持的隔离级别",
+            "原生驱动与 SQLAlchemy 分别绑定并读取日秒间隔，"
+            "执行时间运算和事务。",
+            "日秒间隔返回等值 timedelta，正负号正确，小数秒超过六位截断；"
+            "年月间隔仍返回字符串；负一微秒可参与运算；"
+            "READ COMMITTED、SERIALIZABLE 事务正常。",
+        ),
+        "KB-TYPE-032": (
+            "SQL Server 日期时间精度及时区",
+            "SQL Server DATETIME2 与 DATETIMEOFFSET；"
+            "一位、七位小数秒；正八小时、负五小时三十分及 UTC 偏移",
+            "解码日期时间文本；实例提供 DATETIMEOFFSET 时绑定带时区值往返。",
+            "不足六位的小数秒补齐，超过六位截断；DATETIME2 返回无时区 datetime；"
+            "DATETIMEOFFSET 返回带时区 datetime，原偏移保留，UTC 的 Z 可解析。",
+        ),
+        "KB-TYPE-033": (
+            "标量类型错误及无时区时间保护",
+            "KES 整数、文本、二进制及负间隔；"
+            "MySQL、SQL Server 无时区 TIME 绑定带时区 time",
+            "执行合法转换和错误类型绑定，并核对异常。",
+            "合法转换符合既有规则；文本和二进制错误类型明确拒绝；"
+            "无时区 TIME 不接受带有效时区偏移的 time，不静默丢失偏移。",
+        ),
+        "KB-TYPE-035": (
+            "日期解码一致性及时间边界",
+            "纯日期及带时间后缀的日期文本；日期时间无穷值；"
+            "错误元组形状及越界时间",
+            "分别执行标量和元组编解码，比较日期结果并验证错误输入。",
+            "两种日期解码均返回相同日期；无穷值与整数哨兵互转；"
+            "非法形状、越界时间和非法日期文本明确报错。",
+        ),
+        "KB-TYPE-036": (
+            "布尔、UUID、BIT 与货币类型边界",
+            "SQL Server 大小写布尔文本、UUID 对象及标准／无连字符字符串；"
+            "MySQL BIT 与 SQL Server 二进制的奇偶位十六进制；"
+            "MONEY、SMALLMONEY 的正数、负数、零及最大值；"
+            "C、英文、中文货币区域设置",
+            "执行标量编解码；SQL Server 联库绑定 UUID 和货币值并读取；"
+            "切换货币区域设置，核对数值及 Python 类型。",
+            "布尔忽略大小写和首尾空白，非法文本报错；UUID 合法字符串可绑定，"
+            "返回 UUID，非法字符串及错误类型报错；奇数位十六进制左补零后返回 bytes，"
+            "非法字符报错；货币在三种区域设置下均精确返回 Decimal；负 BIT 被拒绝。",
+        ),
+        "KB-TYPE-038": (
+            "动态 OID 及编解码器注册",
+            "服务端实际 OID、模式标记、旧新类型目录；"
+            "SQL Server 实例提供的 DATETIMEOFFSET",
+            "按类型发现结果注册编解码器，核对别名和线路格式。",
+            "使用实际 OID 注册，DATETIMEOFFSET 命中带时区编解码器；"
+            "按目录选择别名；模式标记缺失时明确失败，不套用猜测 OID。",
+        ),
+    }
+    for identifier, (name, inputs, action, expected) in codec_review.items():
+        design = designs[identifier]
+        mode = design["scenarios"][0].get("mode", "common")
+        design["input"], design["action"] = inputs, action
+        put(identifier, [scene(name, inputs, action, expected, mode)])
 
     # Keep one design scene for one concrete setup.  Several older entries
     # split the checks from the same execution into separate rows (for

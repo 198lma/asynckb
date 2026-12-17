@@ -296,7 +296,8 @@ def test_oracle_custom_codec_reset_restores_kes_default(
 
             await connection.reset_type_codec("dsinterval", schema="sys")
             assert await connection.fetchval(
-                query) == "+01 02:03:04.000000"
+                query) == datetime.timedelta(
+                    days=1, hours=2, minutes=3, seconds=4)
         finally:
             await connection.close()
 
@@ -334,8 +335,9 @@ def test_kes_builtin_codec_rejects_incompatible_binary_wire_format(
                 "SELECT INTERVAL '1 02:03:04.123456' "
                 "DAY TO SECOND FROM dual"
             )
-            expected_default = "+01 02:03:04.123456"
-            expected_text = expected_default
+            expected_default = datetime.timedelta(
+                days=1, hours=2, minutes=3, seconds=4, microseconds=123456)
+            expected_text = "+01 02:03:04.123456"
             binary_schema = "pg_catalog"
             binary_query = "SELECT $1::blob FROM dual"
         else:
@@ -770,7 +772,7 @@ def test_oracle_common_type_matrix_round_trips_values(
             value_datetime,
             value_datetime,
             value_datetime.replace(tzinfo=datetime.timezone.utc),
-            "+01 00:00:02.000000",
+            datetime.timedelta(days=1, seconds=2),
             "+02-03",
             True,
         )
@@ -1088,7 +1090,8 @@ def test_oracle_types_and_supported_transaction_isolation(
             assert await connection.fetchval(
                 "SELECT INTERVAL '3 04:05:06.123456' "
                 "DAY TO SECOND FROM dual"
-            ) == "+03 04:05:06.123456"
+            ) == datetime.timedelta(
+                days=3, hours=4, minutes=5, seconds=6, microseconds=123456)
             assert await connection.fetchval(
                 "SELECT INTERVAL '2-3' YEAR TO MONTH FROM dual"
             ) == "+02-03"
@@ -1254,7 +1257,7 @@ def test_schema_reload_and_statement_expiry_preserve_kes_codecs(
                 "SELECT INTERVAL '1 00:00:00.123456' "
                 "DAY TO SECOND FROM dual"
             )
-            expected = "+01 00:00:00.123456"
+            expected = datetime.timedelta(days=1, microseconds=123456)
         else:
             query = (
                 "SELECT CAST("
@@ -1426,8 +1429,9 @@ def test_kes_scalar_codecs_cover_false_hex_numeric_and_uuid_boundaries(
         kes._encode_decimal("12.50")
     with pytest.raises(TypeError, match="expected a number"):
         kes._encode_decimal(object())
+    assert kes._encode_uuid(str(value)) == str(value)
     with pytest.raises(TypeError, match="expected uuid.UUID"):
-        kes._encode_uuid(str(value))
+        kes._encode_uuid(123)
     with pytest.raises(ValueError, match="cannot be negative"):
         kes._encode_mysql_bit(-1)
 

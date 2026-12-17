@@ -6,6 +6,23 @@ All notable changes to `asynckb` are documented in this file.
 
 ## Unreleased
 
+- Fix KES text codec boundaries: odd-length hexadecimal BIT/binary values,
+  mixed-case SQL Server booleans, DATE values with a time suffix, and
+  fractional seconds followed by a timezone offset or `Z` on Python 3.9+.
+- Reject timezone-aware `datetime.time` parameters for timezone-naive KES
+  TIME columns. Accept validated UUID strings for SQL Server UNIQUEIDENTIFIER.
+- Discover SQL Server `sys.datetimeoffset` when provided by the server and
+  encode/decode timezone-aware `datetime.datetime` values, preserving offsets.
+  Fractional seconds beyond Python's six digits are truncated, not rounded.
+- **Return type change:** Oracle `INTERVAL DAY TO SECOND` (`sys.dsinterval`)
+  now returns `datetime.timedelta` instead of `str`, matching its timedelta
+  input and SQLAlchemy's native Oracle INTERVAL type. Positive and negative
+  intervals are decoded without float conversion; sub-microsecond digits are
+  truncated. `INTERVAL YEAR TO MONTH` still returns `str`. Applications needing
+  the old DAY TO SECOND text can register a text codec with `decoder=str`.
+- Add live MONEY/SMALLMONEY regression tests for `C`, `en_US.UTF-8` and
+  `zh_CN.UTF-8`. The tested KES SQL Server instance emits plain numeric text
+  for each locale, so the existing exact `Decimal` decoder is retained.
 - Preserve upstream copyright and modified-file notices; ship Apache-2.0,
   PSF-2.0 and 0BSD texts with source and wheel distributions.
 - Use the independent `198lma/asynckb` delivery repository.

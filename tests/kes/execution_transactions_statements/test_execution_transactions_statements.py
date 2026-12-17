@@ -1249,7 +1249,7 @@ def test_oracle_prepared_statement_cursor_and_returning_support(
             rows = await query.fetch()
             assert rows[0]["amount"] == Decimal("12.34")
             assert rows[0]["payload"] == b"abc"
-            assert rows[0]["duration"] == "+01 00:00:02.000000"
+            assert rows[0]["duration"] == datetime.timedelta(days=1, seconds=2)
             assert rows[0]["ym"] == "+02-03"
             assert (await query.fetchrow())["id"] == 1
             assert await query.fetchval() == 1

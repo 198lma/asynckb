@@ -65,31 +65,31 @@ JUnit 报告中的 `case_id`、`case_title`、`case_source` 用于追溯。
 | KB-TYPE-007 | Oracle 隐式外层事务按会话 SERIALIZABLE 校验嵌套隔离级别 | [test_oracle_nested_transaction_uses_session_default_isolation](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L205) |
 | KB-TYPE-008 | MySQL 专有类型的自定义 codec 重置后恢复 KES 默认 codec | [test_mysql_custom_codec_reset_restores_kes_default](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L236) |
 | KB-TYPE-009 | Oracle 专有类型的自定义 codec 重置后恢复 KES 默认 codec | [test_oracle_custom_codec_reset_restores_kes_default](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L279) |
-| KB-TYPE-010 | 三模式文本 wire 类型拒绝错误 binary builtin 且连接可复用 | [test_kes_builtin_codec_rejects_incompatible_binary_wire_format](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L308) |
-| KB-TYPE-011 | Oracle DATE codec 映射实际 TIMESTAMP OID 并保留 PG date tuple | [test_oracle_standard_date_tuple_codec_maps_to_timestamp_oid](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L408) |
-| KB-TYPE-012 | 标准 pg_catalog.json codec API 映射到 KES MySQL JSON | [test_mysql_standard_json_codec_name_maps_to_kes_json](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L442) |
-| KB-TYPE-013 | MySQL JSON builtin codec 同步更新 domain 及其基类型 | [test_mysql_builtin_json_codec_updates_domain_and_base_type](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L504) |
-| KB-TYPE-014 | MySQL 标准日期时间和 BIT codec 名称映射到实际 KES OID | [test_mysql_standard_codec_name_maps_to_kes_type](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L561) |
-| KB-TYPE-015 | 标准时间 tuple codec 保留 PG epoch 语义并适配 KES 文本协议 | [test_mysql_standard_temporal_tuple_codec_maps_to_kes_text_protocol](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L611) |
-| KB-TYPE-016 | MySQL TIMESTAMP 接受 date，拒绝字符串和带时区时间 | [test_mysql_timestamp_accepts_date_and_rejects_invalid_input](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L642) |
-| KB-TYPE-017 | MySQL 模式覆盖数值、字符、二进制、日期时间、JSON、BIT | [test_mysql_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L681) |
-| KB-TYPE-018 | Oracle 模式覆盖 NUMBER、CHAR、LOB、BLOB、时区和 INTERVAL | [test_oracle_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L730) |
-| KB-TYPE-019 | SQL Server 模式覆盖数值、Unicode、日期时间、UUID 和二进制类型 | [test_sqlserver_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L806) |
-| KB-TYPE-020 | 临时业务数据库中的 ROWVERSION 返回 8 字节并随更新变化 | [test_sqlserver_rowversion_database_support](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L858) |
-| KB-TYPE-022 | MySQL 无符号整数边界、ENUM/SET 及含零字节二进制类型正常 | [test_mysql_unsigned_enum_set_and_binary_types_round_trip](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L905) |
-| KB-TYPE-023 | Oracle ROWID/UROWID、BFILE、BLOB 和本地时区时间戳正常 | [test_oracle_rowid_bfile_and_local_timestamp_types_round_trip](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L990) |
-| KB-TYPE-025 | Oracle INTERVAL 编解码、READ COMMITTED 和 SERIALIZABLE 事务 | [test_oracle_types_and_supported_transaction_isolation](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1080) |
-| KB-TYPE-026 | 三模式只读事务在支持的隔离级别下拒绝写入，回滚后连接可复用 | [test_supported_readonly_transactions_reject_writes_and_recover](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1118) |
-| KB-TYPE-027 | 三模式约束及 SQL 错误映射准确，报错后连接可立即复用 | [test_server_errors_map_to_driver_subclasses_and_preserve_connection](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1156) |
-| KB-TYPE-030 | Schema cache reload 和 statement TTL 到期后 KES codec 仍可用 | [test_schema_reload_and_statement_expiry_preserve_kes_codecs](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1238) |
-| KB-TYPE-031 | MySQL TIME/DATETIME codec 保留小数秒并支持超过 24 小时 | [test_mysql_fractional_datetime_codecs_preserve_precision_and_duration](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1280) |
-| KB-TYPE-032 | SQL Server DATETIME2(7) 截取为 Python 六位微秒精度 | [test_sqlserver_datetime2_default_precision_decodes_to_microseconds](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1302) |
-| KB-TYPE-033 | KES 标量 codec 拒绝文本、二进制和时区值的静默转换 | [test_kes_scalar_encoders_reject_silent_python_coercions](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1312) |
-| KB-TYPE-035 | 日期时间 codec 处理无穷值、越界值和 tuple 边界 | [test_kes_temporal_codecs_cover_infinity_range_and_shape_boundaries](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1345) |
-| KB-TYPE-036 | 标量 codec 覆盖布尔假值、BIT、数值、UUID 和非法输入 | [test_kes_scalar_codecs_cover_false_hex_numeric_and_uuid_boundaries](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1406) |
-| KB-TYPE-038 | Codec 注册使用服务端发现的 OID，模式标记缺失时不注册 | [test_codec_registration_uses_discovered_oids_and_rejects_missing_markers](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1437) |
-| KB-TYPE-041 | 执行阶段文本结果描述仍保持数值、二进制等正确 Python 类型 | [test_sqlserver_execution_row_descriptions_preserve_python_types](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1552) |
-| KB-TYPE-042 | 新版 SQL Server 原生类型往返、真实类型元信息和重置 Codec 后的默认行为 | [test_sqlserver_native_scalar_types_round_trip_and_reset](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1590) |
+| KB-TYPE-010 | 三模式文本 wire 类型拒绝错误 binary builtin 且连接可复用 | [test_kes_builtin_codec_rejects_incompatible_binary_wire_format](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L309) |
+| KB-TYPE-011 | Oracle DATE codec 映射实际 TIMESTAMP OID 并保留 PG date tuple | [test_oracle_standard_date_tuple_codec_maps_to_timestamp_oid](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L410) |
+| KB-TYPE-012 | 标准 pg_catalog.json codec API 映射到 KES MySQL JSON | [test_mysql_standard_json_codec_name_maps_to_kes_json](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L444) |
+| KB-TYPE-013 | MySQL JSON builtin codec 同步更新 domain 及其基类型 | [test_mysql_builtin_json_codec_updates_domain_and_base_type](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L506) |
+| KB-TYPE-014 | MySQL 标准日期时间和 BIT codec 名称映射到实际 KES OID | [test_mysql_standard_codec_name_maps_to_kes_type](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L563) |
+| KB-TYPE-015 | 标准时间 tuple codec 保留 PG epoch 语义并适配 KES 文本协议 | [test_mysql_standard_temporal_tuple_codec_maps_to_kes_text_protocol](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L613) |
+| KB-TYPE-016 | MySQL TIMESTAMP 接受 date，拒绝字符串和带时区时间 | [test_mysql_timestamp_accepts_date_and_rejects_invalid_input](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L644) |
+| KB-TYPE-017 | MySQL 模式覆盖数值、字符、二进制、日期时间、JSON、BIT | [test_mysql_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L683) |
+| KB-TYPE-018 | Oracle 模式覆盖 NUMBER、CHAR、LOB、BLOB、时区和 INTERVAL | [test_oracle_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L732) |
+| KB-TYPE-019 | SQL Server 模式覆盖数值、Unicode、日期时间、UUID 和二进制类型 | [test_sqlserver_common_type_matrix_round_trips_values](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L808) |
+| KB-TYPE-020 | 临时业务数据库中的 ROWVERSION 返回 8 字节并随更新变化 | [test_sqlserver_rowversion_database_support](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L860) |
+| KB-TYPE-022 | MySQL 无符号整数边界、ENUM/SET 及含零字节二进制类型正常 | [test_mysql_unsigned_enum_set_and_binary_types_round_trip](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L907) |
+| KB-TYPE-023 | Oracle ROWID/UROWID、BFILE、BLOB 和本地时区时间戳正常 | [test_oracle_rowid_bfile_and_local_timestamp_types_round_trip](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L992) |
+| KB-TYPE-025 | Oracle INTERVAL 编解码、READ COMMITTED 和 SERIALIZABLE 事务 | [test_oracle_types_and_supported_transaction_isolation](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1082) |
+| KB-TYPE-026 | 三模式只读事务在支持的隔离级别下拒绝写入，回滚后连接可复用 | [test_supported_readonly_transactions_reject_writes_and_recover](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1121) |
+| KB-TYPE-027 | 三模式约束及 SQL 错误映射准确，报错后连接可立即复用 | [test_server_errors_map_to_driver_subclasses_and_preserve_connection](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1159) |
+| KB-TYPE-030 | Schema cache reload 和 statement TTL 到期后 KES codec 仍可用 | [test_schema_reload_and_statement_expiry_preserve_kes_codecs](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1241) |
+| KB-TYPE-031 | MySQL TIME/DATETIME codec 保留小数秒并支持超过 24 小时 | [test_mysql_fractional_datetime_codecs_preserve_precision_and_duration](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1283) |
+| KB-TYPE-032 | SQL Server DATETIME2(7) 截取为 Python 六位微秒精度 | [test_sqlserver_datetime2_default_precision_decodes_to_microseconds](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1305) |
+| KB-TYPE-033 | KES 标量 codec 拒绝文本、二进制和时区值的静默转换 | [test_kes_scalar_encoders_reject_silent_python_coercions](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1315) |
+| KB-TYPE-035 | 日期时间 codec 处理无穷值、越界值和 tuple 边界 | [test_kes_temporal_codecs_cover_infinity_range_and_shape_boundaries](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1348) |
+| KB-TYPE-036 | 标量 codec 覆盖布尔假值、BIT、数值、UUID 和非法输入 | [test_kes_scalar_codecs_cover_false_hex_numeric_and_uuid_boundaries](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1409) |
+| KB-TYPE-038 | Codec 注册使用服务端发现的 OID，模式标记缺失时不注册 | [test_codec_registration_uses_discovered_oids_and_rejects_missing_markers](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1441) |
+| KB-TYPE-041 | 执行阶段文本结果描述仍保持数值、二进制等正确 Python 类型 | [test_sqlserver_execution_row_descriptions_preserve_python_types](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1556) |
+| KB-TYPE-042 | 新版 SQL Server 原生类型往返、真实类型元信息和重置 Codec 后的默认行为 | [test_sqlserver_native_scalar_types_round_trip_and_reset](../../tests/kes/types_and_codecs/test_types_and_codecs.py#L1594) |
 
 ## 查询执行、事务与语句资源（41 个测试点）
 
@@ -142,13 +142,13 @@ JUnit 报告中的 `case_id`、`case_title`、`case_source` 用于追溯。
 | 编号 | 测试点 | 代码位置 |
 | --- | --- | --- |
 | KB-POOL-005 | Pool 释放时回滚事务，过期重连后重新注册 KES codec | [test_pool_release_rolls_back_transaction_and_reloads_kes_codecs](../../tests/kes/pool/test_pool.py#L34) |
-| KB-POOL-006 | Pool init/setup/reset 生命周期顺序正确且连接保持 KES 模式 | [test_pool_callbacks_run_in_order_and_preserve_kes_mode](../../tests/kes/pool/test_pool.py#L101) |
-| KB-POOL-007 | Pool 部分初始化失败或取消时关闭所有已建立的 KES 连接 | [test_pool_init_failure_or_cancel_closes_connections](../../tests/kes/pool/test_pool.py#L151) |
-| KB-POOL-009 | Pool setup 回调失败后丢弃连接，下一次 acquire 可恢复 | [test_pool_setup_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L233) |
-| KB-POOL-010 | Pool reset 回调失败后终止连接，下一次 acquire 可恢复 | [test_pool_reset_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L279) |
-| KB-POOL-013 | Pool 按查询数和空闲时间回收后，新连接重新注册 KES codec | [test_pool_query_and_idle_recycling_reload_kes_codecs](../../tests/kes/pool/test_pool.py#L329) |
-| KB-POOL-019 | release 调用被取消时，受保护的 reset 仍完成并归还连接 | [test_cancelled_pool_release_still_returns_connection](../../tests/kes/pool/test_pool.py#L405) |
-| KB-POOL-020 | Pool 归还刚取消查询的连接时等待协议清理，随后可正常复用 | [test_pool_release_waits_for_query_cancellation_and_connection_recovers](../../tests/kes/pool/test_pool.py#L447) |
+| KB-POOL-006 | Pool init/setup/reset 生命周期顺序正确且连接保持 KES 模式 | [test_pool_callbacks_run_in_order_and_preserve_kes_mode](../../tests/kes/pool/test_pool.py#L102) |
+| KB-POOL-007 | Pool 部分初始化失败或取消时关闭所有已建立的 KES 连接 | [test_pool_init_failure_or_cancel_closes_connections](../../tests/kes/pool/test_pool.py#L152) |
+| KB-POOL-009 | Pool setup 回调失败后丢弃连接，下一次 acquire 可恢复 | [test_pool_setup_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L234) |
+| KB-POOL-010 | Pool reset 回调失败后终止连接，下一次 acquire 可恢复 | [test_pool_reset_callback_failure_discards_connection_and_recovers](../../tests/kes/pool/test_pool.py#L280) |
+| KB-POOL-013 | Pool 按查询数和空闲时间回收后，新连接重新注册 KES codec | [test_pool_query_and_idle_recycling_reload_kes_codecs](../../tests/kes/pool/test_pool.py#L330) |
+| KB-POOL-019 | release 调用被取消时，受保护的 reset 仍完成并归还连接 | [test_cancelled_pool_release_still_returns_connection](../../tests/kes/pool/test_pool.py#L406) |
+| KB-POOL-020 | Pool 归还刚取消查询的连接时等待协议清理，随后可正常复用 | [test_pool_release_waits_for_query_cancellation_and_connection_recovers](../../tests/kes/pool/test_pool.py#L448) |
 
 ## SQLAlchemy 方言（20 个测试点）
 

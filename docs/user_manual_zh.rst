@@ -1041,14 +1041,20 @@ LISTEN/NOTIFY
      - binary、varbinary、bit、json
      - ``bytes`` 或 ``str``
    * - Oracle
-     - rowid、urowid、bfile、dsinterval、yminterval
-     - ``str``；部分 interval 可编码 ``timedelta``
+     - rowid、urowid、bfile、yminterval
+     - ``str``
+   * - Oracle
+     - dsinterval（INTERVAL DAY TO SECOND）
+     - ``timedelta``，输入输出对称，精确到微秒
    * - SQL Server
      - bit、tinyint、money
      - ``bool``、``int``、``Decimal``
    * - SQL Server
      - date、time、datetime、datetime2、smalldatetime
      - ``date``、``time``、``datetime``
+   * - SQL Server
+     - datetimeoffset（实例提供该类型时）
+     - 带时区的 ``datetime``，保留时区偏移，精确到微秒
    * - SQL Server
      - uniqueidentifier、binary、varbinary、rowversion
      - ``UUID``、``bytes``
@@ -1058,6 +1064,13 @@ domain 和复合类型；KES 对递归类型查询的 depth 列已做整数类�
 能够走文本 codec 的未知标量通常返回 ``str``，但不存在“所有未知类型都默认
 转为 str”的保证：无法解析或不支持的类型仍会抛出 codec/introspection 异常，
 此时应注册自定义 codec 或升级映射。实际可用类型由 KES 版本和兼容模式决定。
+
+Oracle ``dsinterval`` 旧版本返回 ``str``，现返回 ``datetime.timedelta``；
+``yminterval`` 仍返回 ``str``。超过六位的小数秒截断到微秒，负间隔整体保留符号。
+需要原始文本的应用可通过 ``set_type_codec`` 指定 ``format='text'`` 和
+``decoder=str``。SQL Server ``uniqueidentifier`` 参数接受 ``UUID`` 对象或合法
+UUID 字符串，读取仍返回 ``UUID``。MySQL、SQL Server 的无时区 ``TIME`` 不接受
+带有效时区偏移的 ``datetime.time``，避免隐式丢失时区。
 
 自定义 JSON codec 示例：
 

@@ -81,6 +81,13 @@ _TIMESTAMP_NEG_INFINITY = -(2**63)
 _MYSQL_TIME_RE = re.compile(
     r'(?P<sign>-?)(?P<hours>\d{1,3}):(?P<minutes>\d{2}):'
     r'(?P<seconds>\d{2})(?:\.(?P<fraction>\d{1,6}))?\Z')
+_FRACTIONAL_SECONDS_RE = re.compile(
+    r'(?P<head>.*:\d{2})\.(?P<fraction>[0-9]+)'
+    r'(?P<offset>Z|[+-][0-9]{2}:[0-9]{2})?\Z')
+_DSINTERVAL_RE = re.compile(
+    r'(?P<sign>[+-]?)(?P<days>[0-9]+) '
+    r'(?P<hours>[0-9]{2}):(?P<minutes>[0-9]{2}):(?P<seconds>[0-9]{2})'
+    r'(?:\.(?P<fraction>[0-9]{1,9}))?\Z')
 _CALL_RE = re.compile(r'\A\s*CALL\b', re.IGNORECASE)
 _SQLSERVER_TOKEN_RE = re.compile(r'''
     --[^\r\n]*
@@ -130,7 +137,7 @@ WHERE n.nspname IN ('pg_catalog', 'sys')
       'numeric', 'real', 'float', 'text', 'ntext', 'sysname', 'image', 'xml',
       'bpcharbyte', 'varcharbyte', 'bit', 'json', 'mysql_json',
       'date', 'time', 'datetime', 'timestamp',
-      'datetime2', 'smalldatetime', 'uniqueidentifier',
+      'datetime2', 'datetimeoffset', 'smalldatetime', 'uniqueidentifier',
       'money', 'smallmoney', 'nchar', 'nvarchar', 'rowversion',
       'sql_variant',
       'dsinterval', 'yminterval', 'rowid', 'urowid', 'bfile'
@@ -580,7 +587,7 @@ def _decode_date(value):
         return datetime.date.max
     if value == '-infinity':
         return datetime.date.min
-    return datetime.date.fromisoformat(value)
+    return _decode_datetime(value).date()
 
 
 def _encode_time(value):
@@ -604,6 +611,8 @@ def _encode_time(value):
         raise TypeError(
             'expected a datetime.time or datetime.timedelta instance, '
             'got {!r}'.format(type(value).__name__))
+    if value.utcoffset() is not None:
+        raise TypeError("can't mix offset-naive TIME and offset-aware time")
     return value.isoformat()
 
 
@@ -622,14 +631,14 @@ def _encode_datetime(value):
 
 
 def _normalize_fractional_seconds(value):
-    head, separator, fraction = value.rpartition('.')
-    if not separator or not fraction.isdigit():
-        return value
-    if len(fraction) < 6:
-        fraction = fraction.ljust(6, '0')
-    elif len(fraction) > 6:
-        fraction = fraction[:6]
-    return head + separator + fraction
+    match = _FRACTIONAL_SECONDS_RE.fullmatch(value)
+    if match is not None:
+        value = (match['head'] + '.' + match['fraction'][:6].ljust(6, '0')
+                 + (match['offset'] or ''))
+    # Python 3.9/3.10 require +00:00 instead of the ISO UTC designator.
+    if value.endswith('Z'):
+        value = value[:-1] + '+00:00'
+    return value
 
 
 def _decode_time(value):
@@ -666,6 +675,16 @@ def _decode_datetime(value):
         _normalize_fractional_seconds(value))
 
 
+def _encode_datetimeoffset(value):
+    if not isinstance(value, datetime.datetime):
+        raise TypeError(
+            'expected an offset-aware datetime.datetime instance, '
+            'got {!r}'.format(type(value).__name__))
+    if value.utcoffset() is None:
+        raise TypeError('expected an offset-aware datetime.datetime instance')
+    return value.isoformat(' ')
+
+
 def _require_singleton_tuple(value, type_name):
     if not isinstance(value, tuple) or len(value) != 1:
         raise TypeError(
@@ -699,7 +718,7 @@ def _adapt_date_tuple_codec(encoder, decoder):
         elif value == '-infinity':
             raw = (_DATE_NEG_INFINITY,)
         else:
-            decoded = datetime.datetime.fromisoformat(value).date()
+            decoded = _decode_date(value)
             raw = ((decoded - _PG_EPOCH_DATE).days,)
         return decoder(raw)
 
@@ -797,7 +816,13 @@ def _encode_sqlserver_binary_text(value):
 def _decode_sqlserver_binary_text(value):
     if not value.startswith(('0x', '0X')):
         raise ValueError('invalid SQL Server binary value')
-    return bytes.fromhex(value[2:])
+    return _decode_hex(value[2:])
+
+
+def _decode_hex(digits):
+    if len(digits) % 2:
+        digits = '0' + digits
+    return bytes.fromhex(digits)
 
 
 def _encode_integer(value):
@@ -816,9 +841,10 @@ def _encode_boolean(value):
 
 
 def _decode_boolean(value):
-    if value in {'1', 't', 'true', 'TRUE'}:
+    normalized = value.strip().lower()
+    if normalized in {'1', 't', 'true'}:
         return True
-    if value in {'0', 'f', 'false', 'FALSE'}:
+    if normalized in {'0', 'f', 'false'}:
         return False
     raise ValueError('invalid boolean value: {!r}'.format(value))
 
@@ -835,9 +861,11 @@ def _encode_decimal(value):
 
 
 def _encode_uuid(value):
+    if isinstance(value, str):
+        return str(uuid.UUID(value))
     if not isinstance(value, uuid.UUID):
         raise TypeError(
-            'expected uuid.UUID, got {}'.format(type(value).__name__))
+            'expected uuid.UUID or str, got {}'.format(type(value).__name__))
     return str(value)
 
 
@@ -859,9 +887,25 @@ def _encode_dsinterval(value):
     return _encode_text(value)
 
 
+def _decode_dsinterval(value):
+    match = _DSINTERVAL_RE.fullmatch(value)
+    if match is None:
+        raise ValueError('invalid INTERVAL DAY TO SECOND: {!r}'.format(value))
+    hours, minutes, seconds = (int(match[name])
+                               for name in ('hours', 'minutes', 'seconds'))
+    if hours >= 24 or minutes >= 60 or seconds >= 60:
+        raise ValueError('invalid INTERVAL DAY TO SECOND: {!r}'.format(value))
+    # Python timedelta has microsecond resolution; do not round via float.
+    fraction = (match['fraction'] or '')[:6].ljust(6, '0')
+    result = datetime.timedelta(
+        days=int(match['days']), hours=hours, minutes=minutes,
+        seconds=seconds, microseconds=int(fraction))
+    return -result if match['sign'] == '-' else result
+
+
 def _decode_mysql_bit(value):
     if value.startswith(('0x', '0X')):
-        return bytes.fromhex(value[2:])
+        return _decode_hex(value[2:])
     return value.encode('ascii')
 
 
@@ -908,7 +952,7 @@ _MYSQL_CODECS = {
 # Oracle 兼容类型使用 KES 的 sys 目录名称；下面保留 PostgreSQL 名称，
 # 用于 KES 在 pg_catalog 中报告的类型。
 _ORACLE_CODECS = {
-    ('sys', 'dsinterval'): (_encode_dsinterval, str, 'text'),
+    ('sys', 'dsinterval'): (_encode_dsinterval, _decode_dsinterval, 'text'),
     ('sys', 'yminterval'): (_encode_text, str, 'text'),
     ('sys', 'varbinary'): (_encode_binary, bytes, 'binary'),
     ('sys', 'bpcharbyte'): (_encode_text, str, 'text'),
@@ -943,6 +987,8 @@ _SQLSERVER_CODECS = {
         _encode_datetime, _decode_datetime, 'text'),
     ('sys', 'datetime2'): (
         _encode_datetime, _decode_datetime, 'text'),
+    ('sys', 'datetimeoffset'): (
+        _encode_datetimeoffset, _decode_datetime, 'text'),
     ('sys', 'smalldatetime'): (
         _encode_datetime, _decode_datetime, 'text'),
     ('sys', 'nchar'): (
