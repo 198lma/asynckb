@@ -1435,6 +1435,28 @@ def test_kes_scalar_codecs_cover_false_hex_numeric_and_uuid_boundaries(
     with pytest.raises(ValueError, match="cannot be negative"):
         kes._encode_mysql_bit(-1)
 
+    assert (
+        kes._SQLSERVER_CODECS[("sys", "money")][1]
+        is kes._decode_sqlserver_money
+    )
+    assert (
+        kes._SQLSERVER_CODECS[("sys", "smallmoney")][1]
+        is kes._decode_sqlserver_money
+    )
+    assert kes._decode_sqlserver_money("1234.56") == Decimal("1234.56")
+    assert kes._decode_sqlserver_money("-12.5000") == Decimal("-12.5000")
+    assert kes._decode_sqlserver_money("$1,234.56") == Decimal("1234.56")
+    assert kes._decode_sqlserver_money("¥1,234.56") == Decimal("1234.56")
+    assert kes._decode_sqlserver_money("($1,234.56)") == Decimal("-1234.56")
+    assert kes._decode_sqlserver_money("1.234,56") == Decimal("1234.56")
+    assert kes._decode_sqlserver_money("1 234,56") == Decimal("1234.56")
+    assert kes._decode_sqlserver_money("1,234") == Decimal("1234")
+    assert kes._decode_sqlserver_money("12,50") == Decimal("12.50")
+    assert (
+        kes._decode_sqlserver_money("1.234.567,89")
+        == Decimal("1234567.89")
+    )
+
 
 @pytest.mark.case_id("KB-TYPE-038")
 @pytest.mark.unit

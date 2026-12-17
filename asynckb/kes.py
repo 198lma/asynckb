@@ -860,6 +860,52 @@ def _encode_decimal(value):
             'expected a number, got {}'.format(type(value).__name__)) from None
 
 
+_SQLSERVER_MONEY_SYMBOLS = frozenset(
+    '$\u00a2\u00a3\u00a4\u00a5\u20a9\u20ac'
+    + ''.join(chr(code) for code in range(0x20A0, 0x20C0))
+    + '\uff04\uffe0\uffe1\uffe5\uffe6'
+)
+
+
+def _decode_sqlserver_money(value):
+    if isinstance(value, Decimal):
+        return value
+    if not isinstance(value, str):
+        raise TypeError(
+            'expected str, got {}'.format(type(value).__name__))
+    text = value.strip()
+    negative = False
+    if text.startswith('(') and text.endswith(')'):
+        negative = True
+        text = text[1:-1].strip()
+    cleaned = ''.join(
+        ch for ch in text
+        if ch not in _SQLSERVER_MONEY_SYMBOLS
+        and ch not in ' \t\u00a0\u202f\u2009')
+    if cleaned.startswith('-'):
+        negative = True
+        cleaned = cleaned[1:]
+    elif cleaned.startswith('+'):
+        cleaned = cleaned[1:]
+    if cleaned.endswith('-'):
+        negative = True
+        cleaned = cleaned[:-1]
+    if ',' in cleaned and '.' in cleaned:
+        if cleaned.rfind(',') > cleaned.rfind('.'):
+            cleaned = cleaned.replace('.', '').replace(',', '.')
+        else:
+            cleaned = cleaned.replace(',', '')
+    elif ',' in cleaned:
+        if re.fullmatch(r'\d{1,3}(?:,\d{3})+', cleaned):
+            cleaned = cleaned.replace(',', '')
+        else:
+            cleaned = cleaned.replace(',', '.')
+    elif cleaned.count('.') > 1:
+        cleaned = cleaned.replace('.', '')
+    result = Decimal(cleaned)
+    return -result if negative else result
+
+
 def _encode_uuid(value):
     if isinstance(value, str):
         return str(uuid.UUID(value))
@@ -979,8 +1025,10 @@ _SQLSERVER_CODECS = {
     ('sys', 'sysname'): (_encode_text_binary, _decode_text_binary, 'binary'),
     ('sys', 'image'): (_encode_binary, bytes, 'binary'),
     ('sys', 'xml'): (_encode_text, str, 'text'),
-    ('sys', 'money'): (_encode_decimal, Decimal, 'text'),
-    ('sys', 'smallmoney'): (_encode_decimal, Decimal, 'text'),
+    ('sys', 'money'): (
+        _encode_decimal, _decode_sqlserver_money, 'text'),
+    ('sys', 'smallmoney'): (
+        _encode_decimal, _decode_sqlserver_money, 'text'),
     ('sys', 'date'): (_encode_date, _decode_date, 'text'),
     ('sys', 'time'): (_encode_time, _decode_time, 'text'),
     ('sys', 'datetime'): (

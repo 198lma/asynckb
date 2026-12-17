@@ -41,6 +41,9 @@ All notable changes to `asynckb` are documented in this file.
 - Add live MONEY/SMALLMONEY regression tests for `C`, `en_US.UTF-8` and
   `zh_CN.UTF-8`. The tested KES SQL Server instance emits plain numeric text
   for each locale, so the existing exact `Decimal` decoder is retained.
+- Decode KES SQL Server `sys.money` / `sys.smallmoney` text through a
+  locale-tolerant money decoder that strips currency symbols, grouping
+  separators and parentheses signs before building `Decimal`.
 - Preserve upstream copyright and modified-file notices; ship Apache-2.0,
   PSF-2.0 and 0BSD texts with source and wheel distributions.
 - Use the independent `198lma/asynckb` delivery repository.
