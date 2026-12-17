@@ -6,6 +6,8 @@ All notable changes to `asynckb` are documented in this file.
 
 ## Unreleased
 
+- Defer POSIX-only authentication test imports until the relevant local
+  authentication scenario runs, allowing Windows to collect the unit suite.
 - Restrict the optional SQLAlchemy integration to `>=2.0,<2.1`, matching the
   validated dialect API. SQLAlchemy 2.1 removed its fallback asyncpg adapter;
   installing it previously prevented the KES dialect from importing. Apply

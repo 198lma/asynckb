@@ -187,9 +187,9 @@ JUnit 报告中的 `case_id`、`case_title`、`case_source` 用于追溯。
 | KB-AUTH-007 | 密码文件转义后的特殊字符/Unicode 密码仍能通过认证 | [test_password_file](../../tests/kes/authentication/test_authentication.py#L150) |
 | KB-AUTH-008 | 并发池连接及过期后的新连接分别完成真实身份认证 | [test_pool_reauthenticates_new_connections](../../tests/kes/authentication/test_authentication.py#L180) |
 | KB-AUTH-009 | 真实 KES 交换中的伪造签名、错误 nonce 和未知机制被拒绝 | [test_scram_refuses_invalid_server_authentication](../../tests/kes/authentication/test_authentication.py#L215) |
-| KB-AUTH-010 | 真实 KES 转发密码至本机 LDAP/RADIUS，正确放行、错误拒绝 | [test_external_password_service](../../tests/kes/authentication/test_external_authentication.py#L88) |
-| KB-AUTH-011 | TLS CA/CN 校验通过后 cert 登录成功，缺证书/错误身份拒绝 | [test_certificate_identity](../../tests/kes/authentication/test_external_authentication.py#L141) |
-| KB-AUTH-012 | Unix socket 使用操作系统身份校验，不依赖数据库密码 | [test_peer_identity](../../tests/kes/authentication/test_external_authentication.py#L176) |
+| KB-AUTH-010 | 真实 KES 转发密码至本机 LDAP/RADIUS，正确放行、错误拒绝 | [test_external_password_service](../../tests/kes/authentication/test_external_authentication.py#L87) |
+| KB-AUTH-011 | TLS CA/CN 校验通过后 cert 登录成功，缺证书/错误身份拒绝 | [test_certificate_identity](../../tests/kes/authentication/test_external_authentication.py#L140) |
+| KB-AUTH-012 | Unix socket 使用操作系统身份校验，不依赖数据库密码 | [test_peer_identity](../../tests/kes/authentication/test_external_authentication.py#L175) |
 | KB-AUTH-015 | 真实 TCP ident 服务返回身份，匹配放行，不匹配拒绝 | [test_ident_server](../../tests/kes/authentication/test_external_authentication.py#L218) |
 | KB-AUTH-017 | 服务端验证实际上传的本地接口 MAC，匹配放行、不匹配拒绝 | [test_server_validates_uploaded_loopback_mac](../../tests/kes/authentication/test_mac.py#L15) |
 | KB-AUTH-022 | 实际出站接口的 MAC 与内核 sysfs 一致，不误取回环地址 | [test_routed_interface_matches_operating_system](../../tests/kes/authentication/test_mac_address.py#L17) |

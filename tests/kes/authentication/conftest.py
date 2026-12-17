@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
-import fcntl
 import ipaddress
 import os
 from pathlib import Path
@@ -59,6 +58,8 @@ class AuthenticationLab:
         return options
 
     async def setup(self):
+        import fcntl
+
         if not ipaddress.ip_address(self.config.host).is_loopback:
             raise RuntimeError(
                 "HBA configuration requires a local KES instance")
@@ -170,6 +171,7 @@ def auth_lab(request, tmp_path_factory):
         pytest.skip(f"{request.param} excluded by --kes-mode={selected}")
     if not os.environ.get("ASYNCKB_KES_PASSWORD"):
         pytest.skip("set ASYNCKB_KES_PASSWORD")
+    pytest.importorskip("fcntl", reason="local HBA tests require POSIX locks")
     lab = AuthenticationLab(
         KESConfig.from_env(request.param), tmp_path_factory.mktemp("kes-auth")
     )

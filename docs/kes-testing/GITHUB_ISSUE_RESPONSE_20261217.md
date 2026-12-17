@@ -47,3 +47,9 @@ Oracle `INTERVAL DAY TO SECOND` 由 `str` 改为 `datetime.timedelta`。
 发行包可选依赖、CI、Windows 安装说明及手册统一限制为 `SQLAlchemy>=2.0,<2.1`，
 明确支持已验证的 2.0 系列。修正后本地原有单元测试 71 通过、评审单元测试 70 通过；
 安装依赖解析确认选择 SQLAlchemy 2.0.59。
+
+提交 30af17f 的 Windows CI 暴露认证测试收集问题：`fcntl`、`pwd` 仅适用于
+POSIX，却在模块导入阶段加载，导致 Windows 无法收集其他单元测试。
+将其移入本地 HBA 和 peer 认证场景，并在运行这些场景前检查模块可用性。
+新增两个独立进程导入回归，模拟缺少这两个模块的环境；修正前均失败，修正后均通过。
+修正后原有 KES 单元测试 71 通过、评审单元测试 72 通过。

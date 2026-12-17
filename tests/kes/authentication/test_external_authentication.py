@@ -4,7 +4,6 @@ import asyncio
 from contextlib import contextmanager
 import io
 import os
-import pwd
 import socketserver
 import ssl
 import threading
@@ -175,6 +174,7 @@ def test_certificate_identity(isolated_kes, identity):
                          ids=("same-os-user", "wrong-os-user"))
 def test_peer_identity(isolated_kes, matches):
     """测试点：Unix socket 使用操作系统身份校验，不依赖数据库密码。"""
+    pwd = pytest.importorskip("pwd", reason="peer identity requires POSIX")
     instance = isolated_kes
     username = pwd.getpwuid(os.geteuid()).pw_name
 
