@@ -38,8 +38,6 @@ asynckb 驱动必测功能。
 
 Windows 平台配置及执行入口见 [平台说明](WINDOWS_TESTING.md)，
 本轮三模式实测统计使用 Linux 客户端。
-KES PG 连接另列 PG-CONN-001／002，共 2 点、4 节点，用例包为
-`tests/kes_pg_mode/test_kes_pg_mode.py`，不并入上述三模式实测统计。
 
 原生 PostgreSQL 回归在同一实例对照运行两套驱动的 22 个上游运行时测试文件，
 两边均为 308 通过、4 跳过、0 失败，逐项差异为 0；详见

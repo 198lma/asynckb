@@ -14,18 +14,13 @@ if sys.version_info < (3, 9):
 
 import os
 import os.path
-import pathlib
 import platform
-import re
-import subprocess
 
 from packaging.requirements import Requirement
 
 # We use vanilla build_ext, to avoid importing Cython via
 # the setuptools version.
 import setuptools
-from setuptools.command import build_py as setuptools_build_py
-from setuptools.command import sdist as setuptools_sdist
 from setuptools.command import build_ext as setuptools_build_ext
 
 
@@ -36,80 +31,6 @@ LDFLAGS = []
 
 if platform.uname().system != 'Windows':
     CFLAGS.extend(['-fsigned-char', '-Wall', '-Wsign-compare', '-Wconversion'])
-
-
-_ROOT = pathlib.Path(__file__).parent
-
-
-with open(str(_ROOT / 'README.rst')) as f:
-    readme = f.read()
-
-
-with open(str(_ROOT / 'asynckb' / '_version.py')) as f:
-    for line in f:
-        if line.startswith('__version__: typing.Final ='):
-            _, _, version = line.partition('=')
-            VERSION = version.strip(" \n'\"")
-            break
-    else:
-        raise RuntimeError(
-            'unable to read the version from asynckb/_version.py')
-
-
-if (_ROOT / '.git').is_dir() and 'dev' in VERSION:
-    # This is a git checkout, use git to
-    # generate a precise version.
-    def git_commitish():
-        env = {}
-        v = os.environ.get('PATH')
-        if v is not None:
-            env['PATH'] = v
-
-        git = subprocess.run(['git', 'rev-parse', 'HEAD'], env=env,
-                             cwd=str(_ROOT), stdout=subprocess.PIPE)
-        if git.returncode == 0:
-            commitish = git.stdout.strip().decode('ascii')
-        else:
-            commitish = 'unknown'
-
-        return commitish
-
-    VERSION += '+' + git_commitish()[:7]
-
-
-class VersionMixin:
-
-    def _fix_version(self, filename):
-        # Replace asynckb.__version__ with the actual version
-        # of the distribution (possibly inferred from git).
-
-        with open(str(filename)) as f:
-            content = f.read()
-
-        version_re = r"(.*__version__\s*=\s*)'[^']+'(.*)"
-        repl = r"\1'{}'\2".format(self.distribution.metadata.version)
-        content = re.sub(version_re, repl, content)
-
-        with open(str(filename), 'w') as f:
-            f.write(content)
-
-
-class sdist(setuptools_sdist.sdist, VersionMixin):
-
-    def make_release_tree(self, base_dir, files):
-        super().make_release_tree(base_dir, files)
-        self._fix_version(pathlib.Path(base_dir) / 'asynckb' / '_version.py')
-
-
-class build_py(setuptools_build_py.build_py, VersionMixin):
-
-    def build_module(self, module, module_file, package):
-        outfile, copied = super().build_module(module, module_file, package)
-
-        if module == '__init__' and package == 'asynckb':
-            self._fix_version(outfile)
-
-        return outfile, copied
 
 
 class build_ext(setuptools_build_ext.build_ext):
@@ -190,10 +111,6 @@ class build_ext(setuptools_build_ext.build_ext):
                         need_cythonize = True
 
         if need_cythonize:
-            # Double check Cython presence in case setup_requires
-            # didn't go into effect (most likely because someone
-            # imported Cython before setup_requires injected the
-            # correct egg into sys.path.
             try:
                 import Cython
             except ImportError:
@@ -234,76 +151,7 @@ class build_ext(setuptools_build_ext.build_ext):
         super(build_ext, self).finalize_options()
 
 
-setup_requires = []
-
-if (
-    not (_ROOT / 'asynckb' / 'protocol' / 'protocol.c').exists()
-    or os.environ.get("ASYNCKB_BUILD_CYTHON_ALWAYS")
-):
-    # No Cython output, require Cython to build.
-    setup_requires.append(CYTHON_DEPENDENCY)
-
-
-_ = setuptools.setup(
-    name='asynckb',
-    version=VERSION,
-    description='An asyncio driver for KingbaseES compatibility modes',
-    long_description=readme,
-    long_description_content_type='text/x-rst',
-    author='asynckb contributors',
-    url='https://github.com/198lma/asynckb',
-    project_urls={
-        'Issues': 'https://github.com/198lma/asynckb/issues',
-        'Changelog': (
-            'https://github.com/198lma/asynckb/blob/main/CHANGELOG.md'
-        ),
-    },
-    license_expression='Apache-2.0 AND PSF-2.0 AND 0BSD',
-    license_files=[
-        'LICENSE', 'NOTICE', 'AUTHORS', 'UPSTREAM.md',
-        'LICENSES/PSF-2.0.txt', 'LICENSES/0BSD.txt',
-    ],
-    python_requires='>=3.9.0',
-    keywords=['database', 'kingbasees', 'kes', 'mysql', 'oracle',
-              'sqlserver'],
-    classifiers=[
-        'Development Status :: 4 - Beta',
-        'Framework :: AsyncIO',
-        'Intended Audience :: Developers',
-        'Operating System :: POSIX',
-        'Operating System :: MacOS :: MacOS X',
-        'Operating System :: Microsoft :: Windows',
-        'Programming Language :: Python :: 3 :: Only',
-        'Programming Language :: Python :: 3.9',
-        'Programming Language :: Python :: 3.10',
-        'Programming Language :: Python :: 3.11',
-        'Programming Language :: Python :: 3.12',
-        'Programming Language :: Python :: 3.13',
-        'Programming Language :: Python :: 3.14',
-        'Programming Language :: Python :: Implementation :: CPython',
-        'Topic :: Database :: Front-Ends',
-    ],
-    install_requires=[
-        'async_timeout>=4.0.3; python_version < "3.11.0"',
-    ],
-    extras_require={
-        'gssauth': [
-            'gssapi; platform_system != "Windows"',
-            'sspilib; platform_system == "Windows"',
-        ],
-        'sqlalchemy': ['SQLAlchemy>=2.0,<2.1'],
-        'alembic': ['SQLAlchemy>=2.0,<2.1', 'alembic>=1.13'],
-    },
-    packages=setuptools.find_packages(include=['asynckb', 'asynckb.*']),
-    include_package_data=True,
-    exclude_package_data={'': ['*.c', '*.h']},
-    zip_safe=False,
-    entry_points={
-        'sqlalchemy.dialects': [
-            'kingbase.asynckb = '
-            'asynckb.dialects.sqlalchemy:KESDialect_asynckb',
-        ],
-    },
+setuptools.setup(
     ext_modules=[
         setuptools.extension.Extension(
             "asynckb.pgproto.pgproto",
@@ -325,6 +173,5 @@ _ = setuptools.setup(
             extra_compile_args=CFLAGS,
             extra_link_args=LDFLAGS),
     ],
-    cmdclass={'build_ext': build_ext, 'build_py': build_py, 'sdist': sdist},
-    setup_requires=setup_requires,
+    cmdclass={'build_ext': build_ext},
 )

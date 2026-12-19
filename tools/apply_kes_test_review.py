@@ -343,7 +343,7 @@ def sync_plan(cases, summary, native):
         if p.text.startswith(("本版以 ", "三模式功能统计以 ", "现行方案保留 ")):
             set_text(
                 p,
-                f"现行方案保留 {summary['points']} 个测试点，结果取自 {DATE} 的实际回归记录。现行方案此前删除 12 个重复通用测试；本轮已重新执行数据库回归，历史原始记录保留。测试按六个适配模块加认证模块组织，原生 PostgreSQL 回归和 KES PG 连接场景分别列出。",
+                f"现行方案保留 {summary['points']} 个测试点，结果取自 {DATE} 的实际回归记录。现行方案此前删除 12 个重复通用测试；本轮已重新执行数据库回归，历史原始记录保留。测试按六个适配模块加认证模块组织，原生 PostgreSQL 历史回归记录单独列出。",
             )
         if p.style.name == "Normal" and not any(
             p.text.startswith(prefix)
@@ -482,7 +482,7 @@ def sync_plan(cases, summary, native):
             ),
             (
                 "Normal",
-                "共享配置及不依赖数据库实例的测试仍在各自 KB 点标明。KB-CONN-005 验证服务端 PG 模式名称归一化；KES PG 模式的实际连接、参数查询和模式不匹配场景对应 PG-CONN-001／002，用例包为 test_kes_pg_mode.py，设计见 5.1.1 节。三种适配模式的握手拒绝及会话清理由 KB-PROTO-016／017 验证。",
+                "共享配置及不依赖数据库实例的测试仍在各自 KB 点标明。KB-CONN-005 验证非适配模式名称的处理。三种适配模式的握手拒绝及会话清理由 KB-PROTO-016／017 验证。",
             ),
             (
                 "Normal",
@@ -495,10 +495,6 @@ def sync_plan(cases, summary, native):
             (
                 "Normal",
                 "组合业务流：在三种兼容模式分别串联连接识别、连接池重建、占位符绑定、专有类型往返、事务提交／回滚及语句缓存释放，逐步核对返回值、Python 类型、事务状态和连接复用；对应 tests/review/test_review_regressions.py。",
-            ),
-            (
-                "Normal",
-                "KES PG 模式连接另列 2 个测试点、4 个执行节点，使用专用实例配置和独立执行入口，与上述三模式历史实测统计分别管理。",
             ),
         ],
     )
@@ -527,12 +523,6 @@ def sync_plan(cases, summary, native):
                 mapping_rows.append([
                     xmind.MODULE_TITLES[code], category, label, points, packages,
                 ])
-    mapping_rows.insert(1, [
-        "连接与兼容模式", "KES PG 模式连接", "KES PG",
-        "PG-CONN-001 自动识别、参数查询及连接关闭\n"
-        "PG-CONN-002 显式模式不匹配及失败会话清理",
-        "test_kes_pg_mode.py",
-    ])
     mapping_anchor = next(
         p
         for p in doc.paragraphs
@@ -572,7 +562,7 @@ def sync_plan(cases, summary, native):
             ("Heading 2", "4.4 驱动客户端操作系统矩阵"),
             (
                 "Normal",
-                "客户端平台按运行 Python 驱动的操作系统划分。Windows x64 使用 CPython 3.9 及当前支持版本、MSVC 编译和默认 Proactor 事件循环，连接三种 KES 模式执行可移植用例；peer、ident 和隔离 HBA 等 Linux 专项单独列出。",
+                "客户端平台按运行 Python 驱动的操作系统划分。Windows x64 使用 CPython 3.9-3.14、MSVC 编译和默认 Proactor 事件循环，连接三种 KES 模式执行可移植用例；peer、ident 和隔离 HBA 等 Linux 专项单独列出。",
             ),
         ],
     )
@@ -588,7 +578,7 @@ def sync_plan(cases, summary, native):
             ],
             [
                 "Windows x64",
-                "CPython 3.9 及当前支持版本／Proactor",
+                "CPython 3.9-3.14／Proactor",
                 "编译安装；三模式连接、绑定、类型、查询、事务、连接池及方言；认证需单独远程服务配置",
             ],
         ],
@@ -704,43 +694,6 @@ def sync_plan(cases, summary, native):
         if p.style.name == "Normal" and p.text == "8 七模块详细测试设计"
     )
     insert_before(contents, contents, "7.5 上游原生用例（原有功能回归）")
-    # Cover and revision history are maintained by the document owner.
-    anchor = next(p for p in doc.paragraphs
-                  if p.style.name == "Heading 3"
-                  and p.text.startswith("5.1.2 "))
-    dropping = False
-    for paragraph in list(doc.paragraphs):
-        if paragraph._p is anchor._p:
-            break
-        if paragraph.text == "测试场景：KES PG 模式连接":
-            dropping = True
-        if dropping:
-            paragraph._p.getparent().remove(paragraph._p)
-    insert_block(anchor, doc, [("Normal", text) for text in (
-        "测试场景：KES PG 模式连接",
-        "验证：连接 KES 的 PostgreSQL 兼容模式实例，自动识别服务端模式并使用原生 PostgreSQL 驱动路径。",
-        "验证条件：配置 KES PG 专用实例的地址、端口、数据库及有效账号，不显式指定兼容模式。核对服务端模式、驱动识别结果，以绑定参数 2 和 5 执行求和查询，最后关闭连接。",
-        "预期结果：服务端报告 PostgreSQL 兼容模式，驱动模式属性为空；查询返回 7，连接正常关闭。",
-        "边界场景：分别显式指定 MySQL、Oracle、SQL Server 模式时，报告配置模式不匹配，失败连接不遗留服务端会话，已有观察连接仍可查询。",
-        "用例包：tests/kes_pg_mode/test_kes_pg_mode.py。",
-        "用例对应：PG-CONN-001 验证自动识别、参数查询及连接关闭；PG-CONN-002 验证三种显式错误模式的拒绝连接和会话清理。",
-    )])
-    variables = next(t for t in doc.tables
-                     if t.rows[0].cells[0].text == "变量")
-    for values in (
-        ("ASYNCKB_KES_PG_PORT", "显式配置 KES PG 实例端口",
-         "KES PG 独立连接用例；不使用三种适配模式的默认端口"),
-        ("ASYNCKB_KES_PG_PASSWORD", "可沿用 ASYNCKB_KES_PASSWORD",
-         "KES PG 测试账号密码；通过环境配置传入"),
-        ("ASYNCKB_KES_PG_HOST／USER／DATABASE", "可沿用对应的公共配置",
-         "KES PG 专用主机、账号及数据库；执行入口与配置说明见 tests/kes_pg_mode/README.md"),
-    ):
-        row = next((r for r in variables.rows
-                    if r.cells[0].text == values[0]), None)
-        if row is None:
-            row = variables.add_row()
-        for cell, text in zip(row.cells, values):
-            cell.text = text
     doc.save(path)
 
 
@@ -797,8 +750,6 @@ def sync_report(cases, summary, native):
             performance = performance_summary()
             if performance:
                 text = performance + "未设置未经约定的吞吐门槛。"
-        if text.startswith("KES PG 模式连接场景在测试方案中单独列出"):
-            text = "KES PG 模式连接对应 PG-CONN-001／002，用例包为 tests/kes_pg_mode/test_kes_pg_mode.py；覆盖自动识别、参数查询、连接关闭及显式错误模式的拒绝连接和会话清理。该用例的执行记录独立管理，不计入本报告三模式已有实测统计。"
         if "性能" not in text and "持续" not in text:
             text = (
                 text.replace("2026-11-19", DATE)

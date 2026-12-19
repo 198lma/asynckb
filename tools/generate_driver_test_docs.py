@@ -180,7 +180,7 @@ def build_xmind(cases):
     ]) for code, (label, _) in MODULES.items()]
 
     environment = [
-        topic("驱动发行包／导入名：asynckb；版本：0.31.0.post12"),
+        topic("驱动发行包／导入名：asynckb；版本：1.0.0"),
         topic("Python：3.10.12；Linux x86_64"),
         topic("KES MySQL：127.0.0.1:54321；V009R003C018；数据库 test"),
         topic("KES Oracle：127.0.0.1:54322；V009R002C016；数据库 test"),

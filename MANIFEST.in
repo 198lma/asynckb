@@ -6,4 +6,7 @@ recursive-include asynckb *.pyx *.pxd *.pxi *.py *.pyi *.c *.h
 include LICENSE README.rst AUTHORS CHANGELOG.md CONTRIBUTING.md SECURITY.md
 include NOTICE
 recursive-include LICENSES *.txt
-include UPSTREAM.md Makefile performance.png .flake8 run_kes_tests.sh
+include Makefile .flake8 run_kes_tests.sh
+prune tests/kes_pg_mode
+prune asynckb/_testbase
+exclude asynckb/cluster.py

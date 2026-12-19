@@ -15,7 +15,7 @@ asynckb 用户手册
    * - 产品名称
      - asynckb
    * - 文档版本
-     - 0.31.0.post12
+     - 1.0.0
    * - 适用数据库
      - KingbaseES V009R001C010 MySQL、Oracle、SQL Server 兼容模式
    * - Python 版本
@@ -33,9 +33,9 @@ SQLAlchemy 验证，再回到本手册查询完整参数与能力边界。
 产品说明
 --------
 
-asynckb 是基于 asyncpg 0.31.0 适配 KingbaseES 三种兼容模式的独立异步
+asynckb 是适配 KingbaseES 三种兼容模式的独立异步
 Python 驱动。发行包名称和 Python 导入名均为 ``asynckb``。应用通过
-PostgreSQL Wire Protocol 与 KingbaseES 通信，不依赖
+KES 协议与 KingbaseES 通信，不依赖
 ``libkci``、ksycopg2 或官方 MySQL、Oracle、SQL Server 驱动。
 
 运行链路如下：
@@ -45,14 +45,13 @@ PostgreSQL Wire Protocol 与 KingbaseES 通信，不依赖
    asyncio 应用 / SQLAlchemy AsyncEngine
        -> asynckb Connection / Pool
        -> Cython 协议与 codec
-       -> PostgreSQL Wire Protocol
+       -> KES 协议
        -> KingbaseES 兼容模式实例
 
 驱动保留了 asynckb 的连接、预编译语句、游标、事务、连接池、COPY、通知、
 自定义 codec 和异常体系。用户可以继续使用原 asynckb 的连接 URL 和参数；连接
 认证成功后，驱动会在内部执行 ``SHOW DATABASE_MODE``，自动识别 KES MySQL、
-Oracle 或 SQL Server 兼容模式，并初始化对应 Codec。普通 PostgreSQL 不支持该
-命令时会自动回退到原 PostgreSQL 路径。``kes_mode`` 仍可作为可选的显式模式校验
+Oracle 或 SQL Server 兼容模式，并初始化对应 Codec。``kes_mode`` 仍可作为可选的显式模式校验
 参数保留，但正常使用不需要手动配置。
 
 环境准备
@@ -118,7 +117,7 @@ schema，应先由有权限的账号创建并授权。应用 SQL 中可以使用
 在未安装本驱动的新机器上，至少应交付或提供以下资源：
 
 * 与目标 CPython、操作系统和 CPU 匹配的 ``asynckb-*.whl``；当前随示例
-  交付的 ``cp310-cp310-linux_x86_64`` 文件只适用于 CPython 3.10 Linux x86_64；
+  交付的 ``cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64`` 文件只适用于 CPython 3.10 Linux x86_64；
 * 本用户手册和 ``asynckb_quickstart`` 示例项目；
 * 可访问的 Python 制品仓库，或者用于离线安装的依赖 Wheel 集合；
 * KES 主机、端口、数据库名、应用账号、密码和 TLS 证书信息。
@@ -135,7 +134,7 @@ SQL Server 厂商客户端。若新机器完全离线，只有一个驱动 Wheel
 ~~~~~~~~~~~~~~~~~~~~
 
 交付时必须同时提供与目标 Python 和操作系统匹配的 ``asynckb`` wheel。
-例如 ``cp310-cp310-linux_x86_64`` 只适用于 CPython 3.10 Linux x86_64，不能
+例如 ``cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64`` 只适用于 CPython 3.10 Linux x86_64，不能
 安装到 CPython 3.11、PyPy 或其他 CPU/操作系统。推荐在独立虚拟环境中安装：
 
 .. code-block:: bash
@@ -153,7 +152,7 @@ SQL Server 厂商客户端。若新机器完全离线，只有一个驱动 Wheel
    python -m pip --version
    python -m pip install --upgrade pip
    python -m pip install \
-       ./asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+       ./asynckb-1.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 
 当操作系统只提供 ``python3`` 而没有 ``python`` 命令时，激活前使用
 ``python3.10``；激活后虚拟环境会提供 ``python``。``which python`` 必须指向
@@ -167,7 +166,7 @@ SQL Server 厂商客户端。若新机器完全离线，只有一个驱动 Wheel
    python -c "import asynckb; print(asynckb.__version__, asynckb.__file__)"
    python -m pip show asynckb
 
-输出版本应为 ``0.31.0.post12``，文件路径应位于当前环境的
+输出版本应为 ``1.0.0``，文件路径应位于当前环境的
 ``site-packages/asynckb``，而不是源码目录。
 
 上面的 ``/path/to`` 必须替换为交付的实际 wheel 路径。若交付方已将包发布到
@@ -184,14 +183,13 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
 
    mv .venv .venv.incomplete
 
-标准离线部署应提供完整 wheelhouse：
+离线部署须选择与系统、架构和 Python 版本匹配的 wheelhouse。异步方言需要
+SQLAlchemy、greenlet 和 typing_extensions，Python 3.9、3.10 还需要 async_timeout。
 
 .. code-block:: bash
 
    python -m pip install --no-index --find-links wheelhouse \
-       wheelhouse/asynckb-0.31.0.post12-*.whl
-   python -m pip install --no-index --find-links wheelhouse \
-       'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
+       'asynckb[alembic]==1.0.0'
 
 只有当断网机器的 Python 3.10 已经提供 pip 和全部运行依赖时，
 才可使用下列验收环境兜底方案：
@@ -201,7 +199,7 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
    python3.10 -m venv --without-pip --system-site-packages .venv
    . .venv/bin/activate
    python -m pip install --no-index --no-deps \
-       ./asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+       ./asynckb-1.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 
 ``--system-site-packages`` 会降低隔离性，``--no-deps`` 也不会检索或下载缺失
 依赖，因此该方案仅用于受控的断网验收，不应代替完整的生产交付。
@@ -235,8 +233,8 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
 
 .. code-block:: bash
 
-   python -m pip install 'SQLAlchemy>=2.0,<2.1'
-   python -m pip install 'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
+   python -m pip install 'SQLAlchemy[asyncio]>=2.0,<2.1'
+   python -m pip install 'SQLAlchemy[asyncio]>=2.0,<2.1' 'alembic>=1.13'
 
 离线环境应提前下载上述依赖及其传递依赖，或配置内部 Python 制品仓库。
 
@@ -271,7 +269,7 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
    source .venv/bin/activate
    python -m pip install --upgrade pip
    python -m pip install \
-       ./asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+       ./asynckb-1.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
    python -m pip install -r requirements.txt
    python -c \
        'import asynckb; print(asynckb.__version__); print(asynckb.__file__)'
@@ -409,8 +407,7 @@ APT 若报 ``Network is unreachable``、镜像站连接拒绝或超时，应先�
 使用 DSN
 ~~~~~~~~
 
-原生 asynckb DSN 继续使用 ``postgresql://`` 协议名，因为底层仍是 PostgreSQL
-Wire Protocol：
+asynckb 的 KES 连接 DSN 使用 ``postgresql://`` 前缀。
 
 .. code-block:: python
 
@@ -1628,15 +1625,15 @@ asynckb 游标依赖服务端 portal，必须放在 ``async with connection.tran
    python -c "import asynckb; print(asynckb.__file__); print(asynckb.connect)"
    python -m pip show -f asynckb
 
-应从干净 Git 归档构建，并在源码目录外安装验证。当前项目打包配置同时兼容
-``setup.py`` 元数据和 PEP 517 构建。
+应从干净 Git 归档构建，并在源码目录外安装验证。包元数据在
+``pyproject.toml`` 的 ``[project]`` 表中声明，采用 PEP 517 构建。
 
 项目结构与维护
 --------------
 
 .. code-block:: text
 
-   asynckb-0.31.0-kes/
+   asynckb/
    |-- asynckb/                 驱动运行时代码
    |   |-- kes.py               三模式 codec、事务和模式适配
    |   |-- dialects/           可选上层方言适配
@@ -1645,8 +1642,8 @@ asynckb 游标依赖服务端 portal，必须放在 ``async with connection.tran
    |-- docs/                    Sphinx 文档和本用户手册源文件
    |-- tests/kes/               KES 单元、集成和框架测试
    |-- run_kes_tests.sh         测试入口
-   |-- pyproject.toml           构建系统和工具配置
-   `-- setup.py                 发行元数据、包发现和 C 扩展构建
+   |-- pyproject.toml           发行元数据、包发现、方言入口和构建配置
+   `-- setup.py                 C 扩展声明和编译命令
 
 用户手册与驱动源码放在同一个仓库，可以随版本一起评审、测试和发布。无需为手册
 单独创建项目。发布新版本时，应同步更新版本号、变更记录、用户手册、API 文档、

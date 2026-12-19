@@ -1,0 +1,27 @@
+Script started on 2026-12-17 21:18:24+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+
+$ pwd 
+/home/rootdba/asynckb-wheel-test
+
+$ python3 --version 
+Python 3.10.12
+
+$ uname -m 
+x86_64
+
+$ ls wheelhouse 
+asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+
+$ tar -xzf asynckb-tests-da76047.tar.gz 
+
+$ python3 -m venv .venv-wheel 
+
+$ source .venv-wheel/bin/activate
+
+$ which python 
+/home/rootdba/asynckb-wheel-test/.venv-wheel/bin/python
+
+$ python -m pip --version 
+pip 22.0.2 from /home/rootdba/asynckb-wheel-test/.venv-wheel/lib/python3.10/site-packages/pip (python 3.10)
+
+Script done on 2026-12-17 21:18:27+08:00 [COMMAND_EXIT_CODE="0"]

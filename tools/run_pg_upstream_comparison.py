@@ -108,6 +108,18 @@ def read_results(path):
     return records, dict(counts), details
 
 
+def stage_test_helpers(upstream, work):
+    """Keep optional cluster helpers in the comparison subprocess only."""
+    helpers = work / 'test_helpers'
+    for name in ('cluster.py', '_testbase/__init__.py', '_testbase/fuzzer.py'):
+        source = (upstream / 'asyncpg' / name).read_text(encoding='utf-8')
+        target = helpers / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(adapt_source(source), encoding='utf-8')
+    return ('import asynckb\n'
+            f'asynckb.__path__.append({str(helpers)!r})\n')
+
+
 async def run(args):
     import asyncpg
     import asynckb
@@ -158,7 +170,10 @@ async def run(args):
                         ''.join(changes), encoding='utf-8')
                 # Upstream tests create auxiliary clusters and explicitly use postgres.
                 # Supply the managed cluster without PGHOST's unmanaged-cluster switch.
-                bootstrap = (
+                bootstrap = ''
+                if driver == 'asynckb':
+                    bootstrap = stage_test_helpers(args.upstream, work)
+                bootstrap += (
                     f'import {driver}._testbase as tb\n'
                     f'from {driver}.cluster import Cluster\n'
                     f'tb._default_cluster = Cluster({str(args.data_dir.resolve())!r})\n'

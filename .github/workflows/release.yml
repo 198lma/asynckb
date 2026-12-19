@@ -2,6 +2,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      arm64:
+        description: Build only the optional Linux ARM64 wheels
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -19,45 +25,36 @@ jobs:
         with:
           persist-credentials: false
 
-      - id: version
-        name: Validate tag against package version
-        shell: bash
-        run: |
-          set -euo pipefail
-          version=$(sed -n "s/^__version__.*= '\([^']*\)'/\1/p" asynckb/_version.py)
-          test -n "$version"
-          test "${GITHUB_REF_NAME}" = "v${version}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-
-  build-sdist:
-    needs: validate-version
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
-      - name: Build source distribution
+      - id: version
+        name: Validate tag against package version
+        shell: python
         run: |
-          python -m pip install --upgrade build pip
-          python -m build --sdist
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sdist
-          path: dist/*.tar.gz
-          if-no-files-found: error
+          import os, runpy, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text())['project']
+          version = project['version']
+          tag = f'v{version}'
+          urls = project['urls']
+          if runpy.run_path('asynckb/_version.py')['__version__'] != version:
+              raise SystemExit('Driver version mismatch')
+          if (urls['Source'] != f"{urls['Repository']}/tree/{tag}" or
+              urls['Release'] != f"{urls['Repository']}/releases/tag/{tag}" or
+              urls['Release'] + '>' not in Path('README.rst').read_text()):
+              raise SystemExit('Source or release URL mismatch')
+          if os.environ['GITHUB_EVENT_NAME'] == 'push' and os.environ['GITHUB_REF_NAME'] != tag:
+              raise SystemExit('Release tag mismatch')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print(f'version={version}', file=out)
 
   build-wheels:
     needs: validate-version
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(inputs.arm64 && '["ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -67,35 +64,77 @@ jobs:
       - uses: pypa/cibuildwheel@v3.3.0
         env:
           CIBW_BUILD: "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
+          CIBW_ARCHS_LINUX: ${{ inputs.arm64 && 'aarch64' || 'x86_64' }}
+          CIBW_ARCHS_WINDOWS: AMD64
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-${{ runner.os }}
+          name: wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-${{ matrix.os }}
+          path: wheelhouse/offline/
+          if-no-files-found: error
+
+  verify-wheels:
+    needs: [validate-version, build-wheels]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "wheels-*"
+          path: dist
+          merge-multiple: true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify wheels and generate checksums
+        env:
+          VERSION: ${{ needs.validate-version.outputs.version }}
+          ARM64: ${{ inputs.arm64 }}
+        run: |
+          set -euo pipefail
+          python -m pip install twine check-wheel-contents auditwheel
+          python -m unittest tools.tests.test_release_wheels
+          python -m twine check --strict dist/*.whl
+          check-wheel-contents dist/*.whl
+          for wheel in dist/*manylinux*.whl; do
+            auditwheel show "$wheel"
+          done
+          args=()
+          if [[ "$ARM64" == true ]]; then args+=(--arm64); fi
+          python tools/release_wheels.py dist "$VERSION" "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.arm64 && 'arm64-preview' || 'release-assets' }}
+          path: dist/
+          if-no-files-found: error
+
   github-release:
-    needs: [validate-version, build-sdist, build-wheels]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [validate-version, verify-wheels]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: "*"
+          name: release-assets
           path: dist
-          merge-multiple: true
-
-      - name: Generate checksums
-        run: |
-          cd dist
-          sha256sum * > SHA256SUMS
-
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/* \
+          gh release create "${GITHUB_REF_NAME}" dist/*.whl dist/SHA256SUMS \
             --repo "${GITHUB_REPOSITORY}" \
             --title "asynckb ${{ needs.validate-version.outputs.version }}" \
             --generate-notes \

@@ -10,11 +10,11 @@ asynckb 快速上手
 适用范围
 --------
 
-asynckb 0.31.0.post12 适配 KingbaseES V009R001C010 的 MySQL、Oracle 和
+asynckb 1.0.0 适配 KingbaseES V009R001C010 的 MySQL、Oracle 和
 SQL Server 兼容模式，要求 CPython 3.9 至 3.14。本文中的 MySQL、Oracle 和
 SQL Server 均指 **KingbaseES 兼容模式**，不是对应厂商的独立数据库。
 
-驱动保留 asynckb 的异步 API 和 PostgreSQL Wire Protocol。认证成功后自动执行
+驱动保留 asynckb 的异步 API 和 KES 协议。认证成功后自动执行
 ``SHOW DATABASE_MODE``，业务代码不需要配置模式入口：
 
 .. code-block:: text
@@ -74,7 +74,7 @@ CPU 和 Wheel 文件：
    uname -m
    ls asynckb-*.whl
 
-``cp310-cp310-linux_x86_64`` 要求 CPython 3.10、Linux x86_64。匹配后再
+``cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64`` 要求 CPython 3.10、Linux x86_64。匹配后再
 创建独立虚拟环境安装交付包：
 
 .. code-block:: bash
@@ -85,7 +85,7 @@ CPU 和 Wheel 文件：
    python -m pip --version
    python -m pip install --upgrade pip
    python -m pip install \
-       ./asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+       ./asynckb-1.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
    python -m pip install -r requirements.txt
 
 系统不存在 ``python`` 命令并不表示 Python 未安装。激活前用
@@ -118,7 +118,7 @@ Debian/Ubuntu 最小安装若提示 ``ensurepip is not available``，先安装�
    python3.10 -m venv --without-pip --system-site-packages .venv
    source .venv/bin/activate
    python -m pip install --no-index --no-deps \
-       ./asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+       ./asynckb-1.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 
 该方式会读取系统和用户已安装的包，隔离性弱，不是生产部署首选。
 
@@ -129,16 +129,14 @@ Debian/Ubuntu 最小安装若提示 ``ensurepip is not available``，先安装�
    python -m pip install asynckb
 
 该命令需要能访问配置的 Python 制品仓库。完全离线交付时，除驱动 Wheel 外，
-Python 3.10 还应提供 ``async_timeout>=4.0.3`` 的 Wheel；执行后续 SQLAlchemy 和
-Alembic 章节时，还应提供 SQLAlchemy、Alembic 及其传递依赖的 Wheel。可将所有
+Python 3.9 和 3.10 还应提供 ``async_timeout>=4.0.3`` 的 Wheel；执行后续 SQLAlchemy 和
+Alembic 章节时，还应提供 SQLAlchemy、greenlet、typing_extensions、Alembic 及其传递依赖。可将所有
 Wheel 放入 ``wheelhouse`` 后执行：
 
 .. code-block:: bash
 
    python -m pip install --no-index --find-links wheelhouse \
-       wheelhouse/asynckb-0.31.0.post12-*.whl
-   python -m pip install --no-index --find-links wheelhouse \
-       'SQLAlchemy>=2.0,<2.1' 'alembic>=1.13'
+       'asynckb[alembic]==1.0.0'
 
 发行包名和代码导入名都是 ``asynckb``。验证安装结果：
 
@@ -147,7 +145,7 @@ Wheel 放入 ``wheelhouse`` 后执行：
    python -c "import asynckb; print(asynckb.__version__); print(asynckb.__file__)"
    python -m pip show asynckb
 
-版本应为 ``0.31.0.post12``，模块路径应位于当前虚拟环境。
+版本应为 ``1.0.0``，模块路径应位于当前虚拟环境。
 
 .. figure:: _static/user-manual/01-wheel-installation.png
    :width: 96%

@@ -1,0 +1,32 @@
+Script started on 2026-12-17 21:22:53+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+
+$ printenv ASYNCKB_KES_HOST ASYNCKB_KES_USER ASYNCKB_KES_DATABASE 
+127.0.0.1
+system
+test
+KES password configured (hidden)
+
+$ python -m pytest tests/kes tests/review -m unit -q --tb=short 
+...............................................................................................................................................
+143 passed, 641 deselected in 1.18s
+
+$ python -m pytest tests/kes -k KB-CONN-001 --kes-mode all -v --tb=short 
+============================================ test session starts =============================================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /home/rootdba/asynckb-wheel-test/.venv-wheel/bin/python
+cachedir: .pytest_cache
+project root: /home/rootdba/asynckb-wheel-test
+asynckb source: /home/rootdba/asynckb-wheel-test/.venv-wheel/lib/python3.10/site-packages/asynckb/__init__.py
+asynckb version: 0.31.0.post12
+rootdir: /home/rootdba/asynckb-wheel-test
+configfile: pyproject.toml
+plugins: asyncio-1.5.0
+asyncio: mode=strict, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 663 items / 660 deselected / 3 selected                                                            
+
+tests/kes/connection_initialization/test_connection_initialization.py::test_connection_detects_kes_mode_without_explicit_option[mysql] PASSED
+tests/kes/connection_initialization/test_connection_initialization.py::test_connection_detects_kes_mode_without_explicit_option[oracle] PASSED
+tests/kes/connection_initialization/test_connection_initialization.py::test_connection_detects_kes_mode_without_explicit_option[sqlserver] PASSED
+
+===================================== 3 passed, 660 deselected in 0.49s ======================================
+
+Script done on 2026-12-17 21:22:56+08:00 [COMMAND_EXIT_CODE="0"]

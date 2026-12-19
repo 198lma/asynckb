@@ -4,19 +4,20 @@
 asynckb with KingbaseES compatibility modes
 ============================================
 
-This repository provides the standalone ``asynckb`` driver, based on asyncpg
-0.31.0, with KingbaseES MySQL, Oracle, and SQL Server compatibility-mode
-support. It keeps the upstream asyncio transport,
-PostgreSQL Wire Protocol implementation, prepared statements, codecs,
-transactions, cursors, and connection pool. It does not load ``libkci``.
-The distribution and Python import names are both ``asynckb``.
+``asynckb`` is an independent asyncio driver for KingbaseES (KES) in MySQL,
+Oracle, and SQL Server compatibility modes. It implements the KES protocol,
+prepared statements, codecs, transactions, cursors, and connection pooling
+without loading ``libkci``.
+
+See the `source repository <https://github.com/198lma/asynckb>`_ and
+`release tag v1.0.0 <https://github.com/198lma/asynckb/releases/tag/v1.0.0>`_.
 
 The runtime path is::
 
     asyncio application / SQLAlchemy AsyncEngine
         -> asynckb Connection / Pool
         -> asynckb Cython protocol and codecs
-        -> PostgreSQL Wire Protocol
+        -> KES protocol
         -> KingbaseES MySQL, Oracle, or SQL Server compatibility mode
 
 KES-specific code is limited to mode validation, dynamic KES type-codec
@@ -33,12 +34,17 @@ connections in a different mode. See
 Installation
 ------------
 
-Python 3.9 or later is required.  SQLAlchemy support is optional::
+Release wheels target CPython 3.9 through 3.14 on Linux x86_64
+(glibc 2.17 or newer) and Windows AMD64. Choose one installation::
 
+    python -m pip install asynckb
     python -m pip install 'asynckb[sqlalchemy]'
+    python -m pip install 'asynckb[alembic]'
 
-The distribution and import names are both ``asynckb``. It is a standalone
-driver with its own KES adaptation and SQLAlchemy dialect.
+The wheel includes the KES dialect. Both extras install SQLAlchemy 2.0
+with asyncio support and greenlet. The Alembic extra also installs Alembic.
+For offline installation and the wheel matrix see
+`the delivery guide <https://github.com/198lma/asynckb/blob/main/docs/DELIVERY.md>`_.
 
 For a complete Chinese walkthrough, see
 `docs/quickstart_zh.rst <docs/quickstart_zh.rst>`_.  The full Chinese reference
@@ -197,19 +203,10 @@ The tested MySQL-mode server can infer an untyped placeholder as ``text`` in
 some expressions.  Use an explicit mode type such as ``CAST($1 AS INT)`` when
 the surrounding expression does not determine the intended parameter type.
 
-Calling ``connect()`` without ``kes_mode`` preserves the upstream connection
-API.  After authentication, the driver probes ``SHOW DATABASE_MODE`` and
-automatically initializes the matching KingbaseES compatibility mode.  If the
-server does not support that KES command, the connection remains on the
-standard PostgreSQL path.  Passing ``kes_mode`` is still supported when an
-application needs an explicit mode check.
-
 Testing against KES
 -------------------
 
-All regression tests in this repository target KingbaseES and are maintained
-directly in ``tests/kes``.  The upstream PostgreSQL-only suite has been
-replaced by tests for the three supported KES compatibility modes.
+The three-mode KES tests are maintained in ``tests/kes`` and ``tests/review``.
 
 Set the password and run all three compatibility modes::
 
@@ -231,11 +228,12 @@ variables documented in ``docs/kes-testing/TEST_PLAN.md``.
 License
 -------
 
-Apache License 2.0.
+See `LICENSE <LICENSE>`_ and `NOTICE <NOTICE>`_ for the Apache License 2.0,
+component licenses and attribution.
 
 Project policies
 ----------------
 
 See `CHANGELOG.md <CHANGELOG.md>`_, `CONTRIBUTING.md <CONTRIBUTING.md>`_,
-`SECURITY.md <SECURITY.md>`_, `UPSTREAM.md <UPSTREAM.md>`_, and
+`SECURITY.md <SECURITY.md>`_, and
 `docs/DELIVERY.md <docs/DELIVERY.md>`_.

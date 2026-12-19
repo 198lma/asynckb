@@ -7,7 +7,7 @@
 
 - 原 asynckb 框架的主体结构。
 - KES 模式进入 asynckb 的调用链路。
-- PostgreSQL Wire Protocol 的复用方式和协议自解析流程。
+- KES 协议 的复用方式和协议自解析流程。
 - KES 类型动态发现和 Codec 注册机制。
 - MySQL/Oracle/SQL Server 事务、PreparedStatement、COPY、Pool 等功能的适配方式。
 - SQLAlchemy 异步方言的实现方式。
@@ -45,7 +45,7 @@ flowchart TD
 
     D --> G[Connection]
     G --> H[asynckb Protocol Cython 层]
-    H --> I[PostgreSQL Wire Protocol]
+    H --> I[KES 协议]
     I --> J[KingbaseES MySQL 模式]
     I --> K[KingbaseES Oracle 模式]
     I --> T[KingbaseES SQL Server 模式]
@@ -153,7 +153,7 @@ sequenceDiagram
 
 ### 5.1 协议层没有重写
 
-KES 三个兼容模式仍然使用 PostgreSQL Wire Protocol，因此保留 asynckb 原有的 Cython 协议层，继续解析：
+KES 三个兼容模式仍然使用 KES 协议，因此保留 asynckb 原有的 Cython 协议层，继续解析：
 
 ```text
 Authentication
@@ -489,7 +489,7 @@ sequenceDiagram
     Dialect->>Dialect: 选择 MySQL 或 Oracle 语法
     Dialect->>DBAPI: 执行 SQL
     DBAPI->>Conn: asynckb 调用
-    Conn->>KES: PostgreSQL Wire Protocol
+    Conn->>KES: KES 协议
     KES-->>Conn: DataRow/CommandComplete
     Conn-->>DBAPI: Record
     DBAPI-->>App: SQLAlchemy Result
@@ -727,7 +727,7 @@ tests/kes
 - Alembic autogenerate、upgrade 和 downgrade。
 - 多地址故障回退和 TLS prefer 协商回退。
 
-当前仓库内验收测试结果：
+0.31.0.post12 历史验收结果如下。
 
 ```text
 三模式源码完整测试：355 passed
@@ -737,7 +737,7 @@ flake8：passed
 compileall：passed
 ```
 
-当前发布版本为 `0.31.0.post12`。发布工作流会为每次正式
+独立发行版本为 `1.0.0`。发布工作流会为每次正式
 发布重新生成 wheel 和 `SHA256SUMS`，不在源码文档中固定记录
 某个本地构建产物的摘要。
 

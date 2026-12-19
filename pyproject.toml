@@ -1,5 +1,63 @@
 # Modified for asynckb:
 # independent distribution and KingbaseES compatibility.
+[project]
+name = "asynckb"
+version = "1.0.0"
+description = "An asyncio driver for KingbaseES compatibility modes"
+readme = "README.rst"
+authors = [{ name = "asynckb contributors" }]
+requires-python = ">=3.9"
+license = "Apache-2.0 AND PSF-2.0 AND 0BSD"
+license-files = ["LICENSE", "NOTICE", "AUTHORS", "LICENSES/*.txt"]
+keywords = ["database", "kingbasees", "kes", "mysql", "oracle", "sqlserver"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Database :: Front-Ends",
+]
+dependencies = ['async_timeout>=4.0.3; python_version < "3.11"']
+
+[project.optional-dependencies]
+sqlalchemy = ["SQLAlchemy[asyncio]>=2.0,<2.1"]
+alembic = ["SQLAlchemy[asyncio]>=2.0,<2.1", "alembic>=1.13"]
+gssauth = [
+    'gssapi; platform_system != "Windows"',
+    'sspilib; platform_system == "Windows"',
+]
+
+[project.entry-points."sqlalchemy.dialects"]
+"kingbase.asynckb" = "asynckb.dialects.sqlalchemy:KESDialect_asynckb"
+
+[project.urls]
+Homepage = "https://github.com/198lma/asynckb"
+Source = "https://github.com/198lma/asynckb/tree/v1.0.0"
+Repository = "https://github.com/198lma/asynckb"
+Release = "https://github.com/198lma/asynckb/releases/tag/v1.0.0"
+Issues = "https://github.com/198lma/asynckb/issues"
+Changelog = "https://github.com/198lma/asynckb/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+include-package-data = false
+zip-safe = false
+
+[tool.setuptools.packages.find]
+include = ["asynckb", "asynckb.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"*" = ["*.pyi"]
+
 [dependency-groups]
 test = [
     'flake8~=6.1',
@@ -7,7 +65,7 @@ test = [
     'mypy~=1.8.0',
     'pytest',
     'pytest-asyncio>=0.23',
-    'SQLAlchemy>=2.0,<2.1',
+    'SQLAlchemy[asyncio]>=2.0,<2.1',
     'alembic>=1.13',
 ]
 docs = [
@@ -25,9 +83,32 @@ build-backend = "setuptools.build_meta"
 
 [tool.cibuildwheel]
 build-frontend = "build"
-test-groups = "test"
-skip = "cp38-*"
-test-command = "python {project}/tests/__init__.py -m unit -q"
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux*"
+test-sources = ["tests", "pyproject.toml"]
+test-requires = ["pytest", "pytest-asyncio>=0.23"]
+test-command = [
+    'python "{project}/tools/offline_wheels.py" "{wheel}"',
+    "python -m pytest tests/kes tests/review -m unit -q",
+]
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+manylinux-x86_64-image = "manylinux2014"
+manylinux-aarch64-image = "manylinux2014"
+repair-wheel-command = "auditwheel repair --only-plat --plat manylinux_2_17_x86_64 -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[[tool.cibuildwheel.overrides]]
+select = "cp312-manylinux_*"
+# Use Cython's pthread locks. glibc 2.17 lacks the C11 threads.h API.
+environment = { CFLAGS = "-std=gnu11" }
+
+[[tool.cibuildwheel.overrides]]
+select = "*-manylinux_aarch64"
+repair-wheel-command = "auditwheel repair --only-plat --plat manylinux_2_17_aarch64 -w {dest_dir} {wheel}"
 
 [tool.pytest.ini_options]
 addopts = "--capture=no --assert=plain --strict-markers --tb=native --import-mode=importlib"
@@ -75,9 +156,6 @@ implicit_reexport = true
 
 [[tool.mypy.overrides]]
 module = [
-    "asynckb._testbase",
-    "asynckb._testbase.*",
-    "asynckb.cluster",
     "asynckb.connect_utils",
     "asynckb.connection",
     "asynckb.connresource",

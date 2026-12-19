@@ -4,7 +4,7 @@
 
 本说明以官方 `asyncpg 0.31.0` 为代码基线，对比当前独立发行项目 `asynckb`。内容聚焦驱动源码、打包入口和三模式适配实现，不把 SQLAlchemy/Alembic 框架本身描述为驱动改造。
 
-本次改造保留 asyncpg 的 asyncio 连接、PostgreSQL Wire Protocol、Parse/Bind/Execute、异步调度、连接池和基础 Codec 架构；新增 KES 模式识别及模式化差异处理，并将发行名、Python 导入名和 SQLAlchemy URL 调整为 `asynckb`。
+驱动使用 asyncio 连接、KES 协议、Parse/Bind/Execute、异步调度、连接池和基础 Codec 架构；新增 KES 模式识别及模式化差异处理，并将发行名、Python 导入名和 SQLAlchemy URL 调整为 `asynckb`。
 
 ```text
 asynckb 原有异步驱动内核
@@ -13,7 +13,7 @@ asynckb 原有异步驱动内核
         + KingbaseES SQLAlchemy 异步方言
 ```
 
-KES MySQL、Oracle 和 SQL Server 模式仍使用 PostgreSQL Wire Protocol。驱动没有另写一套网络协议或连接池，也不会自动把任意用户 SQL 翻译成目标模式语法。
+KES MySQL、Oracle 和 SQL Server 模式仍使用 KES 协议。驱动没有另写一套网络协议或连接池，也不会自动把任意用户 SQL 翻译成目标模式语法。
 
 ## 2. 源码变化概览
 
@@ -24,7 +24,7 @@ KES MySQL、Oracle 和 SQL Server 模式仍使用 PostgreSQL Wire Protocol。驱
 | 连接与语句生命周期 | 初始化模式检测和类型注册；同步 DEALLOCATE 与本地命名语句状态；支持参数方向元数据 | `connect_utils.py`、`connection.py`、`prepared_stmt.py` |
 | 协议和执行边界 | 保留协议主流程，补充 KES 初始化计数、超时、参数描述和多返回结果错误处理 | `protocol/`、`protocol/codecs/`、`exceptions/` |
 | 事务 | 按模式生成开始事务、隔离级别和保存点 SQL | `transaction.py`、`kes.py` |
-| SQLAlchemy 方言 | 增加统一入口和 MySQL、Oracle、SQL Server 三种具体方言 | `asynckb/dialects/sqlalchemy.py`、`setup.py` |
+| SQLAlchemy 方言 | 增加统一入口和 MySQL、Oracle、SQL Server 三种具体方言 | `asynckb/dialects/sqlalchemy.py`、`pyproject.toml` |
 | 许可与交付 | 保留上游声明，加入独立发行说明、依赖许可文本、CI 和发布配置 | `LICENSE`、`NOTICE`、`LICENSES/`、`.github/` |
 
 包目录由 `asyncpg/` 更名为 `asynckb/`，因此逐文件差异统计会把命名空间和上游修改标记计入大量文件。功能改造量应以本说明列出的行为差异为准，不应将所有重命名行数解释为新增驱动逻辑。
@@ -115,7 +115,7 @@ KES 模式维护命名语句与当前 Python 语句对象之间的映射。成�
 | 回滚到保存点 | `ROLLBACK TO SAVEPOINT name` | `ROLLBACK TO name` | `ROLLBACK TRANSACTION name` |
 | 嵌套提交 | `RELEASE SAVEPOINT name` | 不发送释放命令 | 不发送释放命令 |
 
-协议层仍通过 PostgreSQL Wire Protocol 处理认证、Parse、Bind、Execute、Sync、通知、COPY、超时和取消。局部修改主要修正 KES 初始化查询计数、无超时标记、COPY 异常/取消边界和参数类型描述；没有替换协议状态机。连接池仍复用原 `Pool` 和连接代理，补充初始化失败、异步取消和资源回收路径的清理。
+协议层仍通过 KES 协议 处理认证、Parse、Bind、Execute、Sync、通知、COPY、超时和取消。局部修改主要修正 KES 初始化查询计数、无超时标记、COPY 异常/取消边界和参数类型描述；没有替换协议状态机。连接池仍复用原 `Pool` 和连接代理，补充初始化失败、异步取消和资源回收路径的清理。
 
 SQL Server 批量执行的事务及保存点由 `Connection._bind_execute_many()` 管理，Connection 和 PreparedStatement 共用该入口。事务开始、保存点、参数执行及提交共用一个超时期限；异常后的恢复另设有限清理时间，并保留原始异常。协议层不再生成或控制批量事务 SQL。
 
@@ -133,7 +133,7 @@ kingbase+asynckb://user:password@host:port/database
 
 ## 8. 独立发行与许可证处理
 
-发行名和 Python 导入名为 `asynckb`，SQLAlchemy URL 为 `kingbase+asynckb`。`setup.py`、构建配置、Cython 扩展模块名、CI、测试变量和文档示例均同步使用新名称，最低 Python 版本为 3.9。上游 asyncpg 的版权声明和许可证文本保留；新增 `NOTICE`、`UPSTREAM.md` 及第三方许可文本，用于说明派生来源和分组件许可证。
+发行名和 Python 导入名为 `asynckb`，SQLAlchemy URL 为 `kingbase+asynckb`。`pyproject.toml` 集中声明 1.0.0 发行元数据、依赖和方言入口，`setup.py` 负责扩展构建。最低 Python 版本为 3.9。版权和组件许可见 `LICENSE`、`NOTICE`、`AUTHORS` 及 `LICENSES/`。
 
 包改名不等于重新许可或删除上游归属。发布前仍需按 `docs/DELIVERY.md` 审查每个修改/改名的上游文件、源码归属声明及最终构建产物。
 

@@ -1,0 +1,17 @@
+Script started on 2026-12-17 21:21:51+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+
+$ python -c 'import sys, asynckb; print(sys.version); print(asynckb.__version__); print(asynckb.__file__)'
+3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]
+0.31.0.post12
+/home/rootdba/asynckb-wheel-test/.venv-wheel/lib/python3.10/site-packages/asynckb/__init__.py
+
+$ python -c 'import asynckb.dialects.sqlalchemy as dialect; print(dialect.__file__)'
+/home/rootdba/asynckb-wheel-test/.venv-wheel/lib/python3.10/site-packages/asynckb/dialects/sqlalchemy.py
+
+$ python -c 'from sqlalchemy.dialects import registry; print(registry.load("kingbase.asynckb"))'
+<class 'asynckb.dialects.sqlalchemy.KESDialect_asynckb'>
+
+$ python -c 'import asynckb; from pathlib import Path; assert "site-packages" in asynckb.__file__; assert not Path("asynckb").exists(); print("PASS: installed wheel; no local driver source")'
+PASS: installed wheel; no local driver source
+
+Script done on 2026-12-17 21:21:52+08:00 [COMMAND_EXIT_CODE="0"]

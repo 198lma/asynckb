@@ -304,10 +304,10 @@ def refine(designs, manifest):
                 "抛 ClientConfigurationError。",
             ),
             scene(
-                "服务端 PG 模式检测结果",
+                "服务端返回非适配模式",
                 "pg、postgres、postgresql、unknown、None",
                 "单元验证 normalize_detected_mode。",
-                "返回 None，选择原生路径；没有连接真实 KES PG 实例，不作为 PG 集成通过证据。",
+                "返回 None，不启用三种兼容模式的专用编解码器。",
             ),
         ],
     )

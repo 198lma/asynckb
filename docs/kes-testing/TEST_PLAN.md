@@ -2,14 +2,16 @@
 
 ## 1. 目标与范围
 
-验证 asynckb 0.31.0.post12 在 KES MySQL、Oracle、SQL Server 三模式下的
+验证 asynckb 1.0.0 在 KES MySQL、Oracle、SQL Server 三模式下的
 驱动 API、协议、类型/OID/Codec、事务、连接池、SQLAlchemy 异步方言和认证。
 仅连接 KES，不把 PostgreSQL 或其他厂商数据库结果代作 KES 验收。
 逐点输入、步骤、预期结果及源码见 [Word 测试方案](asynckb驱动测试方案.docx)、
 [XMind 测试方案](asynckb驱动测试方案.xmind)和 [编号索引](TEST_CASE_INDEX.md)。
 Word 沿用现有章节、段落及表格格式，XMind 沿用用户提供的驱动模板。
 
-## 2. 当前基线
+发行包验证覆盖 CPython 3.9 至 3.14 的 Linux x86_64 和 Windows AMD64 共 12 个 wheel。逐包验证独立导入、扩展加载、异步方言发现、离线依赖和文件校验，详见[交付说明](../DELIVERY.md)。
+
+## 2. 历史回归基线
 
 2026-12-10 删除 12 个与上游回归重复的通用测试后，保留 151 个 KB 测试点。
 2026-12-15 修复评审问题后，实际重跑三模式功能与全部活动认证场景。下表为该日期的执行结果；评审专项另有 75 项通过，不计入下表。
@@ -39,8 +41,6 @@ COPY 是原有功能通道回归，不作为新增适配子系统；过程场景
 完整验证简单过程及函数 CALL 涉及的输入、OUT／IN OUT、函数返回内容，以及过程内多查询和输出参数组合；
 SQL Server 提供的两个多语句样例分别执行并记录结果。不支持的场景说明实际行为与限制，
 不以实现多结果集分组读取作为验收条件。
-KES PG 连接另列 2 个测试点、4 个执行节点，使用独立配置和执行入口，
-与上述三模式实测统计分别管理。
 
 ## 3. 场景取舍
 
@@ -69,22 +69,11 @@ KES PG 连接另列 2 个测试点、4 个执行节点，使用独立配置和�
 Windows 使用 CPython 3.9 及当前支持版本、MSVC 和默认 Proactor 事件循环，
 连接三种 KES 模式执行可移植用例。peer、ident 和隔离 HBA 等平台专用认证场景
 按其运行环境单独组织。平台指运行 Python 驱动的客户端，不仅是数据库服务器。
-发行声明 Python >=3.9；测试场景同时覆盖显式非适配模式拒绝和服务端 PG 模式
-检测结果归一化，详见连接与兼容模式用例。
+发行包覆盖 CPython 3.9-3.14，连接用例验证非法模式拒绝和模式名称归一化。
 配置入口为 `tests/kes/support/config.py`，密码由 `ASYNCKB_KES_PASSWORD` 设置。
 使用当前 schema，不要求创建驱动同名数据库或 schema。
 账号应有临时对象及认证管理权限；ROWVERSION 在从 master 创建的唯一临时业务
 数据库中测试并清理。外部认证服务由隔离测试构造，不修改宿主机 PAM。
-
-### KES PG 模式连接
-
-用例包为 `tests/kes_pg_mode/test_kes_pg_mode.py`。
-PG-CONN-001 验证不指定兼容模式时自动识别、参数查询和连接关闭；
-PG-CONN-002 分别指定 MySQL、Oracle、SQL Server 模式，验证模式不匹配时
-拒绝连接、清理失败会话，已有观察连接仍可查询。
-目标必须为 KES 的 PostgreSQL 兼容模式实例，原生 PostgreSQL 回归另行组织。
-专用端口使用 `ASYNCKB_KES_PG_PORT`，其余配置和独立执行说明见
-[KES PG 用例说明](../../tests/kes_pg_mode/README.md)。
 
 ## 5. 执行与追溯
 

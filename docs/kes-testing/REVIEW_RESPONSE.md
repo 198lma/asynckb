@@ -17,7 +17,7 @@ SQL Server 提供的两个样例分别验证。当前不支持分组读取属于
 | 按模式区分语法/类型/过程 | TYPE 模式矩阵逐类型列值；EXEC 中分别列 MySQL/Oracle/SQL Server CALL、函数、多查询和限制 | 本轮按各模式真实预期执行，不统一套 PG 断言 |
 | 区分需求修改和原有功能 | 在需求或功能分支标“（本次适配）”，原有能力和场景限制分别说明；COPY 基础路径为回归，不列新增子系统 | Word 3.4、详细点；XMind 对应分类；原生对照映射 |
 | 报告缺部署和执行截图 | 报告原“测试框架部署与执行”位置插入 wheel 构建/隔离安装导入、pytest 及隔离认证日志浏览截图 | 截图由实际保存日志生成浏览页面后截取，非终端现场截图；原始 .log/.xml 同存，可核对 |
-| 非适配 kes_mode 和 KES PG 模式 | KB-CONN-005/011 验证非法参数拒绝和模式归一化；PG-CONN-001/002 在独立 test_kes_pg_mode.py 中验证 KES PG 自动识别、参数查询、关闭及三种显式错误模式的会话清理 | Word 3.4、5.1.1 与 XMind 需求映射、独立用例包对应；PG 连接用例不计入三模式历史实测统计 |
+| 非适配 kes_mode | KB-CONN-005/011 验证非法参数拒绝和模式归一化 | 连接与兼容模式模块覆盖三种适配模式 |
 | 具名绑定与参数名大小写 | KB-PROTO-002/013/036；Oracle :Name/:name 与 SQL Server @Name/@name 均分别绑定；真实查询均返回 16 | 通过；具名 token 改写后仍按位置传 args，不增加字典绑定 API |
 | 三模式过程内多查询及 ZIP 原场景 | EXEC-028 Oracle RETURN_RESULT，030 SQL Server 嵌套，057 MySQL 嵌套；049～052 原始 ZIP 双 SELECT 与 NOCOUNT DML | 行接口明确拒绝多结果集，不合并行，错误后连接可复用；056 OUT 组合 6 项限制验证通过；execute 命令状态和 NOCOUNT DML 数据核对通过 |
 | 原生用例说明及未通过项 | Word 7.5 和 XMind“非需求模块”单列“上游原生用例（原有功能回归）”；列用例包、验证、验证条件和实测记录；原生 PostgreSQL 逐项结果及证据见 NATIVE_POSTGRESQL_REGRESSION.md | 2026-12-10 在同一 PostgreSQL 14.25 实例对照运行 asyncpg 0.31.0 与 asynckb 0.31.0.post12；两边均 308 项通过、4 项跳过、0 项失败，643 个 subTest 通过，逐项差异为 0。旧 UPSTREAM_REGRESSION.md 中的 77/80/62 是 KES 三模式差异调查，不是原生 PostgreSQL 回归结果 |
@@ -57,7 +57,7 @@ KB-EXEC-034 扩展为 12 个组合，先复现失败再验证通过，核对同�
 
 ### 测试用例
 
-1. 已补自动识别、DSN/显式参数优先级、非法 kes_mode 拒绝，以及服务端 PG 模式检测结果归一化。KES PG 实际连接场景另列 PG-CONN-001/002，测试代码和 Word、XMind 的用例包、验证条件及预期结果一一对应；不与三模式历史实测统计混算。
+1. 已补自动识别、DSN/显式参数优先级、非法 kes_mode 拒绝以及服务端非适配模式检测结果归一化。
 2. 已补编号边界、重复具名参数和大小写。Oracle `:Name/:name` 和 SQL Server `@Name/@name` 均分别绑定，实际查询均返回 16；仅完全同名标记复用。调用 API 仍按位置传参，不新增字典式参数绑定接口。
 3. 已补三模式过程内部多查询：MySQL 嵌套过程、Oracle RETURN_RESULT/REF CURSOR、SQL Server 嵌套 CALL/EXEC，以及 SQL Server ZIP 原双 SELECT 与 NOCOUNT DML。单结果行接口遇到多个结果集时明确拒绝，错误后连接可继续使用；execute 返回命令状态，DML 场景核对表数据。OUT/INOUT 与多组查询组合的 6 项限制验证通过，不计为支持能力。独立 REF CURSOR 在事务内按游标读取验证。
 4. 已在同一原生 PostgreSQL 14.25 实例对照运行原版 asyncpg 与 asynckb 的 22 个上游运行时测试文件，仅调整测试副本的导入名及明确包含包模块名的对象名称断言，SQL、数据和功能断言不变。两边均为 308 项通过、4 项跳过、0 项失败，逐项差异为 0；跳过原因为 Kerberos 依赖和 Windows 专用条件。此前在 KES 三模式运行七个上游文件的差异调查独立保留，不作为原生 PostgreSQL 回归结论。SQL Server 保存点缺陷已修复，KB-EXEC-034 的 12 项回归通过。
@@ -66,8 +66,7 @@ KB-EXEC-034 扩展为 12 个组合，先复现失败再验证通过，核对同�
 
 清除报告执行结果中重复插入的原生回归段落；已修复的保存点缺陷移到修复验证说明，
 不再列为遗留缺陷。当前 KB 执行共 663 项，评审专项 75 项，全部通过；旧版完整执行记录独立保留，
-性能 21 组、原生 PostgreSQL 回归及 KES PG 连接用例分别管理。
-XMind 的 KES PG 用例归属独立的 test_kes_pg_mode.py，正常与错误场景分开组织。
+性能 21 组与历史原生回归记录分别管理。
 同步工具重复执行不会叠加正文、用例包或需求对应表。封面和修订表保留原内容，由文档负责人维护。
 
 ## 按 Rust 模板精简与标注

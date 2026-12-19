@@ -1,0 +1,7 @@
+Script started on 2026-12-17 21:24:37+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+
+$ python -m tests.kes.authentication.run_isolated --kes-mode all -o junit_family=legacy --junitxml=test-results/wheel-isolated-suite.xml 
+................................................
+48 passed in 44.68s
+
+Script done on 2026-12-17 21:25:23+08:00 [COMMAND_EXIT_CODE="0"]

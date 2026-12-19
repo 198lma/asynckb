@@ -59,7 +59,7 @@ class ReviewSyncTests(unittest.TestCase):
             [[c.text for c in row.cells] for row in original.tables[0].rows],
         )
 
-    def test_plan_sync_preserves_template_fields_and_pg_case_mapping(self):
+    def test_plan_sync_preserves_template_fields_and_three_modes(self):
         path = self.docs / "asynckb驱动测试方案.docx"
         with patch.object(review, "DOCS", self.docs):
             review.sync_plan(self.cases, self.summary, self.native)
@@ -79,9 +79,8 @@ class ReviewSyncTests(unittest.TestCase):
                        if t.rows[0].cells[0].text == "需求模块")
         mapping_text = "\n".join(c.text for row in mapping.rows
                                  for c in row.cells)
-        self.assertIn("PG-CONN-001", mapping_text)
-        self.assertIn("PG-CONN-002", mapping_text)
-        self.assertIn("test_kes_pg_mode.py", mapping_text)
+        self.assertNotIn("PG-CONN-", mapping_text)
+        self.assertIn("KB-CONN-005", mapping_text)
         pool_rows = [row for row in mapping.rows[1:]
                      if row.cells[0].text == "连接池"]
         self.assertTrue(pool_rows)
@@ -93,35 +92,13 @@ class ReviewSyncTests(unittest.TestCase):
             {"共用", "MySQL", "Oracle", "SQL Server"},
         )
 
-    def test_pg_cases_belong_to_their_own_xmind_test_package(self):
+    def test_xmind_has_only_active_connection_packages(self):
         with xmind.ZipFile(xmind.OUTPUT) as archive:
             root = json.loads(archive.read("content.json"))[0]["rootTopic"]
-
-        def topic(title, nested=None):
-            return xmind.clone_topic({"title": "template"}, title, nested)
-
-        xmind.add_kes_pg_connection_scenario(root, topic)
         module = xmind.find_topic(
             xmind.find_topic(root, "功能测试"), "连接与兼容模式",
         )
-        package = next((node for node in xmind.children(module)
-                        if node["title"] == "用例包\ntest_kes_pg_mode.py"),
-                       None)
-        self.assertIsNotNone(package)
         self.assertIsNotNone(xmind.find_topic(
-            package, "PG-CONN-001 自动识别与基础查询",
-        ))
-        self.assertIsNotNone(xmind.find_topic(
-            package, "PG-CONN-002 显式模式不匹配",
-        ))
-        before = json.dumps(root, ensure_ascii=False)
-        old_package = xmind.find_topic(
             module, "用例包\ntest_connection_initialization.py",
-        )
-        self.assertNotIn("PG-CONN-", json.dumps(old_package))
-        xmind.add_kes_pg_connection_scenario(root, topic)
-        # IDs may change during regeneration, but only one package may remain.
-        self.assertEqual(sum(n["title"] == package["title"]
-                             for n in xmind.children(module)), 1)
-        self.assertEqual(before.count("PG-CONN-001"),
-                         json.dumps(root).count("PG-CONN-001"))
+        ))
+        self.assertNotIn("PG-CONN-", json.dumps(root))

@@ -1,0 +1,13 @@
+Script started on 2026-12-17 21:22:15+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+Offline installation from delivered wheelhouse
+
+$ python -m pip install -q --no-index --find-links ./wheelhouse ./wheelhouse/asynckb-0.31.0.post12-cp310-cp310-linux_x86_64.whl
+
+$ python -m pip install -q --no-index --find-links ./wheelhouse pytest pytest-asyncio 'SQLAlchemy>=2.0,<2.1' alembic
+
+$ python -m pip install -q --no-index --find-links ./wheelhouse -r tests/kes/authentication/requirements.txt
+
+$ python -m pip check
+No broken requirements found.
+
+Script done on 2026-12-17 21:22:19+08:00 [COMMAND_EXIT_CODE="0"]

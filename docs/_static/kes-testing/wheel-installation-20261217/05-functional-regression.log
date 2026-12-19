@@ -1,0 +1,9 @@
+Script started on 2026-12-17 21:23:17+08:00 [TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="110" LINES="28"]
+
+$ python -m pytest tests/kes tests/review --kes-mode all --kes-auth-configure-server --ignore=tests/kes/authentication/test_external_authentication.py --ignore=tests/kes/authentication/test_mac.py --ignore=tests/kes/authentication/test_mac_whitelist.py -q --tb=short -rs -o junit_family=legacy --junitxml=test-results/wheel-full-suite.xml 
+..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.............................................................................
+========================================== short test summary info ===========================================
+SKIPPED [1] tests/review/test_issue_codecs.py:269: server does not provide sys.datetimeoffset
+735 passed, 1 skipped in 59.97s
+
+Script done on 2026-12-17 21:24:18+08:00 [COMMAND_EXIT_CODE="0"]

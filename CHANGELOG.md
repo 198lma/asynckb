@@ -4,12 +4,24 @@
 
 All notable changes to `asynckb` are documented in this file.
 
-## Unreleased
+## 1.0.0 (unreleased)
 
+- Adopt independent version 1.0.0 and move distribution metadata, extras
+  and the SQLAlchemy entry point to the PEP 621 project table.
+- Check installed wheels in isolation, verify the dialect and inspect
+  distribution contents. Provide separate offline bundles with checksums.
+- Add manual, tag-only Trusted Publishing and optional Linux ARM64 builds.
+
+- Build 12 KES driver wheels for CPython 3.9 through 3.14 on Linux x86_64
+  (glibc 2.17) and Windows AMD64. Verify the matrix before release.
+- Include SQLAlchemy asyncio dependencies in both integration extras and
+  collect offline wheels separately for each target.
+- Remove the standalone PG test suite, cluster helpers and legacy assets
+  from the distribution.
 - Defer POSIX-only authentication test imports until the relevant local
   authentication scenario runs, allowing Windows to collect the unit suite.
 - Restrict the optional SQLAlchemy integration to `>=2.0,<2.1`, matching the
-  validated dialect API. SQLAlchemy 2.1 removed its fallback asyncpg adapter;
+  validated dialect API. SQLAlchemy 2.1 removed the fallback adapter and
   installing it previously prevented the KES dialect from importing. Apply
   the same range to CI and documented installation commands.
 - Fix KES text codec boundaries: odd-length hexadecimal BIT/binary values,
@@ -66,5 +78,4 @@ All notable changes to `asynckb` are documented in this file.
 
 - Distribution name: `asynckb`.
 - Import name: `asynckb`.
-- Upstream baseline: asyncpg 0.31.0.
 - SQLAlchemy URL scheme: `kingbase+asynckb`.

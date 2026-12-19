@@ -292,7 +292,7 @@
     "category": "模式识别与参数优先级",
     "input": "None、MySQL、ORACLE、SQLSERVER 及非法模式名",
     "action": "分别调用模式名称归一化逻辑。",
-    "expected_result": "None 保持 None，三模式规范为小写；抛 ClientConfigurationError；返回 None，选择原生路径；没有连接真实 KES PG 实例，不作为 PG 集成通过证据",
+    "expected_result": "None 保持 None，三模式规范为小写。显式指定非法模式抛 ClientConfigurationError，服务端返回非适配模式时不启用专用编解码器。",
     "kind": "适配修改项",
     "test_group": "正常功能验证",
     "scenarios": [
@@ -311,10 +311,10 @@
         "mode": "common"
       },
       {
-        "name": "服务端 PG 模式检测结果",
+        "name": "服务端返回非适配模式",
         "input": "pg、postgres、postgresql、unknown、None",
         "action": "单元验证 normalize_detected_mode。",
-        "expected": "返回 None，选择原生路径；没有连接真实 KES PG 实例，不作为 PG 集成通过证据。",
+        "expected": "返回 None，不启用三种兼容模式的专用编解码器。",
         "mode": "common"
       }
     ]

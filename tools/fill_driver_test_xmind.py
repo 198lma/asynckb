@@ -397,55 +397,6 @@ def package_topics(cases, requirement, point, leaf):
     return packages
 
 
-def add_kes_pg_connection_scenario(root, topic):
-    """Keep the dedicated KES PG connection cases in regenerated plans."""
-    filename = "用例包\ntest_kes_pg_mode.py"
-
-    def remove_previous(node):
-        children(node)[:] = [
-            child for child in children(node)
-            if child.get("title") not in {"KES PG 模式连接", filename}
-        ]
-        for child in children(node):
-            remove_previous(child)
-
-    functions = find_topic(find_topic(root, "功能测试"), "连接与兼容模式")
-    mapping = find_topic(
-        find_topic(root, "需求列表与用例对应"), "连接与兼容模式",
-    )
-    remove_previous(functions)
-    remove_previous(mapping)
-    children(functions).append(topic(filename, [
-        topic("正常功能验证", [
-            topic("KES PG 模式连接", [
-                topic("PG-CONN-001 自动识别与基础查询", [
-                    topic("验证\n自动识别 KES PG 模式，绑定参数查询并关闭连接"),
-                    topic("验证条件", [
-                        topic("连接 KES PostgreSQL 兼容模式实例，不显式指定兼容模式；核对服务端模式、绑定参数查询结果并关闭连接"),
-                        topic("预期结果：服务端报告 PostgreSQL 兼容模式，驱动模式属性为空；输入 2 和 5 返回 7，连接正常关闭"),
-                    ]),
-                ]),
-                topic("PG-CONN-002 显式模式不匹配", [
-                    topic("验证\n模式不匹配时拒绝连接并清理会话"),
-                    topic("验证条件", [
-                        topic("向 KES PG 实例分别显式指定 MySQL、Oracle、SQL Server 模式"),
-                        topic("预期结果：报告模式不匹配；失败连接不遗留服务端会话，已有观察连接仍可查询"),
-                    ]),
-                ]),
-            ]),
-        ]),
-        topic("接口测试", [topic("asynckb / Connection", [
-            topic("connect()"), topic("get_kes_mode()"),
-            topic("fetchval()"), topic("close()"),
-        ])]),
-    ]))
-    category = find_topic(mapping, "模式识别与参数优先级")
-    children(category).append(topic("KES PG 模式连接", [
-        topic("PG-CONN-001 自动识别与基础查询", [topic("test_kes_pg_mode.py")]),
-        topic("PG-CONN-002 显式模式不匹配", [topic("test_kes_pg_mode.py")]),
-    ]))
-
-
 def build(cases):
     load_designs(cases)
     with ZipFile(TEMPLATE_XMIND) as archive:
@@ -519,7 +470,6 @@ def build(cases):
     replace_children(find_topic(root, "需求分解表"), requirements)
     replace_children(find_topic(root, "需求列表与用例对应"), mappings)
     replace_children(find_topic(root, "功能测试"), designs)
-    add_kes_pg_connection_scenario(root, topic)
     focus = find_topic(root, "测试重点分析")
     replace_children(focus, [
         topic("核对连接身份、兼容模式和参数优先级，覆盖错误参数及连接恢复"),
@@ -531,9 +481,9 @@ def build(cases):
         topic("上游用例保留原 SQL 和断言，逐项记录通过、失败及修改影响"),
     ])
     replace_children(find_topic(root, "原始需求"), [
-        topic("适配目标", [topic("提供独立发行的 asynckb 异步驱动，支持 Python 3.9 及以上版本")]),
+        topic("适配目标", [topic("提供独立发行的 asynckb 异步驱动，支持 Python 3.9-3.14")]),
         topic("适配范围", [topic("一套代码兼容 KES Oracle、MySQL、SQL Server，覆盖六个适配模块和用户认证")]),
-        topic("复用与范围边界", [topic("复用 asyncpg 查询、事务和异步接口；存储过程、函数和多结果集仅要求场景调研、完整测试及结果说明，不要求专项适配")]),
+        topic("复用与范围边界", [topic("复用驱动查询、事务和异步接口；存储过程、函数和多结果集仅要求场景调研、完整测试及结果说明，不要求专项适配")]),
     ])
     replace_children(find_topic(root, "关联功能分析"), [
         topic("连接识别的模式决定占位符、类型 OID、Codec 和事务语法"),
@@ -541,18 +491,18 @@ def build(cases):
         topic("过程、函数和 DML 输出绑定共用参数方向机制；多结果集场景归入查询执行"),
     ])
     replace_children(find_topic(root, "驱动限制"), [
-        topic("Python >=3.9；独立包名及导入名为 asynckb"),
+        topic("Python 3.9-3.14；独立包名及导入名为 asynckb"),
         topic("过程及多结果集以场景覆盖、实测结果及限制说明验收；不要求新增 nextset() 或分组读取接口"),
         topic("PAM、BSD 及国密不列为本轮已验证能力"),
     ])
     replace_children(find_topic(root, "功能测试环境"), [
-        topic("Linux", [topic("x86_64；CPython 3.10.12；asynckb 0.31.0.post12")]),
+        topic("Linux", [topic("x86_64；CPython 3.9-3.14；asynckb 1.0.0")]),
         topic("数据库环境", [
             topic("MySQL：V009R003C018；127.0.0.1:54321；test"),
             topic("Oracle：V009R002C016；127.0.0.1:54322；test"),
             topic("SQL Server：V009R004C019；127.0.0.1:54323；test")]),
         topic("Windows", [
-            topic("x64；CPython 3.9 及当前支持版本；MSVC 编译独立 asynckb 包"),
+            topic("x64；CPython 3.9-3.14；MSVC 编译独立 asynckb 包"),
             topic("默认 Proactor 事件循环；远程连接三套 KES 实例"),
             topic("执行七模块的可移植用例；peer/ident/隔离 HBA 等 Linux 专项不外推"),
             topic("Windows 安装、执行命令及环境配置见 WINDOWS_TESTING.md")])

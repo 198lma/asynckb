@@ -14,7 +14,7 @@ Some included upstream components retain their own licenses:
   - CPython-derived asyncio compatibility and Record implementation code:
     Python Software Foundation License Version 2 (LICENSES/PSF-2.0.txt).
   - pythoncapi_compat.h: BSD Zero Clause License (LICENSES/0BSD.txt).
-See NOTICE, AUTHORS, and UPSTREAM.md for attribution and component details.
+See NOTICE and AUTHORS for attribution and component details.
 These licenses apply to their respective components, not as alternatives.
 
 Redistribution must retain applicable copyright and attribution notices,
